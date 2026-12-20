@@ -10,4 +10,6 @@
 
 - [005 ESP32-S3 SIMD・画像パッチ距離とINT8演算](005_simd_patch_metrics.md): ESP-DSP/ESP-NN固定ソース監査、探索量・RAM予算、SSD整数恒等式のホスト検証500組と極値・順位反例。実機SIMD未検証。
 
-次回: arduino-nano-lm原典監査（パラメータ、演算経路、RAM、報告ベンチマーク）。並行課題: 実際のArduinoバンドルカメラ版・M5Unified/M5GFX依存固定、計測ファームウェア実装とビルド。基本方針は変更しない。
+- [006 arduino-nano-lm原典とKVキャッシュ](006_nano_lm_source_and_cache.md): 固定コミット監査、13,600パラメータ・28,096 MAC確認、実重みの位置移動K/V差をホスト検証。実機未検証。
+
+次回: 計測ファームウェアと低負荷IMU姿勢推定基準の設計・実装。並行課題: Arduinoバンドルカメラ版・M5Unified/M5GFX依存固定、再現可能なビルド、IMU予測探索の定量評価。基本方針は変更しない。
