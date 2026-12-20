@@ -8,4 +8,6 @@
 
 - [004 計測環境と期限超過](004_benchmark_environment_and_deadlines.md): Arduino設定監査、CPU余力/期限測定設計、ホスト思考実験4ケース通過。実機・ビルド未検証。
 
-次回: ESP32-S3 SIMDのSAD・INT8演算、続いてarduino-nano-lm原典監査。並行課題: 実際のArduinoバンドルカメラ版・M5Unified/M5GFX依存固定、計測ファームウェア実装とビルド。基本方針は変更しない。
+- [005 ESP32-S3 SIMD・画像パッチ距離とINT8演算](005_simd_patch_metrics.md): ESP-DSP/ESP-NN固定ソース監査、探索量・RAM予算、SSD整数恒等式のホスト検証500組と極値・順位反例。実機SIMD未検証。
+
+次回: arduino-nano-lm原典監査（パラメータ、演算経路、RAM、報告ベンチマーク）。並行課題: 実際のArduinoバンドルカメラ版・M5Unified/M5GFX依存固定、計測ファームウェア実装とビルド。基本方針は変更しない。
