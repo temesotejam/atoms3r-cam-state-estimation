@@ -6,4 +6,6 @@
 
 - [003 BMI270のODR・FIFO・共通時計](003_bmi270_odr_fifo_timing.md): 公式仕様・固定M5Unifiedソース、400kHz I2C占有率、非対称ODR、タイムスタンプ復元。実機未検証。
 
-次回: 計測ファームウェアの環境固定とCPU/メモリ計測API監査。続いてESP32-S3 SIMD、arduino-nano-lm原典調査。並行課題: 実際のArduinoバンドルカメラドライバ版確認。基本方針は変更しない。
+- [004 計測環境と期限超過](004_benchmark_environment_and_deadlines.md): Arduino設定監査、CPU余力/期限測定設計、ホスト思考実験4ケース通過。実機・ビルド未検証。
+
+次回: ESP32-S3 SIMDのSAD・INT8演算、続いてarduino-nano-lm原典監査。並行課題: 実際のArduinoバンドルカメラ版・M5Unified/M5GFX依存固定、計測ファームウェア実装とビルド。基本方針は変更しない。
