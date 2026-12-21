@@ -38,4 +38,6 @@
 
 - [019 カメラ・IMU独立タスク診断](019_independent_camera_imu_tasks.md): 018 CI全6ジョブ成功、ホスト240B・300/300・2000並行公開PASS。core0カメラ/core1 IMUの新規combined環境、スタック/ログ時間診断。新CI・実機・CPU余力未確認。
 
-次回: 019 CI確認、ログ共有による干渉の低減、コア別CPU余力計測と画像追跡基準。基本方針は変更しない。
+- [020 有界非同期診断ログとCPU余力計測の制約](020_bounded_diagnostic_logging.md): 019 CI全7ジョブ成功、固定HWCDCのTX待ち・runtime stats無効を確認、比較envと固定キュー、ホスト整形試験PASS。新CI・実機未確認。
+
+次回: 020 CI確認、余力プローブ設計と疎な整数SAD画像追跡基準。基本方針は変更しない。
