@@ -51,6 +51,8 @@ jobs:
           /tmp/sparse_sad_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/rotation_prediction_host.cpp -o /tmp/rotation_prediction_host
           /tmp/rotation_prediction_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/continuous_pose_history_host.cpp -o /tmp/continuous_pose_history_host
+          /tmp/continuous_pose_history_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
