@@ -10,6 +10,14 @@
 #define ASE_CAMERA_EXTERNAL_SCCB 0
 #endif
 #include "camera_frame.hpp"
+#ifndef ASE_CAMERA_SHARED_POOL
+#define ASE_CAMERA_SHARED_POOL 0
+#endif
+#if ASE_CAMERA_SHARED_POOL
+#include "locked_camera_pool.hpp"
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+#endif
 
 #ifndef ASE_CAMERA_YUV
 #error "Select camera-y8 or camera-yuv"
@@ -19,6 +27,19 @@ constexpr bool yuv=ASE_CAMERA_YUV!=0;
 constexpr pixformat_t format=yuv?PIXFORMAT_YUV422:PIXFORMAT_GRAYSCALE;
 constexpr size_t capacity=ase::cameraBytes(yuv);
 uint8_t* snapshot=nullptr;
+#if ASE_CAMERA_SHARED_POOL
+struct PoolLock {
+    portMUX_TYPE mux=portMUX_INITIALIZER_UNLOCKED;
+    void lock(){portENTER_CRITICAL(&mux);}
+    void unlock(){portEXIT_CRITICAL(&mux);}
+};
+using SharedPool=ase::LockedCameraPool<4,2,PoolLock>;
+SharedPool sharedPool;
+uint32_t sharedPublished=0,sharedFailed=0,sharedReads=0;
+constexpr size_t snapshotCapacity=4*capacity;
+#else
+constexpr size_t snapshotCapacity=capacity;
+#endif
 bool ready=false;
 #if ASE_CAMERA_EXTERNAL_SCCB
 // App owns I2C0; the camera borrows it via pin_sccb_sda=-1.
@@ -97,8 +118,15 @@ void setup(){
         stopAfterCameraInit();return;
     }
     memory("driver");
-    snapshot=static_cast<uint8_t*>(heap_caps_malloc(capacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
+    snapshot=static_cast<uint8_t*>(heap_caps_malloc(snapshotCapacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
     if(!snapshot){Serial.println("snapshot_alloc_failed");stopAfterCameraInit();return;}
+#if ASE_CAMERA_SHARED_POOL
+    if(!sharedPool.bind(snapshot,capacity,snapshotCapacity)){
+        heap_caps_free(snapshot);snapshot=nullptr;stopAfterCameraInit();return;
+    }
+    Serial.printf("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=1\n",
+        unsigned(snapshotCapacity),unsigned(sizeof(sharedPool)));
+#endif
     memory("snapshot");
     Serial.printf("camera_ready pid=0x%x yuv=%d capacity=%u fb_count=1 xclk=20000000\n",
         unsigned(sensor->id.PID),int(yuv),unsigned(capacity));
@@ -114,19 +142,33 @@ void loop(){
     else{
         lastW=fb->width;lastH=fb->height;lastLen=fb->len;lastFormat=int(fb->format);
         const bool valid=ase::cameraFrameOK(fb->buf,fb->width,fb->height,fb->len,fb->format==format,yuv);
+#if ASE_CAMERA_SHARED_POOL
+        bool published=false;
+#endif
         if(valid){
+#if ASE_CAMERA_SHARED_POOL
+            uint64_t acceptedStamp=0;
+#endif
             const auto sec=fb->timestamp.tv_sec;
             const auto usec=fb->timestamp.tv_usec;
             if(sec>=0 && usec>=0 && usec<1000000){
                 const uint64_t stamp=uint64_t(sec)*1000000+uint64_t(usec);
                 if(stamp && stamp<=received && (!lastStamp || stamp>lastStamp)){
                     maxTo(ageMax,received-stamp);lastStamp=stamp;
+#if ASE_CAMERA_SHARED_POOL
+                    acceptedStamp=stamp;
+#endif
                 }else ++badStamp;
             }else ++badStamp;
             if(lastReceive)maxTo(gapMax,received-lastReceive);
             lastReceive=received;
             const uint64_t copyStart=nowUs();
+#if ASE_CAMERA_SHARED_POOL
+            published=sharedPool.publishCopy(fb->buf,capacity,acceptedStamp,received);
+            if(published)++sharedPublished;else ++sharedFailed;
+#else
             std::memcpy(snapshot,fb->buf,capacity);
+#endif
             maxTo(copyMax,nowUs()-copyStart);
             ++ok;
         }else ++invalid;
@@ -134,7 +176,17 @@ void loop(){
         maxTo(holdMax,nowUs()-received);
         // Only touch our copy, after returning the borrowed driver buffer.
         // Never print or store image bytes.
+#if ASE_CAMERA_SHARED_POOL
+        // Deliberately sequential probes in this target diagnostic. Host test
+        // covers concurrent leases; independent ESP tasks are a later gate.
+        if(published){
+            for(size_t c=0;c<2;++c)
+                if(sharedPool.read(c,[](const uint8_t* d,size_t,const SharedPool::Frame&){sample=d[0];}))
+                    ++sharedReads;
+        }
+#else
         if(valid)sample=snapshot[0];
+#endif
     }
     const uint64_t now=nowUs();
     if(now-epoch>=1000000){
@@ -142,6 +194,10 @@ void loop(){
             ull(now-epoch),unsigned(ok),unsigned(invalid),unsigned(missing),unsigned(badStamp),
             unsigned(lastW),unsigned(lastH),unsigned(lastLen),lastFormat,ull(waitMax),ull(copyMax),
             ull(holdMax),ull(gapMax),ull(ageMax));
+#if ASE_CAMERA_SHARED_POOL
+        Serial.printf("shared published=%u failed=%u reads=%u\n",unsigned(sharedPublished),unsigned(sharedFailed),unsigned(sharedReads));
+        sharedPublished=sharedFailed=sharedReads=0;
+#endif
         memory("window");
         epoch=now;ok=invalid=missing=badStamp=0;
         waitMax=copyMax=holdMax=gapMax=ageMax=0;
