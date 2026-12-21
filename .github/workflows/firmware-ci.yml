@@ -41,6 +41,8 @@ jobs:
           /tmp/diagnostic_clock_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/camera_frame_host.cpp -o /tmp/camera_frame_host
           /tmp/camera_frame_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/shared_camera_pool_host.cpp -o /tmp/shared_camera_pool_host
+          /tmp/shared_camera_pool_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
