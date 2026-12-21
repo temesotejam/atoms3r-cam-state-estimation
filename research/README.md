@@ -64,4 +64,6 @@
 
 - [032 共有カメラ利用者間遅延とepoch公開境界](032_camera_consumer_schedule.md): 既存順次callbackの監査、300フレーム×8条件×2方式とepoch境界のホストJS試験75 assertions PASS。C++統合・独立task・実機未検証。
 
-次回: 単一bankと共有リースのC++実接続、リース解放後のepoch公開、独立consumer比較env、特徴選択と再探索、相対回転推定、CPU余力プローブ。基本方針は変更しない。
+- [033 共有リースと単一参照bankのC++接続](033_shared_patch_consumer.md): 既存pool/history/gate/trackerを接続する診断部品とC++回帰・CI追加。新CI・実機・独立task・融合未確認。
+
+次回: 033のCI確認、独立consumer比較env、特徴選択と相対回転推定、CPU余力プローブ。基本方針は変更しない。

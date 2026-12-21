@@ -61,6 +61,8 @@ jobs:
           /tmp/camera_pair_gate_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/frame_reference_gate_host.cpp -o /tmp/frame_reference_gate_host
           /tmp/frame_reference_gate_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/shared_patch_consumer_host.cpp -o /tmp/shared_patch_consumer_host
+          /tmp/shared_patch_consumer_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

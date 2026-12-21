@@ -1,0 +1,72 @@
+#include "shared_patch_consumer.hpp"
+#include <cassert>
+#include <cstdio>
+#include <mutex>
+#include <vector>
+using namespace ase;
+// Real existing pool/history/gate/tracker; deterministic synthetic image.
+int main(){
+    using Pool=LockedCameraPool<4,2,std::mutex>;
+    using History=ContinuousPoseHistory<128,std::mutex>;
+    Pool pool;
+    History history;
+    SharedPatchConsumer consumer;
+    std::vector<uint8_t> storage(4*19200),img(19200),shift(19200);
+    assert(pool.bind(storage.data(),19200,storage.size()));
+    uint32_t rng=17;
+    for(auto& v:img){rng=rng*1664525u+1013904223u;v=uint8_t(rng>>24);}
+    for(int y=0;y<120;++y)for(int x=0;x<159;++x)shift[y*160+x+1]=img[y*160+x];
+    SharedPatchConsumer::Point points[16];
+    for(int i=0;i<16;++i)points[i]={16+(i%4)*34,12+(i/4)*24};
+    const SharedPatchConsumer::Calibration cal={{1,0,0,0},145,145,79.5f,59.5f};
+    using S=SharedPatchConsumer::Status;
+    unsigned published=0;
+    SharedPatchConsumer::Observation last{};
+    auto sink=[&](const SharedPatchConsumer::Observation& o){last=o;++published;};
+    uint64_t now=0, nextGyro=5000;
+    auto advance=[&](uint64_t stamp){
+        now=stamp+20000;
+        while(nextGyro<=now){
+            assert(history.push(nextGyro,nextGyro,{1,0,0,0})==History::Push::stored);
+            nextGyro+=5000;
+        }
+    };
+    auto send=[&](const std::vector<uint8_t>& v,uint64_t stamp){
+        advance(stamp);
+        assert(pool.publishCopy(v.data(),v.size(),stamp,now));
+    };
+    auto poll=[&](){auto s=consumer.poll(pool,0,history,[&]{return now;},cal,points,sink);assert(pool.drained());return s;};
+    assert(poll()==S::no_frame);
+    send(img,100000);assert(poll()==S::seed);assert(poll()==S::rejected);
+    send(shift,135000);assert(poll()==S::candidate);
+    assert(published==1 && last.count==16 && last.refStamp==100000 && last.stamp==135000);
+    for(unsigned i=0;i<last.count;++i){
+        assert(last.matches[i].x0==points[i].x && last.matches[i].y0==points[i].y);
+        assert(last.matches[i].x1==points[i].x+1 && last.matches[i].y1==points[i].y && last.matches[i].sad==0);
+    }
+    assert(last.candidates==800 && last.retries==0);
+    assert(poll()==S::rejected && published==1);
+    // Force partial capture failure: bank and gate must be invalidated.
+    send(shift,170000);points[15].x=159;assert(poll()==S::rejected);
+    points[15].x=118;
+    send(img,205000);assert(poll()==S::seed);
+    send(shift,240000);
+    // A reset exactly on the post-lease clock call must prevent publication.
+    unsigned clocks=0;
+    auto s=consumer.poll(pool,0,history,[&]{
+        if(++clocks==3){assert(pool.drained());history.invalidate();}
+        return now;
+    },cal,points,sink);
+    assert(s==S::no_observation && clocks==3 && published==1 && pool.drained());
+    send(img,275000);assert(poll()==S::seed);
+    send(shift,310000);
+    // Age expires after release: no publication even with a valid pair.
+    clocks=0;
+    s=consumer.poll(pool,0,history,[&]{
+        if(++clocks==3){assert(pool.drained());return now+31000;}
+        return now;
+    },cal,points,sink);
+    assert(s==S::no_observation && clocks==3 && published==1 && pool.drained());
+    std::printf("shared_patch_consumer PASS matches=%u candidates=%u consumer_bytes=%zu observation_bytes=%zu\n",
+        unsigned(last.count),unsigned(last.candidates),sizeof(consumer),sizeof(last));
+}
