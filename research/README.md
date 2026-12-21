@@ -50,4 +50,6 @@
 
 - [025 C++連続姿勢履歴と確定済みgyro区間](025_continuous_pose_history_cpp.md): C++11固定リング・同期付きペア取得・epoch公開ゲート、10,240ペア照合・20,000並行挿入・ASan/UBSan PASS（最小Quatヘッダのホスト検証）、CI追加。実機・統合未検証。
 
-次回: AsyncTilt状態時刻/実gyro鮮度API、同時刻イベント集約・ESPロック接続、観測鮮度/順序ゲート、参照パッチ保持・前後整合性、有界fallback、CPU余力プローブ。基本方針は変更しない。
+- [026 AsyncTiltと連続姿勢履歴の接続](026_async_pose_history_integration.md): 025 CI全8ジョブ成功、時刻付きsnapshot、同時刻イベント集約・ESPロック付き履歴producerの比較env、10位相10000pollとASan/UBSanホストPASS。新CI・カメラ側接続・実機未確認。
+
+次回: カメラ時刻/epoch問い合わせ診断、観測鮮度/順序ゲート、参照パッチ保持・前後整合性、有界fallback、CPU余力プローブ。基本方針は変更しない。
