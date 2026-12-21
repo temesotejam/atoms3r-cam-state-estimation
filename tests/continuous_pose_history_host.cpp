@@ -28,6 +28,11 @@ int main(){
     assert(h.push(30000,30000,id)==H::Push::bad_time);
     assert(h.push(35000,35000,{std::numeric_limits<float>::quiet_NaN(),0,0,0})==H::Push::unusable);
     assert(h.epoch()==0);h.resetClock();assert(h.push(0,0,id)==H::Push::stored);
+    H finalized;assert(finalized.push(0,0,id)==H::Push::stored);
+    auto fe=finalized.epoch();assert(finalized.push(2500,0,id)==H::Push::stored);
+    assert(!finalized.pair(0,2500,fe,p));
+    assert(finalized.push(5000,5000,id)==H::Push::stored);
+    assert(finalized.pair(0,2500,fe,p));
     H ring;uint32_t seed=0x12345678;unsigned checks=0;
     for(uint64_t i=0;i<512;++i){
         const auto t=i*5000;assert(ring.push(t,t,id)==H::Push::stored);
@@ -44,10 +49,18 @@ int main(){
         }
     }
     // Two actual host threads: snapshots and epoch-gated commits while writer resets.
-    H shared;std::atomic<bool> done{false};unsigned reads=0;
-    std::thread writer([&]{for(uint64_t i=1;i<=20000;++i){if(i%97==0)shared.invalidate();assert(shared.push(i*5000,i*5000,id)==H::Push::stored);}done=true;});
-    std::thread reader([&]{uint64_t t=5000;while(!done){auto epoch=shared.epoch();H::Pair s{};
-        if(shared.pair(t,t+5000,epoch,s)){assert(s.first.a.t==t&&s.second.b.t==t+5000);shared.withCurrent(s.epoch,[&]{++reads;});}t+=5000;if(t>=100000000)t=5000;}});
-    writer.join();reader.join();
+    H shared;std::atomic<bool> done{false},started{false};
+    std::atomic<uint64_t> latest{0};unsigned reads=0;
+    std::thread writer([&]{for(uint64_t i=1;i<=20000;++i){
+        if(i%97==0)shared.invalidate();
+        assert(shared.push(i*5000,i*5000,id)==H::Push::stored);latest=i*5000;
+        if(i==2)while(!started)std::this_thread::yield();
+    }done=true;});
+    std::thread reader([&]{while(latest<10000)std::this_thread::yield();
+        do {const auto t=latest.load(),epoch=shared.epoch();H::Pair s{};
+            if(shared.pair(t-5000,t,epoch,s)){assert(s.first.a.t==t-5000&&s.second.b.t==t);shared.withCurrent(s.epoch,[&]{++reads;});}
+            started=true;
+        }while(!done);});
+    writer.join();reader.join();assert(reads>0);
     std::printf("PASS queries=%u writer=20000 concurrent_publications=%u sizeof_history=%zu sizeof_pair=%zu\n",checks,reads,sizeof(H),sizeof(H::Pair));
 }
