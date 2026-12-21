@@ -11,6 +11,11 @@
 #define ASE_CAMERA_EXTERNAL_SCCB 0
 #endif
 #include "camera_frame.hpp"
+#if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
+#include "camera_pair_gate.hpp"
+uint64_t aseCameraPoseEpoch();
+bool aseCameraPosePair(uint64_t t0,uint64_t t1,uint64_t epoch);
+#endif
 #ifndef ASE_CAMERA_SHARED_POOL
 #define ASE_CAMERA_SHARED_POOL 0
 #endif
@@ -37,6 +42,20 @@ struct PoolLock {
 using SharedPool=ase::LockedCameraPool<4,2,PoolLock>;
 SharedPool sharedPool;
 uint32_t sharedPublished=0,sharedFailed=0,sharedReads=0;
+#if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
+ase::CameraPairGate pairGate;
+uint32_t pairReasons[8]={},pairReady=0,pairUnavailable=0;
+uint64_t pairMax=0;
+void probePair(const SharedPool::Frame& f,uint64_t now){
+    using Gate=ase::CameraPairGate;
+    Gate::Pair p{};
+    const auto r=pairGate.observe(f.sequence,f.driver_us,f.received_us,now,aseCameraPoseEpoch(),p);
+    ++pairReasons[static_cast<unsigned>(r)];
+    if(r==Gate::Result::candidate){
+        if(aseCameraPosePair(p.t0,p.t1,p.epoch))++pairReady;else ++pairUnavailable;
+    }
+}
+#endif
 constexpr size_t snapshotCapacity=4*capacity;
 #else
 constexpr size_t snapshotCapacity=capacity;
@@ -196,8 +215,18 @@ void loop(){
         // covers concurrent leases; independent ESP tasks are a later gate.
         if(published){
             for(size_t c=0;c<2;++c)
-                if(sharedPool.read(c,[](const uint8_t* d,size_t,const SharedPool::Frame&){sample=d[0];}))
-                    ++sharedReads;
+                if(sharedPool.read(c,[c](const uint8_t* d,size_t,const SharedPool::Frame& f){
+                    sample=d[0];
+#if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
+                    if(c==0){
+                        const uint64_t start=nowUs();
+                        probePair(f,start);
+                        maxTo(pairMax,nowUs()-start);
+                    }
+#else
+                    (void)c;(void)f;
+#endif
+                })) ++sharedReads;
         }
 #else
         if(valid)sample=snapshot[0];
@@ -212,6 +241,14 @@ void loop(){
 #if ASE_CAMERA_SHARED_POOL
         ASE_LOGF("shared published=%u failed=%u reads=%u\n",unsigned(sharedPublished),unsigned(sharedFailed),unsigned(sharedReads));
         sharedPublished=sharedFailed=sharedReads=0;
+#if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
+        ASE_LOGF("pair_diag seed=%u candidate=%u sequence=%u time=%u stale=%u no_epoch=%u epoch_change=%u gap=%u ready=%u unavailable=%u max_us=%llu calibrated=0\n",
+            unsigned(pairReasons[0]),unsigned(pairReasons[1]),unsigned(pairReasons[2]),unsigned(pairReasons[3]),
+            unsigned(pairReasons[4]),unsigned(pairReasons[5]),unsigned(pairReasons[6]),unsigned(pairReasons[7]),
+            unsigned(pairReady),unsigned(pairUnavailable),ull(pairMax));
+        for(auto& n:pairReasons)n=0;
+        pairReady=pairUnavailable=0;pairMax=0;
+#endif
 #endif
         memory("window");
 #if defined(ASE_COMBINED_DIAGNOSTIC)

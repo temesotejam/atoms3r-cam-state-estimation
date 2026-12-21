@@ -23,6 +23,19 @@ struct HistoryLock {
 };
 using HistoryWriter=ase::PoseHistoryWriter<128,HistoryLock>;
 static HistoryWriter poseWriter;
+#if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
+uint64_t aseCameraPoseEpoch(){return poseWriter.history().epoch();}
+bool aseCameraPosePair(uint64_t t0,uint64_t t1,uint64_t epoch){
+  using History=ase::ContinuousPoseHistory<128,HistoryLock>;
+  History::Pair pair{};
+  auto& h=poseWriter.history();
+  if(!h.pair(t0,t1,epoch,pair))return false;
+  ase::Quat q0{},q1{};
+  if(!History::interpolate(pair.first,t0,q0)||!History::interpolate(pair.second,t1,q1))return false;
+  // Diagnostic only; no correction or uncalibrated projection.
+  return h.withCurrent(epoch,[]{});
+}
+#endif
 static uint32_t historyStored=0,historyRejected=0,historyInvalidated=0;
 #endif
 static ase::Tilt tilt;

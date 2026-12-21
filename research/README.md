@@ -52,4 +52,6 @@
 
 - [026 AsyncTiltと連続姿勢履歴の接続](026_async_pose_history_integration.md): 025 CI全8ジョブ成功、時刻付きsnapshot、同時刻イベント集約・ESPロック付き履歴producerの比較env、10位相10000pollとASan/UBSanホストPASS。新CI・カメラ側接続・実機未確認。
 
-次回: カメラ時刻/epoch問い合わせ診断、観測鮮度/順序ゲート、参照パッチ保持・前後整合性、有界fallback、CPU余力プローブ。基本方針は変更しない。
+- [027 カメラ時刻と確定姿勢履歴の接続](027_camera_pose_pair_diagnostic.md): 026 CI全9ジョブ成功、時刻・順序・epoch・期限ゲートのC++ホスト回帰とASan/UBSan PASS、比較用カメラペア診断env追加。新CI・実機・同期校正未確認。
+
+次回: 参照パッチ保持・前後整合性、有界fallback、10Hz/30Hz別期限・失敗理由、CPU余力プローブ。基本方針は変更しない。
