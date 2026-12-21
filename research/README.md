@@ -62,4 +62,6 @@
 
 - [031 C++参照世代・独立期限ゲート](031_frame_reference_gate_cpp.md): 10/20/30Hz×6遅延、6409 checks・ASan/UBSan PASS、PC gate144B、captureと観測の分離・期限ticket消費・CI追加。新CI・実bank/リース・実機未検証。
 
-次回: 単一bankと共有リースの実接続、epoch公開同期、特徴選択と空間分布に応じた再探索、相対回転推定、実画像、CPU余力プローブ。基本方針は変更しない。
+- [032 共有カメラ利用者間遅延とepoch公開境界](032_camera_consumer_schedule.md): 既存順次callbackの監査、300フレーム×8条件×2方式とepoch境界のホストJS試験75 assertions PASS。C++統合・独立task・実機未検証。
+
+次回: 単一bankと共有リースのC++実接続、リース解放後のepoch公開、独立consumer比較env、特徴選択と再探索、相対回転推定、CPU余力プローブ。基本方針は変更しない。
