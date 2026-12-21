@@ -1,5 +1,6 @@
 // Camera-only diagnostic. Driver timestamps are NOT exposure midpoints.
 #include <Arduino.h>
+#include "diagnostic_log.hpp"
 #include <esp_camera.h>
 #include <esp_timer.h>
 #include <esp_heap_caps.h>
@@ -53,18 +54,18 @@ bool setupSccb0(){
     cfg.master.clk_speed=100000;
     esp_err_t err=i2c_param_config(I2C_NUM_0,&cfg);
     if(err==ESP_OK)err=i2c_driver_install(I2C_NUM_0,cfg.mode,0,0,0);
-    if(err!=ESP_OK){Serial.printf("sccb0_init_error=0x%x\n",unsigned(err));return false;}
+    if(err!=ESP_OK){ASE_LOGF("sccb0_init_error=0x%x\n",unsigned(err));return false;}
     sccbOwned=true;return true;
 }
 #endif
 void stopAfterCameraInit(){
     const esp_err_t err=esp_camera_deinit();
-    if(err!=ESP_OK){Serial.printf("camera_deinit_error=0x%x\n",unsigned(err));return;}
+    if(err!=ESP_OK){ASE_LOGF("camera_deinit_error=0x%x\n",unsigned(err));return;}
 #if ASE_CAMERA_EXTERNAL_SCCB
     if(sccbOwned){
         const esp_err_t busErr=i2c_driver_delete(I2C_NUM_0);
         if(busErr==ESP_OK)sccbOwned=false;
-        else Serial.printf("sccb0_delete_error=0x%x\n",unsigned(busErr));
+        else ASE_LOGF("sccb0_delete_error=0x%x\n",unsigned(busErr));
     }
 #endif
 }
@@ -83,7 +84,7 @@ unsigned long long ull(uint64_t v){return static_cast<unsigned long long>(v);}
 void memory(const char* phase){
     constexpr uint32_t internal=MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT;
     constexpr uint32_t external=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
-    Serial.printf("memory phase=%s internal_free=%u internal_min=%u internal_largest=%u psram_free=%u psram_min=%u psram_largest=%u\n",
+    ASE_LOGF("memory phase=%s internal_free=%u internal_min=%u internal_largest=%u psram_free=%u psram_min=%u psram_largest=%u\n",
         phase,unsigned(heap_caps_get_free_size(internal)),unsigned(heap_caps_get_minimum_free_size(internal)),
         unsigned(heap_caps_get_largest_free_block(internal)),unsigned(heap_caps_get_free_size(external)),
         unsigned(heap_caps_get_minimum_free_size(external)),unsigned(heap_caps_get_largest_free_block(external)));
@@ -107,10 +108,10 @@ void setup(){
 #if ASE_CAMERA_EXTERNAL_SCCB
     if(!setupSccb0())return;
     c.pin_sccb_sda=-1;c.pin_sccb_scl=-1;
-    Serial.println("sccb_mode=app_owned_port0");
+    ASE_LOGLN("sccb_mode=app_owned_port0");
 #else
     c.pin_sccb_sda=12;c.pin_sccb_scl=9;
-    Serial.println("sccb_mode=driver_default_port");
+    ASE_LOGLN("sccb_mode=driver_default_port");
 #endif
     c.pin_d0=3;c.pin_d1=42;c.pin_d2=46;c.pin_d3=48;
     c.pin_d4=4;c.pin_d5=17;c.pin_d6=11;c.pin_d7=13;
@@ -121,24 +122,24 @@ void setup(){
     c.grab_mode=CAMERA_GRAB_WHEN_EMPTY;c.sccb_i2c_port=0;
     const esp_err_t err=esp_camera_init(&c);
     // On init failure stop until reboot; do not assume partial driver teardown succeeded.
-    if(err!=ESP_OK){Serial.printf("camera_init_error=0x%x\n",unsigned(err));return;}
+    if(err!=ESP_OK){ASE_LOGF("camera_init_error=0x%x\n",unsigned(err));return;}
     const sensor_t* sensor=esp_camera_sensor_get();
     if(!sensor || sensor->id.PID!=GC0308_PID){
-        Serial.printf("unexpected_sensor_pid=0x%x\n",sensor?unsigned(sensor->id.PID):0u);
+        ASE_LOGF("unexpected_sensor_pid=0x%x\n",sensor?unsigned(sensor->id.PID):0u);
         stopAfterCameraInit();return;
     }
     memory("driver");
     snapshot=static_cast<uint8_t*>(heap_caps_malloc(snapshotCapacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
-    if(!snapshot){Serial.println("snapshot_alloc_failed");stopAfterCameraInit();return;}
+    if(!snapshot){ASE_LOGLN("snapshot_alloc_failed");stopAfterCameraInit();return;}
 #if ASE_CAMERA_SHARED_POOL
     if(!sharedPool.bind(snapshot,capacity,snapshotCapacity)){
         heap_caps_free(snapshot);snapshot=nullptr;stopAfterCameraInit();return;
     }
-    Serial.printf("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=1\n",
+    ASE_LOGF("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=1\n",
         unsigned(snapshotCapacity),unsigned(sizeof(sharedPool)));
 #endif
     memory("snapshot");
-    Serial.printf("camera_ready pid=0x%x yuv=%d capacity=%u fb_count=1 xclk=20000000\n",
+    ASE_LOGF("camera_ready pid=0x%x yuv=%d capacity=%u fb_count=1 xclk=20000000\n",
         unsigned(sensor->id.PID),int(yuv),unsigned(capacity));
     epoch=nowUs();ready=true;
 }
@@ -204,17 +205,17 @@ void loop(){
     }
     const uint64_t now=nowUs();
     if(now-epoch>=1000000){
-        Serial.printf("camera interval_us=%llu valid=%u invalid=%u missing=%u bad_timestamp=%u w=%u h=%u len=%u format=%d wait_max_us=%llu copy_max_us=%llu hold_max_us=%llu valid_receive_gap_max_us=%llu driver_age_max_us=%llu\n",
+        ASE_LOGF("camera interval_us=%llu valid=%u invalid=%u missing=%u bad_timestamp=%u w=%u h=%u len=%u format=%d wait_max_us=%llu copy_max_us=%llu hold_max_us=%llu valid_receive_gap_max_us=%llu driver_age_max_us=%llu\n",
             ull(now-epoch),unsigned(ok),unsigned(invalid),unsigned(missing),unsigned(badStamp),
             unsigned(lastW),unsigned(lastH),unsigned(lastLen),lastFormat,ull(waitMax),ull(copyMax),
             ull(holdMax),ull(gapMax),ull(ageMax));
 #if ASE_CAMERA_SHARED_POOL
-        Serial.printf("shared published=%u failed=%u reads=%u\n",unsigned(sharedPublished),unsigned(sharedFailed),unsigned(sharedReads));
+        ASE_LOGF("shared published=%u failed=%u reads=%u\n",unsigned(sharedPublished),unsigned(sharedFailed),unsigned(sharedReads));
         sharedPublished=sharedFailed=sharedReads=0;
 #endif
         memory("window");
 #if defined(ASE_COMBINED_DIAGNOSTIC)
-        Serial.printf("camera_task core=%d stack_hwm_bytes=%u prev_log_wall_us=%llu\n",
+        ASE_LOGF("camera_task core=%d stack_hwm_bytes=%u prev_log_wall_us=%llu\n",
             int(xPortGetCoreID()),unsigned(uxTaskGetStackHighWaterMark(nullptr)),ull(prevCameraLogWall));
         prevCameraLogWall=nowUs()-now;
 #endif
@@ -228,9 +229,9 @@ void loop(){
 // Single producer owns SCCB0, camera driver and pool. No M5 APIs here.
 // No forced deletion/restart: on initialization failure remain parked until reset.
 static void cameraTask(void*){
-    Serial.printf("camera_task_started core=%d\n",int(xPortGetCoreID()));
+    ASE_LOGF("camera_task_started core=%d\n",int(xPortGetCoreID()));
     cameraSetup();
-    if(!ready)Serial.println("camera_task_init_failed; imu remains independent; reboot to retry");
+    if(!ready)ASE_LOGLN("camera_task_init_failed; imu remains independent; reboot to retry");
     for(;;)cameraLoop();
 }
 bool aseStartCameraTask(){
