@@ -4,6 +4,11 @@
 #include <esp_timer.h>
 #include <esp_heap_caps.h>
 #include <cstring>
+#include <driver/i2c.h>
+
+#ifndef ASE_CAMERA_EXTERNAL_SCCB
+#define ASE_CAMERA_EXTERNAL_SCCB 0
+#endif
 #include "camera_frame.hpp"
 
 #ifndef ASE_CAMERA_YUV
@@ -15,6 +20,33 @@ constexpr pixformat_t format=yuv?PIXFORMAT_YUV422:PIXFORMAT_GRAYSCALE;
 constexpr size_t capacity=ase::cameraBytes(yuv);
 uint8_t* snapshot=nullptr;
 bool ready=false;
+#if ASE_CAMERA_EXTERNAL_SCCB
+// App owns I2C0; the camera borrows it via pin_sccb_sda=-1.
+// No Wire/Ex_I2C access on this controller during the diagnostic.
+bool sccbOwned=false;
+bool setupSccb0(){
+    i2c_config_t cfg={};
+    cfg.mode=I2C_MODE_MASTER;
+    cfg.sda_io_num=GPIO_NUM_12;cfg.scl_io_num=GPIO_NUM_9;
+    cfg.sda_pullup_en=GPIO_PULLUP_ENABLE;cfg.scl_pullup_en=GPIO_PULLUP_ENABLE;
+    cfg.master.clk_speed=100000;
+    esp_err_t err=i2c_param_config(I2C_NUM_0,&cfg);
+    if(err==ESP_OK)err=i2c_driver_install(I2C_NUM_0,cfg.mode,0,0,0);
+    if(err!=ESP_OK){Serial.printf("sccb0_init_error=0x%x\n",unsigned(err));return false;}
+    sccbOwned=true;return true;
+}
+#endif
+void stopAfterCameraInit(){
+    const esp_err_t err=esp_camera_deinit();
+    if(err!=ESP_OK){Serial.printf("camera_deinit_error=0x%x\n",unsigned(err));return;}
+#if ASE_CAMERA_EXTERNAL_SCCB
+    if(sccbOwned){
+        const esp_err_t busErr=i2c_driver_delete(I2C_NUM_0);
+        if(busErr==ESP_OK)sccbOwned=false;
+        else Serial.printf("sccb0_delete_error=0x%x\n",unsigned(busErr));
+    }
+#endif
+}
 uint64_t epoch=0, waitMax=0, copyMax=0, holdMax=0, gapMax=0, lastReceive=0, lastStamp=0;
 uint64_t ageMax=0;
 uint32_t ok=0, invalid=0, missing=0, badStamp=0;
@@ -41,7 +73,14 @@ void setup(){
     pinMode(18,OUTPUT);digitalWrite(18,LOW);delay(500);
     camera_config_t c={};
     c.pin_pwdn=-1;c.pin_reset=-1;c.pin_xclk=21;
+#if ASE_CAMERA_EXTERNAL_SCCB
+    if(!setupSccb0())return;
+    c.pin_sccb_sda=-1;c.pin_sccb_scl=-1;
+    Serial.println("sccb_mode=app_owned_port0");
+#else
     c.pin_sccb_sda=12;c.pin_sccb_scl=9;
+    Serial.println("sccb_mode=driver_default_port");
+#endif
     c.pin_d0=3;c.pin_d1=42;c.pin_d2=46;c.pin_d3=48;
     c.pin_d4=4;c.pin_d5=17;c.pin_d6=11;c.pin_d7=13;
     c.pin_vsync=10;c.pin_href=14;c.pin_pclk=40;
@@ -50,15 +89,16 @@ void setup(){
     c.jpeg_quality=12;c.fb_count=1;c.fb_location=CAMERA_FB_IN_PSRAM;
     c.grab_mode=CAMERA_GRAB_WHEN_EMPTY;c.sccb_i2c_port=0;
     const esp_err_t err=esp_camera_init(&c);
+    // On init failure stop until reboot; do not assume partial driver teardown succeeded.
     if(err!=ESP_OK){Serial.printf("camera_init_error=0x%x\n",unsigned(err));return;}
     const sensor_t* sensor=esp_camera_sensor_get();
     if(!sensor || sensor->id.PID!=GC0308_PID){
         Serial.printf("unexpected_sensor_pid=0x%x\n",sensor?unsigned(sensor->id.PID):0u);
-        esp_camera_deinit();return;
+        stopAfterCameraInit();return;
     }
     memory("driver");
     snapshot=static_cast<uint8_t*>(heap_caps_malloc(capacity,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
-    if(!snapshot){Serial.println("snapshot_alloc_failed");esp_camera_deinit();return;}
+    if(!snapshot){Serial.println("snapshot_alloc_failed");stopAfterCameraInit();return;}
     memory("snapshot");
     Serial.printf("camera_ready pid=0x%x yuv=%d capacity=%u fb_count=1 xclk=20000000\n",
         unsigned(sensor->id.PID),int(yuv),unsigned(capacity));
