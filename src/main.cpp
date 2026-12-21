@@ -5,6 +5,11 @@
 #include <esp_heap_caps.h>
 #include "rest_window.hpp"
 #include "diagnostic_clock.hpp"
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+bool aseStartCameraTask();
+#endif
 
 static ase::Tilt tilt;
 static ase::AsyncTilt asyncTilt;
@@ -45,12 +50,24 @@ static void commands(){
 }
 void setup() {
   auto cfg=M5.config();
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+  // Board probing can manipulate camera pins; finish it before camera starts.
+  // The external I2C port aliases controller 0: no external devices in this build.
+  cfg.external_imu=false;
+  cfg.external_rtc=false;
+#endif
   M5.begin(cfg);
   Serial.begin(115200);
   M5.Imu.setCalibration(0,0,0);
   epoch=esp_timer_get_time();publication.start(epoch);
   Serial.printf("diagnostic only; imu=%d; sizeofTilt=%u sizeofAsync=%u sizeofRest=%u; b=baseline c=calibrate while physically stationary\n",
     int(M5.Imu.getType()),unsigned(sizeof(tilt)),unsigned(sizeof(asyncTilt)),unsigned(sizeof(rest)));
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+  const int core=int(xPortGetCoreID());
+  const bool launch=core==1 && M5.Imu.isEnabled() && aseStartCameraTask();
+  Serial.printf("combined imu_core=%d camera_task_created=%d expected_camera_core=0; no external I2C; camera initialization asynchronous\n",
+    core,int(launch));
+#endif
 }
 void loop() {
   commands();
@@ -110,12 +127,15 @@ void loop() {
       (unsigned long long)(now-epoch),modeName(),unsigned(polls),unsigned(gm),unsigned(am),unsigned(acceptedG),unsigned(acceptedA),unsigned(unpairedA),
       unsigned(starts),unsigned(readyCount),unsigned(faults),(unsigned long long)maxRead,(unsigned long long)maxFilter,int(fresh),q.w,q.x,q.y,q.z,
       unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
-    Serial.printf("timing raw_g_age=%lld raw_a_age=%lld used_g_age=%lld used_a_age=%lld raw_g_gap_max=%llu raw_a_gap_max=%llu used_g_gap_max=%llu used_a_gap_max=%llu pub=%u pub_fresh=%u pub_skipped=%llu pub_gap_max=%llu pub_late_max=%llu pub_age=%lld mode_changes=%u prev_log_wall_us=%llu\\n",
+    Serial.printf("timing raw_g_age=%lld raw_a_age=%lld used_g_age=%lld used_a_age=%lld raw_g_gap_max=%llu raw_a_gap_max=%llu used_g_gap_max=%llu used_a_gap_max=%llu pub=%u pub_fresh=%u pub_skipped=%llu pub_gap_max=%llu pub_late_max=%llu pub_age=%lld mode_changes=%u prev_log_wall_us=%llu\n",
       age(rawG,now),age(rawA,now),age(usedG,now),age(usedA,now),
       u64(rawG.maxGap),u64(rawA.maxGap),u64(usedG.maxGap),u64(usedA.maxGap),
       unsigned(publication.events.count),unsigned(freshPublications),u64(publication.skipped),
       u64(publication.events.maxGap),u64(publication.maxLate),age(publication.events,now),
       unsigned(modeChanges),u64(lastLogWall));
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+    Serial.printf("imu_task core=%d stack_hwm_bytes=%u\n",int(xPortGetCoreID()),unsigned(uxTaskGetStackHighWaterMark(nullptr)));
+#endif
     lastLogWall=esp_timer_get_time()-now;
     rawG.clearWindow();rawA.clearWindow();usedG.clearWindow();usedA.clearWindow();
     publication.clearWindow();freshPublications=modeChanges=0;
