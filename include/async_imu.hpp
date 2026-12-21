@@ -25,6 +25,8 @@ struct RestMean {
 // Independent events in nondecreasing host observation time. No replay of late data.
 // Prediction uses the last real gyro (zero-order hold); virtual predictions do not
 // refresh gyro freshness. Keep Tilt unchanged as the original synchronous baseline.
+// Snapshot is a value copy from the single estimator-owner task.
+struct AsyncPoseState { uint64_t stateUs, gyroUs; Quat q; };
 class AsyncTilt {
   Tilt f_; Vec3 held_={0,0,0}; uint64_t t_=0,g_=0,a_=0;
   bool have_g_=false,have_a_=false,ready_=false;
@@ -50,6 +52,11 @@ public:
     have_a_=true;a_=t;return f_.accel(t,v);
   }
   bool fresh(uint64_t now) const {return ready_&&have_g_&&now>=t_&&now-g_<=20000&&f_.fresh(now);}
+  // now is the common host clock; neither timestamp is an exposure/sample time.
+  bool snapshot(uint64_t now,AsyncPoseState& out) const {
+    if(!fresh(now))return false;
+    out={t_,g_,f_.q()};return true;
+  }
   Quat q() const {return f_.q();}
   uint32_t corrections() const {return f_.corrections();}
 };
