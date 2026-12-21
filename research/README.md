@@ -46,4 +46,6 @@
 
 - [023 C++3D射影と時刻付き姿勢履歴](023_rotation_prediction_cpp_history.md): 3380点の独立double参照・NLERP・リング履歴回帰とASan/UBSan PASS、固定容量C++11部品、CI追加。実機・同期・統合未検証。
 
-次回: 連続epoch・状態時刻と鮮度・共有履歴同期、参照パッチ保持・前後整合性、有界fallback、CPU余力プローブ。基本方針は変更しない。
+- [024 連続姿勢履歴と実ジャイロ鮮度](024_continuous_pose_history.md): 023 CI全8ジョブ成功、状態時刻と受理/出力時刻の差を監査、15ms実gyro欠測反例・epochリングモデル10,240ペア照合PASS。C++統合・並行処理・実機未検証。
+
+次回: C++連続epochと状態時刻/実gyro鮮度API、同期付き両端取得・公開ゲート、参照パッチ保持・前後整合性、有界fallback、CPU余力プローブ。基本方針は変更しない。
