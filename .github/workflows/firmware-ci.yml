@@ -47,6 +47,8 @@ jobs:
           /tmp/locked_camera_pool_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/diagnostic_log_record_host.cpp -o /tmp/diagnostic_log_record_host
           /tmp/diagnostic_log_record_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/sparse_sad_host.cpp -o /tmp/sparse_sad_host
+          /tmp/sparse_sad_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
