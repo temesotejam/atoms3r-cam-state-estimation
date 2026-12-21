@@ -33,6 +33,8 @@ jobs:
           g++ --version
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/tilt_host.cpp -o /tmp/tilt_host
           /tmp/tilt_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/async_imu_host.cpp -o /tmp/async_imu_host
+          /tmp/async_imu_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
