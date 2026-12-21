@@ -12,6 +12,19 @@
 bool aseStartCameraTask();
 #endif
 
+#if defined(ASE_POSE_HISTORY)
+#include "pose_history_writer.hpp"
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
+struct HistoryLock {
+  portMUX_TYPE mux=portMUX_INITIALIZER_UNLOCKED;
+  void lock(){portENTER_CRITICAL(&mux);}
+  void unlock(){portEXIT_CRITICAL(&mux);}
+};
+using HistoryWriter=ase::PoseHistoryWriter<128,HistoryLock>;
+static HistoryWriter poseWriter;
+static uint32_t historyStored=0,historyRejected=0,historyInvalidated=0;
+#endif
 static ase::Tilt tilt;
 static ase::AsyncTilt asyncTilt;
 static ase::RestWindow rest;
@@ -29,6 +42,9 @@ static uint32_t freshPublications=0, modeChanges=0;
 static uint64_t lastLogWall=0;
 static void resetModeMetrics(){
   usedG={};usedA={};publishedFresh=false;++modeChanges;
+#if defined(ASE_POSE_HISTORY)
+  poseWriter.invalidate();
+#endif
 }
 static unsigned long long u64(uint64_t v){return static_cast<unsigned long long>(v);}
 static long long age(const ase::EventClock& c,uint64_t now){return static_cast<long long>(c.age(now));}
@@ -118,6 +134,16 @@ void loop() {
   if(duration>maxFilter)maxFilter=duration;
   const uint64_t now=esp_timer_get_time();
   if(mode==Mode::asynchronous&&!asyncTilt.fresh(now))fail();
+#if defined(ASE_POSE_HISTORY)
+  // One call per poll, after BOTH events and the wall-time freshness check.
+  // This is a diagnostic history producer only; no camera correction applied.
+  if(mode==Mode::asynchronous){
+    const auto result=poseWriter.sample(asyncTilt,now);
+    historyStored+=result==HistoryWriter::Result::stored;
+    historyRejected+=result==HistoryWriter::Result::rejected;
+    historyInvalidated+=result==HistoryWriter::Result::invalidated;
+  }
+#endif
   if(publication.due(now)){
     const bool baseline=mode==Mode::baseline;
     published=baseline?tilt.q():asyncTilt.q();
@@ -139,6 +165,12 @@ void loop() {
       unsigned(modeChanges),u64(lastLogWall));
 #if defined(ASE_COMBINED_DIAGNOSTIC)
     ASE_LOGF("imu_task core=%d stack_hwm_bytes=%u\n",int(xPortGetCoreID()),unsigned(uxTaskGetStackHighWaterMark(nullptr)));
+#endif
+#if defined(ASE_POSE_HISTORY)
+    ASE_LOGF("history epoch=%llu stored=%u rejected=%u invalidated=%u writer_bytes=%u\n",
+      u64(poseWriter.history().epoch()),unsigned(historyStored),unsigned(historyRejected),
+      unsigned(historyInvalidated),unsigned(sizeof(poseWriter)));
+    historyStored=historyRejected=historyInvalidated=0;
 #endif
     lastLogWall=esp_timer_get_time()-now;
     rawG.clearWindow();rawA.clearWindow();usedG.clearWindow();usedA.clearWindow();
