@@ -70,6 +70,9 @@ void stopAfterCameraInit(){
 }
 uint64_t epoch=0, waitMax=0, copyMax=0, holdMax=0, gapMax=0, lastReceive=0, lastStamp=0;
 uint64_t ageMax=0;
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+uint64_t prevCameraLogWall=0;
+#endif
 uint32_t ok=0, invalid=0, missing=0, badStamp=0;
 size_t lastW=0,lastH=0,lastLen=0;
 int lastFormat=-1;
@@ -86,8 +89,15 @@ void memory(const char* phase){
         unsigned(heap_caps_get_minimum_free_size(external)),unsigned(heap_caps_get_largest_free_block(external)));
 }
 }
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+#if !ASE_CAMERA_SHARED_POOL || !ASE_CAMERA_EXTERNAL_SCCB
+#error "Combined diagnostic requires shared pool and borrowed SCCB0"
+#endif
+static void cameraSetup(){
+#else
 void setup(){
     Serial.begin(115200);
+#endif
     delay(500);
     memory("before");
     // M5Stack AtomS3R-CAM power gate and DVP mapping, not the M12.
@@ -132,7 +142,11 @@ void setup(){
         unsigned(sensor->id.PID),int(yuv),unsigned(capacity));
     epoch=nowUs();ready=true;
 }
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+static void cameraLoop(){
+#else
 void loop(){
+#endif
     if(!ready){delay(1000);return;}
     const uint64_t begin=nowUs();
     camera_fb_t* fb=esp_camera_fb_get();
@@ -199,8 +213,28 @@ void loop(){
         sharedPublished=sharedFailed=sharedReads=0;
 #endif
         memory("window");
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+        Serial.printf("camera_task core=%d stack_hwm_bytes=%u prev_log_wall_us=%llu\n",
+            int(xPortGetCoreID()),unsigned(uxTaskGetStackHighWaterMark(nullptr)),ull(prevCameraLogWall));
+        prevCameraLogWall=nowUs()-now;
+#endif
         epoch=now;ok=invalid=missing=badStamp=0;
         waitMax=copyMax=holdMax=gapMax=ageMax=0;
     }
     delay(1);
 }
+
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+// Single producer owns SCCB0, camera driver and pool. No M5 APIs here.
+// No forced deletion/restart: on initialization failure remain parked until reset.
+static void cameraTask(void*){
+    Serial.printf("camera_task_started core=%d\n",int(xPortGetCoreID()));
+    cameraSetup();
+    if(!ready)Serial.println("camera_task_init_failed; imu remains independent; reboot to retry");
+    for(;;)cameraLoop();
+}
+bool aseStartCameraTask(){
+    // Stack depth in ESP-IDF is bytes. This is a comparison setting, not a tuned size.
+    return xTaskCreatePinnedToCore(cameraTask,"ase_camera",8192,nullptr,1,nullptr,0)==pdPASS;
+}
+#endif
