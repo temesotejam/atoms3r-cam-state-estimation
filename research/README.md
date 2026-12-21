@@ -60,4 +60,6 @@
 
 - [030 参照世代と独立した画像ペア・結果期限](030_frame_reference_deadlines.md): 029 CI全10ジョブ成功、10/20/30Hz×6遅延のJSモデル3042 assertions PASS、参照commit/失敗・epoch・重複・公開期限を検証。C++・実画像・実機未検証。
 
-次回: C++ゲートと単一bank/共有リース接続、epoch公開判定、空間分布に応じた再探索、相対回転推定、実画像、CPU余力プローブ。基本方針は変更しない。
+- [031 C++参照世代・独立期限ゲート](031_frame_reference_gate_cpp.md): 10/20/30Hz×6遅延、6409 checks・ASan/UBSan PASS、PC gate144B、captureと観測の分離・期限ticket消費・CI追加。新CI・実bank/リース・実機未検証。
+
+次回: 単一bankと共有リースの実接続、epoch公開同期、特徴選択と空間分布に応じた再探索、相対回転推定、実画像、CPU余力プローブ。基本方針は変更しない。
