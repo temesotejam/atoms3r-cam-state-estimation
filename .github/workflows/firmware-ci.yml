@@ -53,6 +53,8 @@ jobs:
           /tmp/rotation_prediction_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/continuous_pose_history_host.cpp -o /tmp/continuous_pose_history_host
           /tmp/continuous_pose_history_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_history_writer_host.cpp -o /tmp/pose_history_writer_host
+          /tmp/pose_history_writer_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -92,7 +94,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
