@@ -9,6 +9,9 @@
 #if defined(ASE_CPU_PROBE)
 void aseStartCpuProbes();
 #endif
+#if defined(ASE_CONTROL_PROBE)
+void aseStartControlProbe();
+#endif
 #if defined(ASE_COMBINED_DIAGNOSTIC)
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -103,6 +106,13 @@ void setup() {
   if(launch)aseStartCpuProbes();
 #else
   if(M5.Imu.isEnabled())aseStartCpuProbes();
+#endif
+#endif
+#if defined(ASE_CONTROL_PROBE)
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+  if(launch)aseStartControlProbe();
+#else
+  if(M5.Imu.isEnabled())aseStartControlProbe();
 #endif
 #endif
 }
