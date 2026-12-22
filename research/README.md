@@ -70,4 +70,6 @@
 
 - [035 空間分布付き疎な特徴選択](035_grid_feature_selection.md): 034 CI全11ジョブ成功、144候補/16勾配の固定予算モデル、6合成画像・1932 checks PASS、空セルと周期模様の反例、可変点数の統合要件。C++・実機未検証。
 
-次回: C++特徴選択とvalid-mask、比較envの分布/時間診断、ロバスト相対回転と並進退化、CPU余力probe。基本方針は変更しない。
+- [036 C++固定容量特徴選択と部分参照bank](036_grid_feature_selector_cpp.md): 14,400品質判定・実SAD2点追跡・部分保存失敗/空選択・ASan/UBSan PASS、ホスト66B、CI追加。consumer統合・新CI・実機未確認。
+
+次回: 比較envでselector/valid-maskをconsumer/gateに統合、分布/時間診断、ロバスト相対回転と並進退化、CPU余力probe。基本方針は変更しない。
