@@ -65,6 +65,8 @@ jobs:
           /tmp/shared_patch_consumer_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/grid_feature_selector_host.cpp -o /tmp/grid_feature_selector_host
           /tmp/grid_feature_selector_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/shared_grid_consumer_host.cpp -o /tmp/shared_grid_consumer_host
+          /tmp/shared_grid_consumer_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -104,7 +106,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
