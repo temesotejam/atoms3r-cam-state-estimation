@@ -34,9 +34,10 @@ int main(){
         }
         assert(pool.publishCopy(v.data(),v.size(),stamp,now));
     };
-    auto sink=[&](const C::Observation& o){assert(pool.drained());last=o;++published;};
+    auto sink=[&](const C::Observation& o){last=o;++published;};
     auto poll=[&](){
-        auto s=consumer.pollGrid(pool,0,history,[&]{return now;},cal,diag,sink);
+        unsigned clocks=0;
+        auto s=consumer.pollGrid(pool,0,history,[&]{if(++clocks==5)assert(pool.drained());return now;},cal,diag,sink);
         assert(pool.drained());return s;
     };
     assert(poll()==S::no_frame && !diag.attempted);
