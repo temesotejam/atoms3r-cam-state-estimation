@@ -104,4 +104,6 @@
 
 - [052 1kHz通知駆動模擬制御の期限設計](052_control_probe_notification.md): 051 CI全16成功、1000slot×4条件とepoch境界のJSモデル14 checks PASS、通知まとめ・位相・期限曖昧性、資源試算。C++・実機未検証。
 
-次回: 1kHz timer起点/通知監査と比較env実装、共有client1負荷、融合時の事前二重利用回避。基本方針は変更しない。
+- [053 固定10秒・1kHz模擬制御probe C++](053_control_probe_cpp.md): 上流timer起点監査、論理release grid、100万合成周期・ASan/UBSan PASS、独立2比較envとCI追加。新CI・実機未確認。
+
+次回: 053 CI確認、定常状態の同期計測と共有client1負荷、融合時の事前二重利用回避。基本方針は変更しない。
