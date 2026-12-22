@@ -3,25 +3,23 @@
 function experiment(){
   const f=145,cx=79.5,cy=59.5,rad=180/Math.PI,threshold=1.1;
   const assert=(ok,msg)=>{if(!ok)throw new Error(msg)};
-  const norm=a=>Math.hypot(...a);
-  const dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0);
-  const sub=(a,b)=>a.map((v,i)=>v-b[i]);
+  const norm=a=>Math.hypot(...a),dot=(a,b)=>a.reduce((s,v,i)=>s+v*b[i],0),sub=(a,b)=>a.map((v,i)=>v-b[i]);
   function rotate(p,w){
     const t=norm(w); if(!t)return p.slice();
     const k=w.map(v=>v/t),c=Math.cos(t),s=Math.sin(t),d=dot(k,p);
     const cross=[k[1]*p[2]-k[2]*p[1],k[2]*p[0]-k[0]*p[2],k[0]*p[1]-k[1]*p[0]];
     return p.map((v,i)=>c*v+s*cross[i]+(1-c)*d*k[i]);
   }
-  function sample(w,translation=[0,0,0],depth=i=>1,outlier=(i)=>[0,0],cluster=false,quantize=true){
+  function sample(w,translation=[0,0,0],depth=i=>1,outlier=i=>[0,0],cluster=false,quantize=true){
     return Array.from({length:16},(_,i)=>{
-      const u=cluster?70+i%4*4:19+40*(i%4),v=cluster?50+Math.floor(i/4)*4:14+30*Math.floor(i/4);
+      // Both reference and observed centers lie on the half-integer patch grid.
+      const u=cluster?70.5+i%4*4:19.5+40*(i%4),v=cluster?50.5+Math.floor(i/4)*4:14.5+30*Math.floor(i/4);
       const x=(u-cx)/f,y=(v-cy)/f,z=depth(i);
       const p=rotate([x*z,y*z,z],w).map((a,j)=>a+translation[j]);
       const d=outlier(i);
       let a=f*p[0]/p[2]+cx+d[0],b=f*p[1]/p[2]+cy+d[1];
-      // Reference and measured positions both represent patch centers.
       if(quantize){a=Math.round(a-3.5)+3.5;b=Math.round(b-3.5)+3.5;}
-      return {u,v,J:[[ -f*x*y,f*(1+x*x),-f*y],[-f*(1+y*y),f*x*y,f*x]],b:[a-u,b-v]};
+      return {u,v,J:[[-f*x*y,f*(1+x*x),-f*y],[-f*(1+y*y),f*x*y,f*x]],b:[a-u,b-v]};
     });
   }
   function fit(points,ids){
@@ -75,7 +73,7 @@ function experiment(){
     ["translation_10mm_Z1m",zero,sample(zero,[.01,0,0])],
     ["translation_10mm_Z0.5to2m",zero,sample(zero,[.01,0,0],i=>[.5,1,1.5,2][i%4])],
     ["majority_coherent_motion",zero,sample(zero,undefined,undefined,i=>i<12?[2,0]:[0,0])],
-    ["no_rotation",zero,sample(zero,undefined,undefined,undefined,false,false)]
+    ["no_rotation_quantized",zero,sample(zero)]
   ];
   const rows=cases.map(([name,w,p])=>{
     const ls=fit(p,p.map((_,i)=>i)),rob=consensus(p);
@@ -87,7 +85,7 @@ function experiment(){
   assert(!rows[3].accepted,"spatial degeneracy");
   assert(rows[4].accepted&&rows[4].rob_error_deg>.3,"translation counterexample");
   assert(rows[6].accepted&&rows[6].rob_error_deg>.3,"coherent motion counterexample");
-  assert(rows[7].accepted&&rows[7].rob_error_deg<1e-9,"zero");
+  assert(rows[7].accepted&&rows[7].rob_error_deg<1e-9,"quantized zero");
   assert(rows.every(r=>r.pair_fits<=120&&r.point_scores<=1936),"bounded cost");
   console.table(rows);
   return rows;
