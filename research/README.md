@@ -76,4 +76,6 @@
 
 - [038 小角度回転残差と並進・動的物体の反例](038_robust_rotation_residual.md): 037 CI全12ジョブ成功、JS 8条件・8 checks PASS、2点コンセンサスの外れ値改善と純並進誤採用を確認。C++・融合・実機未検証。
 
-次回: 並進nuisanceモデル比較と退化判定、非単位IMU予測、C++回転診断、全SAD計数・CPU余力probe。基本方針は変更しない。
+- [039 並進nuisanceと回転情報の退化](039_translation_nuisance_observability.md): 非単位IMU予測・6変数LS・軸別量子化分散、400回×2条件のホスト試験と並進分離の代償。C++・実機未検証。
+
+次回: 不均一奥行き・外れ値と軸別情報、IMU事前分布ゲート、固定容量C++診断、全SAD計数・CPU余力probe。基本方針は変更しない。
