@@ -78,6 +78,7 @@ jobs:
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/control_probe_window_host.cpp -o /tmp/control_probe_window_host
           /tmp/control_probe_window_host
           node tests/diagnostic_window_bounds.js
+          node tests/parallel_log_analysis.js --self-test
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/image_probe_host.cpp -o /tmp/image_probe_host
           /tmp/image_probe_host
   firmware:
