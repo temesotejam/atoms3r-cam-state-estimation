@@ -63,6 +63,8 @@ jobs:
           /tmp/frame_reference_gate_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/shared_patch_consumer_host.cpp -o /tmp/shared_patch_consumer_host
           /tmp/shared_patch_consumer_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/grid_feature_selector_host.cpp -o /tmp/grid_feature_selector_host
+          /tmp/grid_feature_selector_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
