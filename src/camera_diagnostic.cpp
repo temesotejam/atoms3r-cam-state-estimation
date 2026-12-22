@@ -114,8 +114,14 @@ static_assert(ASE_CAMERA_SHARED_POOL && !yuv,"patch task requires packed Y8 pool
 ase::SharedPatchConsumer patchConsumer;
 void patchTask(void*){
     using Consumer=ase::SharedPatchConsumer;
+#if defined(ASE_GRID_PATCH_DIAGNOSTIC)
+    uint32_t selectedFrames=0,emptySelections=0,selectedPoints=0,trackedPoints=0;
+    uint16_t lastSelected=0,lastTracked=0;
+    uint64_t maxSelection=0,selectionSum=0;
+#else
     Consumer::Point points[16];
     for(int i=0;i<16;++i)points[i]={16+(i%4)*34,12+(i/4)*24};
+#endif
     const Consumer::Calibration cal={{1,0,0,0},145,145,79.5f,59.5f};
     const TickType_t period=pdMS_TO_TICKS(100)>0?pdMS_TO_TICKS(100):1;
     uint32_t status[5]={}, observations=0, matches=0, candidates=0, retries=0;
@@ -125,11 +131,24 @@ void patchTask(void*){
         const uint64_t start=nowUs();
         if(lastStart)maxTo(maxGap,start-lastStart);
         lastStart=start;
-        const auto s=patchConsumer.poll(sharedPool,0,asePoseHistory(),nowUs,cal,points,
-            [&](const Consumer::Observation& o){
-                // Runs under history lock; only task-local scalar accounting.
-                ++observations;matches+=o.count;candidates+=o.candidates;retries+=o.retries;
-            });
+        auto sink=[&](const Consumer::Observation& o){
+            // Runs under history lock; only task-local scalar accounting.
+            ++observations;matches+=o.count;candidates+=o.candidates;retries+=o.retries;
+        };
+#if defined(ASE_GRID_PATCH_DIAGNOSTIC)
+        Consumer::GridDiagnostics diag{};
+        const auto s=patchConsumer.pollGrid(sharedPool,0,asePoseHistory(),nowUs,cal,diag,sink);
+        if(diag.attempted){
+            ++selectedFrames;
+            if(!diag.selectedMask)++emptySelections;
+            lastSelected=diag.selectedMask;lastTracked=diag.trackedMask;
+            selectedPoints+=unsigned(__builtin_popcount(unsigned(lastSelected)));
+            trackedPoints+=unsigned(__builtin_popcount(unsigned(lastTracked)));
+            maxTo(maxSelection,diag.selectionUs);selectionSum+=diag.selectionUs;
+        }
+#else
+        const auto s=patchConsumer.poll(sharedPool,0,asePoseHistory(),nowUs,cal,points,sink);
+#endif
         ++status[static_cast<unsigned>(s)];
         const uint64_t end=nowUs();
         maxTo(maxPoll,end-start);wallSum+=end-start;
@@ -138,6 +157,13 @@ void patchTask(void*){
                 ull(end-window),unsigned(status[0]),unsigned(status[1]),unsigned(status[2]),unsigned(status[3]),unsigned(status[4]),
                 unsigned(observations),unsigned(matches),unsigned(candidates),unsigned(retries),
                 ull(maxPoll),ull(wallSum),ull(maxGap),unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(xPortGetCoreID()));
+#if defined(ASE_GRID_PATCH_DIAGNOSTIC)
+            ASE_LOGF("grid_diag interval_us=%llu attempts=%u empty=%u selected_points=%u tracked_points=%u last_selected=%04x last_tracked=%04x select_max_us=%llu select_wall_sum_us=%llu\n",
+                ull(end-window),unsigned(selectedFrames),unsigned(emptySelections),unsigned(selectedPoints),unsigned(trackedPoints),
+                unsigned(lastSelected),unsigned(lastTracked),ull(maxSelection),ull(selectionSum));
+            selectedFrames=emptySelections=selectedPoints=trackedPoints=0;
+            lastSelected=lastTracked=0;maxSelection=selectionSum=0;
+#endif
             for(auto& n:status)n=0;
             observations=matches=candidates=retries=0;
             maxPoll=maxGap=wallSum=0;window=end;
