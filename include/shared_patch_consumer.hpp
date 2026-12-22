@@ -1,6 +1,7 @@
 #pragma once
 #include "frame_reference_gate.hpp"
 #include "patch_halo_tracker.hpp"
+#include "grid_feature_selector.hpp"
 #include "rotation_prediction.hpp"
 #include "locked_camera_pool.hpp"
 #include "continuous_pose_history.hpp"
@@ -21,6 +22,13 @@ public:
         uint8_t count,retries;
     };
     enum class Status { no_frame, rejected, seed, no_observation, candidate };
+    // Per-poll diagnostic; masks index the OLD reference cell (tracked) and
+    // the NEW frame cell (selected). Tracked does not imply published.
+    struct GridDiagnostics {
+        uint64_t selectionUs;
+        uint16_t selectedMask, trackedMask;
+        bool attempted;
+    };
     explicit SharedPatchConsumer(FrameReferenceGate::Config c={0,140000,50000,50000}):gate_(c){}
     // Clock returns monotonic common-clock us. Points are externally selected;
     // all 16 slots must be valid for a reference commit. One call per poll;
@@ -30,6 +38,33 @@ public:
     template<class Pool,class History,class Clock,class Publish>
     Status poll(Pool& pool,unsigned client,History& history,Clock clock,
                 const Calibration& cal,const Point (&points)[16],Publish publish) {
+        return pollImpl(pool,client,history,clock,cal,[&](const SadImage& image){
+            bank_.clear();
+            for(unsigned i=0;i<16;++i)
+                if(!bank_.capture(i,image,points[i].x,points[i].y)) return false;
+            return true;
+        },publish,nullptr);
+    }
+    // Same lease, no extra image buffer. Selection is performed AFTER copying
+    // old matches; empty/new capture failure conservatively rejects the pair.
+    template<class Pool,class History,class Clock,class Publish>
+    Status pollGrid(Pool& pool,unsigned client,History& history,Clock clock,
+                    const Calibration& cal,GridDiagnostics& diag,Publish publish) {
+        diag={};
+        return pollImpl(pool,client,history,clock,cal,[&](const SadImage& image){
+            const auto start=clock();
+            const auto selected=selectGridFeatures(image);
+            const auto end=clock();
+            diag.attempted=true;
+            diag.selectionUs=end>=start?end-start:0;
+            diag.selectedMask=selected.mask;
+            return captureGridFeatures(bank_,image,selected);
+        },publish,&diag);
+    }
+private:
+    template<class Pool,class History,class Clock,class Capture,class Publish>
+    Status pollImpl(Pool& pool,unsigned client,History& history,Clock clock,
+                    const Calibration& cal,Capture capture,Publish publish,GridDiagnostics* diag) {
         Observation obs{};
         Status status=Status::no_frame;
         bool eligible=false;
@@ -65,6 +100,7 @@ public:
                         const auto* s=bank_.slot(i);
                         const auto& t=batch.points[i];
                         if(s && t.status==HaloStatus::ok){
+                            if(diag)diag->trackedMask=uint16_t(diag->trackedMask|(1u<<i));
                             obs.matches[obs.count++]={int16_t(s->x),int16_t(s->y),
                                 int16_t(t.forward.x),int16_t(t.forward.y),t.forward.best};
                         }
@@ -73,11 +109,7 @@ public:
                 }
             }
             // Only after old coordinates have been copied into the value record.
-            bank_.clear();
-            bool captured=layout;
-            if(layout)for(unsigned i=0;i<16;++i){
-                if(!bank_.capture(i,image,points[i].x,points[i].y)){captured=false;break;}
-            }
+            const bool captured=layout && capture(image);
             const auto finishTime=clock();
             eligible=gate_.finish(plan.seq,captured,observed,finishTime,history.epoch());
             if(!gate_.hasReference())bank_.clear();
@@ -96,7 +128,6 @@ public:
         }
         return status;
     }
-private:
     FrameReferenceGate gate_;
     PatchHaloTracker bank_;
 };
