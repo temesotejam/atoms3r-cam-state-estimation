@@ -53,6 +53,10 @@ static ase::Quat published={1,0,0,0};
 static bool publishedFresh=false;
 static uint32_t freshPublications=0, modeChanges=0;
 static uint64_t lastLogWall=0;
+#if defined(ASE_CONTROL_PROBE_MANUAL)
+// Owned only by Arduino setup/loop. One explicit trial per boot.
+static bool manualProbeAllowed=false, manualProbeRequested=false;
+#endif
 static void resetModeMetrics(){
   usedG={};usedA={};publishedFresh=false;++modeChanges;
 #if defined(ASE_POSE_HISTORY)
@@ -76,6 +80,18 @@ static void commands(){
     const int c=Serial.read();
     if(c=='b'){tilt.reset();mode=Mode::baseline;resetModeMetrics();}
     else if(c=='c'){rest.start(esp_timer_get_time());mode=Mode::collecting;++starts;resetModeMetrics();}
+#if defined(ASE_CONTROL_PROBE_MANUAL)
+    else if(c=='p'){
+      const uint64_t now=esp_timer_get_time();
+      if(!manualProbeAllowed || manualProbeRequested || mode!=Mode::asynchronous || !M5.Imu.isEnabled() || !asyncTilt.fresh(now)){
+        ASE_LOGF("ctrl_probe_request_rejected now_us=%llu mode=%s allowed=%d requested=%d\n",u64(now),modeName(),int(manualProbeAllowed),int(manualProbeRequested));
+      }else{
+        manualProbeRequested=true;
+        ASE_LOGF("ctrl_probe_request now_us=%llu mode=async operator_confirmed=1\n",u64(now));
+        aseStartControlProbe();
+      }
+    }
+#endif
   }
 }
 void setup() {
@@ -108,7 +124,14 @@ void setup() {
   if(M5.Imu.isEnabled())aseStartCpuProbes();
 #endif
 #endif
-#if defined(ASE_CONTROL_PROBE)
+#if defined(ASE_CONTROL_PROBE_MANUAL)
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+  manualProbeAllowed=launch;
+#else
+  manualProbeAllowed=M5.Imu.isEnabled();
+#endif
+  ASE_LOGLN("ctrl_probe_manual: c at physical rest; verify async and camera/patch logs if combined; then p once; reboot to repeat");
+#elif defined(ASE_CONTROL_PROBE)
 #if defined(ASE_COMBINED_DIAGNOSTIC)
   if(launch)aseStartControlProbe();
 #else
@@ -180,12 +203,12 @@ void loop() {
   if(now-epoch>=1000000) {
     const auto q=published;
     const bool fresh=publishedFresh;
-    ASE_LOGF("interval_us=%llu mode=%s polls=%u masks_g=%u masks_a=%u accepted_g=%u accepted_a=%u unpaired_a=%u starts=%u ready=%u faults=%u read_max_wall_us=%llu filter_max_wall_us=%llu fresh=%d q_candidate=%f,%f,%f,%f internal_free=%u psram_free=%u\n",
-      (unsigned long long)(now-epoch),modeName(),unsigned(polls),unsigned(gm),unsigned(am),unsigned(acceptedG),unsigned(acceptedA),unsigned(unpairedA),
+    ASE_LOGF("window_start_us=%llu window_end_us=%llu interval_us=%llu mode=%s polls=%u masks_g=%u masks_a=%u accepted_g=%u accepted_a=%u unpaired_a=%u starts=%u ready=%u faults=%u read_max_wall_us=%llu filter_max_wall_us=%llu fresh=%d q_candidate=%f,%f,%f,%f internal_free=%u psram_free=%u\n",
+      u64(epoch),u64(now),u64(now-epoch),modeName(),unsigned(polls),unsigned(gm),unsigned(am),unsigned(acceptedG),unsigned(acceptedA),unsigned(unpairedA),
       unsigned(starts),unsigned(readyCount),unsigned(faults),(unsigned long long)maxRead,(unsigned long long)maxFilter,int(fresh),q.w,q.x,q.y,q.z,
       unsigned(heap_caps_get_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),unsigned(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)));
-    ASE_LOGF("timing raw_g_age=%lld raw_a_age=%lld used_g_age=%lld used_a_age=%lld raw_g_gap_max=%llu raw_a_gap_max=%llu used_g_gap_max=%llu used_a_gap_max=%llu pub=%u pub_fresh=%u pub_skipped=%llu pub_gap_max=%llu pub_late_max=%llu pub_age=%lld mode_changes=%u prev_log_wall_us=%llu\n",
-      age(rawG,now),age(rawA,now),age(usedG,now),age(usedA,now),
+    ASE_LOGF("timing window_start_us=%llu window_end_us=%llu raw_g_age=%lld raw_a_age=%lld used_g_age=%lld used_a_age=%lld raw_g_gap_max=%llu raw_a_gap_max=%llu used_g_gap_max=%llu used_a_gap_max=%llu pub=%u pub_fresh=%u pub_skipped=%llu pub_gap_max=%llu pub_late_max=%llu pub_age=%lld mode_changes=%u prev_log_wall_us=%llu\n",
+      u64(epoch),u64(now),age(rawG,now),age(rawA,now),age(usedG,now),age(usedA,now),
       u64(rawG.maxGap),u64(rawA.maxGap),u64(usedG.maxGap),u64(usedA.maxGap),
       unsigned(publication.events.count),unsigned(freshPublications),u64(publication.skipped),
       u64(publication.events.maxGap),u64(publication.maxLate),age(publication.events,now),

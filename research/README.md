@@ -106,4 +106,6 @@
 
 - [053 固定10秒・1kHz模擬制御probe C++](053_control_probe_cpp.md): 上流timer起点監査、論理release grid、100万合成周期・ASan/UBSan PASS、独立2比較envとCI追加。新CI・実機未確認。
 
-次回: 053 CI確認、定常状態の同期計測と共有client1負荷、融合時の事前二重利用回避。基本方針は変更しない。
+- [054 手動開始の定常1kHz probeと共通時計窓](054_steady_control_probe_windows.md): 053 CI全18成功、手動比較env、ログ絶対窓、1000位相のJS count上下界2006 checks PASS。新CI・実機未確認。
+
+次回: 054 CI確認、共有client1の独立有界画像処理負荷、実ログの窓照合、融合時の事前二重利用回避。基本方針は変更しない。

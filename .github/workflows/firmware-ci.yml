@@ -77,6 +77,7 @@ jobs:
           /tmp/cpu_probe_schedule_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/control_probe_window_host.cpp -o /tmp/control_probe_window_host
           /tmp/control_probe_window_host
+          node tests/diagnostic_window_bounds.js
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -116,7 +117,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

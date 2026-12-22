@@ -208,21 +208,21 @@ void patchTask(void*){
         const uint64_t end=nowUs();
         maxTo(maxPoll,end-start);wallSum+=end-start;
         if(end-window>=1000000){
-            ASE_LOGF("patch_diag interval_us=%llu empty=%u reject=%u seed=%u no_obs=%u candidate=%u obs=%u matches=%u sad_candidates=%u retries=%u sad_batches=%u sad_candidates_total=%u sad_retries_total=%u poll_max_us=%llu poll_wall_sum_us=%llu gap_max_us=%llu stack_hwm_bytes=%u core=%d calibrated=0\n",
-                ull(end-window),unsigned(status[0]),unsigned(status[1]),unsigned(status[2]),unsigned(status[3]),unsigned(status[4]),
+            ASE_LOGF("patch_diag window_start_us=%llu window_end_us=%llu interval_us=%llu empty=%u reject=%u seed=%u no_obs=%u candidate=%u obs=%u matches=%u sad_candidates=%u retries=%u sad_batches=%u sad_candidates_total=%u sad_retries_total=%u poll_max_us=%llu poll_wall_sum_us=%llu gap_max_us=%llu stack_hwm_bytes=%u core=%d calibrated=0\n",
+                ull(window),ull(end),ull(end-window),unsigned(status[0]),unsigned(status[1]),unsigned(status[2]),unsigned(status[3]),unsigned(status[4]),
                 unsigned(observations),unsigned(matches),unsigned(candidates),unsigned(retries),
                  unsigned(sadBatches),unsigned(sadTotal),unsigned(sadRetriesTotal),
                 ull(maxPoll),ull(wallSum),ull(maxGap),unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(xPortGetCoreID()));
 #if defined(ASE_GRID_PATCH_DIAGNOSTIC)
-            ASE_LOGF("grid_diag interval_us=%llu attempts=%u empty=%u selected_points=%u tracked_points=%u last_selected=%04x last_tracked=%04x select_max_us=%llu select_wall_sum_us=%llu\n",
-                ull(end-window),unsigned(selectedFrames),unsigned(emptySelections),unsigned(selectedPoints),unsigned(trackedPoints),
+            ASE_LOGF("grid_diag window_start_us=%llu window_end_us=%llu interval_us=%llu attempts=%u empty=%u selected_points=%u tracked_points=%u last_selected=%04x last_tracked=%04x select_max_us=%llu select_wall_sum_us=%llu\n",
+                ull(window),ull(end),ull(end-window),unsigned(selectedFrames),unsigned(emptySelections),unsigned(selectedPoints),unsigned(trackedPoints),
                 unsigned(lastSelected),unsigned(lastTracked),ull(maxSelection),ull(selectionSum));
             selectedFrames=emptySelections=selectedPoints=trackedPoints=0;
             lastSelected=lastTracked=0;maxSelection=selectionSum=0;
 #endif
             #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
-            ASE_LOGF("map_diag interval_us=%llu invalid=%u spread=%u singular=%u gate=%u candidate=%u expired=%u solve_wall_max_us=%llu solve_wall_sum_us=%llu calibrated=0 fusion=0\n",
-                ull(end-window),unsigned(mapStatus[0]),unsigned(mapStatus[1]),unsigned(mapStatus[2]),unsigned(mapStatus[3]),unsigned(mapStatus[4]),unsigned(mapExpired),ull(mapMax),ull(mapSum));
+            ASE_LOGF("map_diag window_start_us=%llu window_end_us=%llu interval_us=%llu invalid=%u spread=%u singular=%u gate=%u candidate=%u expired=%u solve_wall_max_us=%llu solve_wall_sum_us=%llu calibrated=0 fusion=0\n",
+                ull(window),ull(end),ull(end-window),unsigned(mapStatus[0]),unsigned(mapStatus[1]),unsigned(mapStatus[2]),unsigned(mapStatus[3]),unsigned(mapStatus[4]),unsigned(mapExpired),ull(mapMax),ull(mapSum));
             // Historical sample, not a live published orientation; timestamp retained.
             if(haveMap)ASE_LOGF("map_sample ref_us=%llu stamp_us=%llu epoch=%llu n=%u delta_rad=%.8g,%.8g,%.8g cov_rad2=%.8g,%.8g,%.8g,%.8g,%.8g,%.8g cost=%.8g historical=1\n",
                 ull(lastMap.refStamp),ull(lastMap.stamp),ull(lastMap.epoch),unsigned(lastMap.count),
@@ -231,8 +231,8 @@ void patchTask(void*){
 #if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
             // Mask uses the compact MAP input order, NOT the grid cell mask.
             // Last attempt may be rejected or expired; not tied to map_sample.
-            ASE_LOGF("robust_diag interval_us=%llu calls=%u fit_sum=%u fit_max=%u last_stamp_us=%llu last_epoch=%llu last_input_n=%u last_mask=%04x last_fit=%u last_solver_status=%u historical=1\n",
-                ull(end-window),unsigned(robustCalls),unsigned(fitSum),unsigned(fitMax),
+            ASE_LOGF("robust_diag window_start_us=%llu window_end_us=%llu interval_us=%llu calls=%u fit_sum=%u fit_max=%u last_stamp_us=%llu last_epoch=%llu last_input_n=%u last_mask=%04x last_fit=%u last_solver_status=%u historical=1\n",
+                ull(window),ull(end),ull(end-window),unsigned(robustCalls),unsigned(fitSum),unsigned(fitMax),
                 ull(lastAttemptStamp),ull(lastAttemptEpoch),lastInputCount,lastMask,lastFit,lastStatus);
             robustCalls=fitSum=fitMax=0;
             lastMask=lastFit=lastStatus=lastInputCount=0;
@@ -400,12 +400,12 @@ void loop(){
     }
     const uint64_t now=nowUs();
     if(now-epoch>=1000000){
-        ASE_LOGF("camera interval_us=%llu valid=%u invalid=%u missing=%u bad_timestamp=%u w=%u h=%u len=%u format=%d wait_max_us=%llu copy_max_us=%llu hold_max_us=%llu valid_receive_gap_max_us=%llu driver_age_max_us=%llu\n",
-            ull(now-epoch),unsigned(ok),unsigned(invalid),unsigned(missing),unsigned(badStamp),
+        ASE_LOGF("camera window_start_us=%llu window_end_us=%llu interval_us=%llu valid=%u invalid=%u missing=%u bad_timestamp=%u w=%u h=%u len=%u format=%d wait_max_us=%llu copy_max_us=%llu hold_max_us=%llu valid_receive_gap_max_us=%llu driver_age_max_us=%llu\n",
+            ull(epoch),ull(now),ull(now-epoch),unsigned(ok),unsigned(invalid),unsigned(missing),unsigned(badStamp),
             unsigned(lastW),unsigned(lastH),unsigned(lastLen),lastFormat,ull(waitMax),ull(copyMax),
             ull(holdMax),ull(gapMax),ull(ageMax));
 #if ASE_CAMERA_SHARED_POOL
-        ASE_LOGF("shared published=%u failed=%u reads=%u\n",unsigned(sharedPublished),unsigned(sharedFailed),unsigned(sharedReads));
+        ASE_LOGF("shared window_start_us=%llu window_end_us=%llu published=%u failed=%u reads=%u\n",ull(epoch),ull(now),unsigned(sharedPublished),unsigned(sharedFailed),unsigned(sharedReads));
         sharedPublished=sharedFailed=sharedReads=0;
 #if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
         ASE_LOGF("pair_diag seed=%u candidate=%u sequence=%u time=%u stale=%u no_epoch=%u epoch_change=%u gap=%u ready=%u unavailable=%u max_us=%llu calibrated=0\n",
