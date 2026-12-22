@@ -12,6 +12,9 @@
 #endif
 #include "shared_patch_consumer.hpp"
 #include "esp_pose_history.hpp"
+#if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
+#include "patch_rotation_map.hpp"
+#endif
 #endif
 
 #ifndef ASE_CAMERA_EXTERNAL_SCCB
@@ -126,14 +129,26 @@ void patchTask(void*){
     const TickType_t period=pdMS_TO_TICKS(100)>0?pdMS_TO_TICKS(100):1;
     uint32_t status[5]={}, observations=0, matches=0, candidates=0, retries=0;
     uint64_t window=nowUs(), maxPoll=0, lastStart=0, maxGap=0, wallSum=0;
+#if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
+    uint32_t mapStatus[5]={},mapExpired=0;
+    uint64_t mapMax=0,mapSum=0;
+    ase::RotationMapObservation lastMap{};
+    bool haveMap=false;
+#endif
     for(;;){
         const TickType_t tick=xTaskGetTickCount();
         const uint64_t start=nowUs();
         if(lastStart)maxTo(maxGap,start-lastStart);
         lastStart=start;
+        #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
+        Consumer::Observation copied{};
+        #endif
         auto sink=[&](const Consumer::Observation& o){
             // Runs under history lock; only task-local scalar accounting.
             ++observations;matches+=o.count;candidates+=o.candidates;retries+=o.retries;
+#if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
+            copied=o; // bounded value copy only; no solver under lock
+#endif
         };
 #if defined(ASE_GRID_PATCH_DIAGNOSTIC)
         Consumer::GridDiagnostics diag{};
@@ -150,6 +165,24 @@ void patchTask(void*){
         const auto s=patchConsumer.poll(sharedPool,0,asePoseHistory(),nowUs,cal,points,sink);
 #endif
         ++status[static_cast<unsigned>(s)];
+#if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
+        if(s==Consumer::Status::candidate){
+            const uint64_t t=nowUs();
+            const auto result=ase::estimateRotationMap(ase::patchMapInput(copied,cal));
+            const uint64_t done=nowUs();
+            maxTo(mapMax,done-t);mapSum+=done-t;
+            ++mapStatus[static_cast<unsigned>(result.status)];
+            if(result.status==ase::RotationMapStatus::candidate){
+                bool accepted=false;
+                asePoseHistory().withCurrent(result.epoch,[&]{
+                    if(result.fresh(done,result.epoch,50000)){
+                        lastMap=result;haveMap=true;accepted=true;
+                    }
+                });
+                if(!accepted)++mapExpired;
+            }
+        }
+#endif
         const uint64_t end=nowUs();
         maxTo(maxPoll,end-start);wallSum+=end-start;
         if(end-window>=1000000){
@@ -164,6 +197,17 @@ void patchTask(void*){
             selectedFrames=emptySelections=selectedPoints=trackedPoints=0;
             lastSelected=lastTracked=0;maxSelection=selectionSum=0;
 #endif
+            #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
+            ASE_LOGF("map_diag interval_us=%llu invalid=%u spread=%u singular=%u gate=%u candidate=%u expired=%u solve_wall_max_us=%llu solve_wall_sum_us=%llu calibrated=0 fusion=0\n",
+                ull(end-window),unsigned(mapStatus[0]),unsigned(mapStatus[1]),unsigned(mapStatus[2]),unsigned(mapStatus[3]),unsigned(mapStatus[4]),unsigned(mapExpired),ull(mapMax),ull(mapSum));
+            // Historical sample, not a live published orientation; timestamp retained.
+            if(haveMap)ASE_LOGF("map_sample ref_us=%llu stamp_us=%llu epoch=%llu n=%u delta_rad=%.8g,%.8g,%.8g cov_rad2=%.8g,%.8g,%.8g,%.8g,%.8g,%.8g cost=%.8g historical=1\n",
+                ull(lastMap.refStamp),ull(lastMap.stamp),ull(lastMap.epoch),unsigned(lastMap.count),
+                double(lastMap.delta[0]),double(lastMap.delta[1]),double(lastMap.delta[2]),
+                double(lastMap.cov[0][0]),double(lastMap.cov[0][1]),double(lastMap.cov[0][2]),double(lastMap.cov[1][1]),double(lastMap.cov[1][2]),double(lastMap.cov[2][2]),double(lastMap.cost));
+            for(auto& n:mapStatus)n=0;
+            mapExpired=0;mapMax=mapSum=0;haveMap=false;
+            #endif
             for(auto& n:status)n=0;
             observations=matches=candidates=retries=0;
             maxPoll=maxGap=wallSum=0;window=end;

@@ -14,7 +14,7 @@ class SharedPatchConsumer {
 public:
     struct Point { int x,y; };
     struct Calibration { Quat ci; float fx,fy,cx,cy; };
-    struct Match { int16_t x0,y0,x1,y1; uint16_t sad; };
+    struct Match { int16_t x0,y0,x1,y1; uint16_t sad; float predictedU,predictedV; };
     struct Observation {
         uint64_t seq,stamp,refStamp,epoch;
         Match matches[16];
@@ -87,9 +87,10 @@ private:
                    History::interpolate(pair.second,pair.t1,q1) &&
                    rotation.build(q0,q1,cal.ci,cal.fx,cal.fy,cal.cx,cal.cy)){
                     HaloPrediction predictions[16]={};
+                    float predictedU[16]={},predictedV[16]={};
                     for(unsigned i=0;i<16;++i){
                         const auto* s=bank_.slot(i);
-                        if(s)predictions[i].valid=rotation.patch(s->x,s->y,160,120,predictions[i].x,predictions[i].y);
+                        if(s)predictions[i].valid=rotation.patch(s->x,s->y,160,120,predictions[i].x,predictions[i].y,&predictedU[i],&predictedV[i]);
                     }
                     HaloBatch batch{};
                     bank_.track(image,predictions,batch);
@@ -102,7 +103,7 @@ private:
                         if(s && t.status==HaloStatus::ok){
                             if(diag)diag->trackedMask=uint16_t(diag->trackedMask|(1u<<i));
                             obs.matches[obs.count++]={int16_t(s->x),int16_t(s->y),
-                                int16_t(t.forward.x),int16_t(t.forward.y),t.forward.best};
+                                int16_t(t.forward.x),int16_t(t.forward.y),t.forward.best,predictedU[i],predictedV[i]};
                         }
                     }
                     observed=obs.count!=0;

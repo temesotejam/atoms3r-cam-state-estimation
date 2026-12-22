@@ -48,13 +48,16 @@ struct RotationPrediction {
     }
     // 8x8 reference patch center -> integer destination top left.
     // Leave complete search-window checks to sparseSad; never round huge floats.
-    bool patch(int x,int y,int width,int height,int& px,int& py) const {
+    bool patch(int x,int y,int width,int height,int& px,int& py,float* centerU=nullptr,float* centerV=nullptr) const {
         if(width<8||height<8||width>4096||height>4096||x<0||y<0||
            x>width-8||y>height-8)return false;
         float u,v;if(!project(x+3.5f,y+3.5f,u,v))return false;
-        u=std::round(u-3.5f);v=std::round(v-3.5f);
-        if(u<0||v<0||u>width-8||v>height-8)return false;
-        px=int(u);py=int(v);return true;
+        const float a=std::round(u-3.5f),b=std::round(v-3.5f);
+        if(a<0||b<0||a>width-8||b>height-8)return false;
+        px=int(a);py=int(b);
+        if(centerU)*centerU=u;
+        if(centerV)*centerV=v;
+        return true;
     }
 };
 // Single-owner reference. Caller synchronizes access, clears on estimator reset,

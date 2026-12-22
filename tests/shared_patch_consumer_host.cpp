@@ -1,4 +1,4 @@
-#include "shared_patch_consumer.hpp"
+#include "patch_rotation_map.hpp"
 #include <cassert>
 #include <cstdio>
 #include <mutex>
@@ -45,6 +45,27 @@ int main(){
         assert(last.matches[i].x1==points[i].x+1 && last.matches[i].y1==points[i].y && last.matches[i].sad==0);
     }
     assert(last.candidates==800 && last.retries==0);
+    // Identity IMU projection, +1px image translation: common-depth nuisance.
+    auto input=patchMapInput(last,cal);
+    for(unsigned i=0;i<input.count;++i){
+        assert(std::fabs(input.points[i].u-(points[i].x+3.5f))<1e-4f);
+        assert(std::fabs(input.points[i].v-(points[i].y+3.5f))<1e-4f);
+        assert(input.points[i].mU==points[i].x+4.5f);
+    }
+    auto map=estimateRotationMap(input);
+    assert(map.status==RotationMapStatus::candidate);
+    for(float d:map.delta)assert(std::fabs(d)<1e-5f);
+    assert(map.fresh(now,history.epoch(),50000));
+    assert(!map.fresh(map.stamp+50001,history.epoch(),50000));
+    assert(!map.fresh(now,history.epoch()+1,50000));
+    // Nonidentity projection must keep subpixel centers, not rounded search origins.
+    RotationPrediction r;
+    assert(r.build({1,0,0,0},{.99995f,0,0,.01f},cal.ci,cal.fx,cal.fy,cal.cx,cal.cy));
+    float u,v,pu,pv;int px,py;
+    assert(r.project(19.5f,15.5f,u,v));
+    assert(r.patch(16,12,160,120,px,py,&pu,&pv));
+    assert(pu==u && pv==v);
+    assert(std::fabs(pu-(px+3.5f))>1e-3f || std::fabs(pv-(py+3.5f))>1e-3f);
     assert(poll()==S::rejected && published==1);
     // Force partial capture failure: bank and gate must be invalidated.
     send(shift,170000);points[15].x=159;assert(poll()==S::rejected);

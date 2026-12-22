@@ -90,4 +90,6 @@
 
 - [045 固定容量C++の6変数MAPと時刻付き事後共分散](045_rotation_map_cpp.md): 全点基準、2000件double照合・28,008 checks・ASan/UBSan PASS、ホスト入出力304/88B、CI追加。統合・実機・新CI未確認。
 
-次回: consumerの予測画素値コピーとMAP診断接続、ロバストC++版、全SAD計数・CPU余力probe。基本方針は変更しない。
+- [046 共有画像解放後のMAP診断接続](046_rotation_map_diagnostic_integration.md): 045 CI全12成功、未丸め予測コピー、独立MAP診断env、時刻・世代・残差・共分散ログ、統合回帰追加。新CI・実機未確認。
+
+次回: 新CI確認、ロバストC++版、全SAD計数・CPU余力probe。基本方針は変更しない。
