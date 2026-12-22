@@ -96,4 +96,6 @@
 
 - [048 非線形射影のC++回帰と条件付きロバスト推定](048_rotation_map_nonlinear_cpp.md): 047 CI全13成功、6,000件・33,750 checks・ASan/UBSan PASS、条件付き推定のfit回数予算20.69%減と最悪増加・動的場面反例。採用保留、実機未検証。
 
-次回: robust比較env統合、mask/fitAttempts診断、全SAD計数・CPU余力probe。基本方針は変更しない。
+- [049 常時ロバストMAP比較ファーム](049_robust_map_diagnostic_integration.md): 048 CI全13成功、独立robust env・選択maskとfit回数診断・既存全点比較維持。新CI・実機未確認。
+
+次回: 049 CI確認、棄却時含む全SAD計数・CPU余力probe、融合時の事前二重利用回避。基本方針は変更しない。

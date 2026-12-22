@@ -14,6 +14,9 @@
 #include "esp_pose_history.hpp"
 #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
 #include "patch_rotation_map.hpp"
+#if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
+#include "rotation_robust_map.hpp"
+#endif
 #endif
 #endif
 
@@ -134,6 +137,11 @@ void patchTask(void*){
     uint64_t mapMax=0,mapSum=0;
     ase::RotationMapObservation lastMap{};
     bool haveMap=false;
+#if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
+    uint32_t robustCalls=0,fitSum=0,fitMax=0;
+    unsigned lastMask=0,lastFit=0,lastStatus=0,lastInputCount=0;
+    uint64_t lastAttemptStamp=0,lastAttemptEpoch=0;
+#endif
 #endif
     for(;;){
         const TickType_t tick=xTaskGetTickCount();
@@ -168,8 +176,19 @@ void patchTask(void*){
 #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
         if(s==Consumer::Status::candidate){
             const uint64_t t=nowUs();
+#if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
+            const auto robust=ase::estimateRobustRotationMap(ase::patchMapInput(copied,cal));
+            const uint64_t done=nowUs();
+            const auto& result=robust.observation;
+            ++robustCalls;fitSum+=robust.fitAttempts;
+            if(robust.fitAttempts>fitMax)fitMax=robust.fitAttempts;
+            lastMask=robust.selectedMask;lastFit=robust.fitAttempts;
+            lastStatus=static_cast<unsigned>(result.status);lastInputCount=copied.count;
+            lastAttemptStamp=result.stamp;lastAttemptEpoch=result.epoch;
+#else
             const auto result=ase::estimateRotationMap(ase::patchMapInput(copied,cal));
             const uint64_t done=nowUs();
+#endif
             maxTo(mapMax,done-t);mapSum+=done-t;
             ++mapStatus[static_cast<unsigned>(result.status)];
             if(result.status==ase::RotationMapStatus::candidate){
@@ -205,6 +224,16 @@ void patchTask(void*){
                 ull(lastMap.refStamp),ull(lastMap.stamp),ull(lastMap.epoch),unsigned(lastMap.count),
                 double(lastMap.delta[0]),double(lastMap.delta[1]),double(lastMap.delta[2]),
                 double(lastMap.cov[0][0]),double(lastMap.cov[0][1]),double(lastMap.cov[0][2]),double(lastMap.cov[1][1]),double(lastMap.cov[1][2]),double(lastMap.cov[2][2]),double(lastMap.cost));
+#if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
+            // Mask uses the compact MAP input order, NOT the grid cell mask.
+            // Last attempt may be rejected or expired; not tied to map_sample.
+            ASE_LOGF("robust_diag interval_us=%llu calls=%u fit_sum=%u fit_max=%u last_stamp_us=%llu last_epoch=%llu last_input_n=%u last_mask=%04x last_fit=%u last_solver_status=%u historical=1\n",
+                ull(end-window),unsigned(robustCalls),unsigned(fitSum),unsigned(fitMax),
+                ull(lastAttemptStamp),ull(lastAttemptEpoch),lastInputCount,lastMask,lastFit,lastStatus);
+            robustCalls=fitSum=fitMax=0;
+            lastMask=lastFit=lastStatus=lastInputCount=0;
+            lastAttemptStamp=lastAttemptEpoch=0;
+#endif
             for(auto& n:mapStatus)n=0;
             mapExpired=0;mapMax=mapSum=0;haveMap=false;
             #endif
