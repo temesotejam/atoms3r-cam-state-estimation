@@ -13,20 +13,14 @@ bool aseStartCameraTask();
 #endif
 
 #if defined(ASE_POSE_HISTORY)
-#include "pose_history_writer.hpp"
-#include <freertos/FreeRTOS.h>
-#include <freertos/task.h>
-struct HistoryLock {
-  portMUX_TYPE mux=portMUX_INITIALIZER_UNLOCKED;
-  void lock(){portENTER_CRITICAL(&mux);}
-  void unlock(){portEXIT_CRITICAL(&mux);}
-};
-using HistoryWriter=ase::PoseHistoryWriter<128,HistoryLock>;
+#include "esp_pose_history.hpp"
+using HistoryWriter=ase::EspHistoryWriter;
 static HistoryWriter poseWriter;
+ase::EspHistoryWriter::History& asePoseHistory(){return poseWriter.history();}
 #if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
 uint64_t aseCameraPoseEpoch(){return poseWriter.history().epoch();}
 bool aseCameraPosePair(uint64_t t0,uint64_t t1,uint64_t epoch){
-  using History=ase::ContinuousPoseHistory<128,HistoryLock>;
+  using History=HistoryWriter::History;
   History::Pair pair{};
   auto& h=poseWriter.history();
   if(!h.pair(t0,t1,epoch,pair))return false;

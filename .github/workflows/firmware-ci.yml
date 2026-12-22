@@ -102,7 +102,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

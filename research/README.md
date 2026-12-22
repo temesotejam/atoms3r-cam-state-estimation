@@ -66,4 +66,6 @@
 
 - [033 共有リースと単一参照bankのC++接続](033_shared_patch_consumer.md): 既存pool/history/gate/trackerを接続する診断部品とC++回帰・CI追加。新CI・実機・独立task・融合未確認。
 
-次回: 033のCI確認、独立consumer比較env、特徴選択と相対回転推定、CPU余力プローブ。基本方針は変更しない。
+- [034 独立patch consumer比較ファーム](034_independent_patch_task.md): 033 CI全10ジョブ成功、core0独立約10Hz・client0専有・client1軽量probe、未校正診断と時間/stack計測を追加。新CI・実機未確認。
+
+次回: 034のCI確認、固定点から空間分布付き特徴選択への移行、画像相対回転のロバスト推定、CPU余力プローブ。基本方針は変更しない。

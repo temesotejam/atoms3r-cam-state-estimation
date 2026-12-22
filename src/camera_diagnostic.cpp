@@ -6,6 +6,13 @@
 #include <esp_heap_caps.h>
 #include <cstring>
 #include <driver/i2c.h>
+#if defined(ASE_PATCH_TASK_DIAGNOSTIC)
+#if !defined(ASE_POSE_HISTORY) || !defined(ASE_COMBINED_DIAGNOSTIC)
+#error "Patch diagnostic requires combined pose history"
+#endif
+#include "shared_patch_consumer.hpp"
+#include "esp_pose_history.hpp"
+#endif
 
 #ifndef ASE_CAMERA_EXTERNAL_SCCB
 #define ASE_CAMERA_EXTERNAL_SCCB 0
@@ -100,6 +107,48 @@ volatile uint8_t sample=0;
 uint64_t nowUs(){return static_cast<uint64_t>(esp_timer_get_time());}
 void maxTo(uint64_t& m,uint64_t v){if(v>m)m=v;}
 unsigned long long ull(uint64_t v){return static_cast<unsigned long long>(v);}
+#if defined(ASE_PATCH_TASK_DIAGNOSTIC)
+// Single task owns the bank and all these counters. Calibration and points
+// are provisional test inputs, NOT physical measurements; never fuse results.
+static_assert(ASE_CAMERA_SHARED_POOL && !yuv,"patch task requires packed Y8 pool");
+ase::SharedPatchConsumer patchConsumer;
+void patchTask(void*){
+    using Consumer=ase::SharedPatchConsumer;
+    Consumer::Point points[16];
+    for(int i=0;i<16;++i)points[i]={16+(i%4)*34,12+(i/4)*24};
+    const Consumer::Calibration cal={{1,0,0,0},145,145,79.5f,59.5f};
+    const TickType_t period=pdMS_TO_TICKS(100)>0?pdMS_TO_TICKS(100):1;
+    uint32_t status[5]={}, observations=0, matches=0, candidates=0, retries=0;
+    uint64_t window=nowUs(), maxPoll=0, lastStart=0, maxGap=0, wallSum=0;
+    for(;;){
+        const TickType_t tick=xTaskGetTickCount();
+        const uint64_t start=nowUs();
+        if(lastStart)maxTo(maxGap,start-lastStart);
+        lastStart=start;
+        const auto s=patchConsumer.poll(sharedPool,0,asePoseHistory(),nowUs,cal,points,
+            [&](const Consumer::Observation& o){
+                // Runs under history lock; only task-local scalar accounting.
+                ++observations;matches+=o.count;candidates+=o.candidates;retries+=o.retries;
+            });
+        ++status[static_cast<unsigned>(s)];
+        const uint64_t end=nowUs();
+        maxTo(maxPoll,end-start);wallSum+=end-start;
+        if(end-window>=1000000){
+            ASE_LOGF("patch_diag interval_us=%llu empty=%u reject=%u seed=%u no_obs=%u candidate=%u obs=%u matches=%u sad_candidates=%u retries=%u poll_max_us=%llu poll_wall_sum_us=%llu gap_max_us=%llu stack_hwm_bytes=%u core=%d calibrated=0\n",
+                ull(end-window),unsigned(status[0]),unsigned(status[1]),unsigned(status[2]),unsigned(status[3]),unsigned(status[4]),
+                unsigned(observations),unsigned(matches),unsigned(candidates),unsigned(retries),
+                ull(maxPoll),ull(wallSum),ull(maxGap),unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(xPortGetCoreID()));
+            for(auto& n:status)n=0;
+            observations=matches=candidates=retries=0;
+            maxPoll=maxGap=wallSum=0;window=end;
+        }
+        // Approximate 10Hz, no catch-up burst after an overrun. Tick rounding
+        // and scheduling can change actual cadence; record it above.
+        const TickType_t elapsed=xTaskGetTickCount()-tick;
+        vTaskDelay(elapsed<period?period-elapsed:1);
+    }
+}
+#endif
 void memory(const char* phase){
     constexpr uint32_t internal=MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT;
     constexpr uint32_t external=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
@@ -154,8 +203,15 @@ void setup(){
     if(!sharedPool.bind(snapshot,capacity,snapshotCapacity)){
         heap_caps_free(snapshot);snapshot=nullptr;stopAfterCameraInit();return;
     }
+#if defined(ASE_PATCH_TASK_DIAGNOSTIC)
+    // Bind completed before task creation. Pool lifetime is until reboot.
+    const bool patchCreated=xTaskCreatePinnedToCore(patchTask,"ase_patch",8192,nullptr,1,nullptr,0)==pdPASS;
+    ASE_LOGF("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=0 patch_created=%d patch_bank_bytes=%u stack_reserved=8192\n",
+        unsigned(snapshotCapacity),unsigned(sizeof(sharedPool)),int(patchCreated),unsigned(sizeof(patchConsumer)));
+#else
     ASE_LOGF("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=1\n",
         unsigned(snapshotCapacity),unsigned(sizeof(sharedPool)));
+#endif
 #endif
     memory("snapshot");
     ASE_LOGF("camera_ready pid=0x%x yuv=%d capacity=%u fb_count=1 xclk=20000000\n",
@@ -214,7 +270,13 @@ void loop(){
         // Deliberately sequential probes in this target diagnostic. Host test
         // covers concurrent leases; independent ESP tasks are a later gate.
         if(published){
+            // In the patch comparison target, client 0 belongs exclusively
+            // to the independent task. Client 1 stays a lightweight probe.
+#if defined(ASE_PATCH_TASK_DIAGNOSTIC)
+            for(size_t c=1;c<2;++c)
+#else
             for(size_t c=0;c<2;++c)
+#endif
                 if(sharedPool.read(c,[c](const uint8_t* d,size_t,const SharedPool::Frame& f){
                     sample=d[0];
 #if defined(ASE_CAMERA_PAIR_DIAGNOSTIC)
