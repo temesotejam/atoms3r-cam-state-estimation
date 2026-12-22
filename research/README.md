@@ -94,4 +94,6 @@
 
 - [047 固定容量C++ロバストMAP](047_rotation_robust_map_cpp.md): 046 CI全13成功、点単位Huber3反復・選択mask・全点基準の再利用、独立JS線形fixtureとC++回帰追加。新CI・実機・統合未確認。
 
-次回: 新CI確認、041と同条件のC++照合、比較env、全SAD計数・CPU余力probe。基本方針は変更しない。
+- [048 非線形射影のC++回帰と条件付きロバスト推定](048_rotation_map_nonlinear_cpp.md): 047 CI全13成功、6,000件・33,750 checks・ASan/UBSan PASS、条件付き推定のfit回数予算20.69%減と最悪増加・動的場面反例。採用保留、実機未検証。
+
+次回: robust比較env統合、mask/fitAttempts診断、全SAD計数・CPU余力probe。基本方針は変更しない。

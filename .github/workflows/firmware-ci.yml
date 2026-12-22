@@ -71,6 +71,8 @@ jobs:
           /tmp/rotation_map_observation_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/rotation_robust_map_host.cpp -o /tmp/rotation_robust_map_host
           /tmp/rotation_robust_map_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/rotation_map_nonlinear_host.cpp -o /tmp/rotation_map_nonlinear_host
+          /tmp/rotation_map_nonlinear_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
