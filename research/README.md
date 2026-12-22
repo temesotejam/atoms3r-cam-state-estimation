@@ -74,4 +74,6 @@
 
 - [037 可変特徴点の共有カメラ比較ファーム](037_grid_patch_integration.md): 036 CI全11ジョブ成功、grid consumer/新比較env/選択時間・分布診断・統合回帰追加。新CI・実機未確認。
 
-次回: 新規CI確認、ロバスト相対回転と並進退化、全SAD計数・CPU余力probe。基本方針は変更しない。
+- [038 小角度回転残差と並進・動的物体の反例](038_robust_rotation_residual.md): 037 CI全12ジョブ成功、JS 8条件・8 checks PASS、2点コンセンサスの外れ値改善と純並進誤採用を確認。C++・融合・実機未検証。
+
+次回: 並進nuisanceモデル比較と退化判定、非単位IMU予測、C++回転診断、全SAD計数・CPU余力probe。基本方針は変更しない。
