@@ -6,6 +6,9 @@
 #include "rest_window.hpp"
 #include "diagnostic_clock.hpp"
 #include "diagnostic_log.hpp"
+#if defined(ASE_CPU_PROBE)
+void aseStartCpuProbes();
+#endif
 #if defined(ASE_COMBINED_DIAGNOSTIC)
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -94,6 +97,13 @@ void setup() {
   const bool launch=core==1 && M5.Imu.isEnabled() && aseStartCameraTask();
   ASE_LOGF("combined imu_core=%d camera_task_created=%d expected_camera_core=0; no external I2C; camera initialization asynchronous\n",
     core,int(launch));
+#endif
+#if defined(ASE_CPU_PROBE)
+#if defined(ASE_COMBINED_DIAGNOSTIC)
+  if(launch)aseStartCpuProbes();
+#else
+  if(M5.Imu.isEnabled())aseStartCpuProbes();
+#endif
 #endif
 }
 void loop() {

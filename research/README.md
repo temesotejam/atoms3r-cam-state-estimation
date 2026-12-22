@@ -100,4 +100,6 @@
 
 - [050 公開棄却を含む全SAD探索量の診断](050_all_sad_work_accounting.md): 049 CI全14成功、publish前の全候補・再探索計数、既存host回帰拡張、比較env維持。新CI・実機未確認。
 
-次回: 050 CI確認、core別有界CPU余力probe、融合時の事前二重利用回避。基本方針は変更しない。
+- [051 コア別固定需要・期限達成率プローブ](051_core_deadline_probe.md): 050 CI全14成功、100Hz固定整数負荷/skip計数・C++ホスト回帰PASS、2比較env追加。新CI・実機未確認。
+
+次回: 051 CI確認、1kHz期限probe設計、共有client1負荷、融合時の事前二重利用回避。基本方針は変更しない。
