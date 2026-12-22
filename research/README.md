@@ -72,4 +72,6 @@
 
 - [036 C++固定容量特徴選択と部分参照bank](036_grid_feature_selector_cpp.md): 14,400品質判定・実SAD2点追跡・部分保存失敗/空選択・ASan/UBSan PASS、ホスト66B、CI追加。consumer統合・新CI・実機未確認。
 
-次回: 比較envでselector/valid-maskをconsumer/gateに統合、分布/時間診断、ロバスト相対回転と並進退化、CPU余力probe。基本方針は変更しない。
+- [037 可変特徴点の共有カメラ比較ファーム](037_grid_patch_integration.md): 036 CI全11ジョブ成功、grid consumer/新比較env/選択時間・分布診断・統合回帰追加。新CI・実機未確認。
+
+次回: 新規CI確認、ロバスト相対回転と並進退化、全SAD計数・CPU余力probe。基本方針は変更しない。
