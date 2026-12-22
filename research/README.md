@@ -92,4 +92,6 @@
 
 - [046 共有画像解放後のMAP診断接続](046_rotation_map_diagnostic_integration.md): 045 CI全12成功、未丸め予測コピー、独立MAP診断env、時刻・世代・残差・共分散ログ、統合回帰追加。新CI・実機未確認。
 
-次回: 新CI確認、ロバストC++版、全SAD計数・CPU余力probe。基本方針は変更しない。
+- [047 固定容量C++ロバストMAP](047_rotation_robust_map_cpp.md): 046 CI全13成功、点単位Huber3反復・選択mask・全点基準の再利用、独立JS線形fixtureとC++回帰追加。新CI・実機・統合未確認。
+
+次回: 新CI確認、041と同条件のC++照合、比較env、全SAD計数・CPU余力probe。基本方針は変更しない。
