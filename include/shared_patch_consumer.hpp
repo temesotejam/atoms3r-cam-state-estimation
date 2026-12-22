@@ -29,6 +29,13 @@ public:
         uint16_t selectedMask, trackedMask;
         bool attempted;
     };
+    // Task-local work accounting independent of publication. A completed
+    // track batch can have zero SAD candidates (e.g. weak/invalid patches).
+    struct WorkDiagnostics {
+        uint16_t candidates;
+        uint8_t retries;
+        bool ran;
+    };
     explicit SharedPatchConsumer(FrameReferenceGate::Config c={0,140000,50000,50000}):gate_(c){}
     // Clock returns monotonic common-clock us. Points are externally selected;
     // all 16 slots must be valid for a reference commit. One call per poll;
@@ -37,19 +44,19 @@ public:
     // releases the image lease. No nested locks or blocking inside publish.
     template<class Pool,class History,class Clock,class Publish>
     Status poll(Pool& pool,unsigned client,History& history,Clock clock,
-                const Calibration& cal,const Point (&points)[16],Publish publish) {
+                const Calibration& cal,const Point (&points)[16],Publish publish,WorkDiagnostics* work=nullptr) {
         return pollImpl(pool,client,history,clock,cal,[&](const SadImage& image){
             bank_.clear();
             for(unsigned i=0;i<16;++i)
                 if(!bank_.capture(i,image,points[i].x,points[i].y)) return false;
             return true;
-        },publish,nullptr);
+        },publish,nullptr,work);
     }
     // Same lease, no extra image buffer. Selection is performed AFTER copying
     // old matches; empty/new capture failure conservatively rejects the pair.
     template<class Pool,class History,class Clock,class Publish>
     Status pollGrid(Pool& pool,unsigned client,History& history,Clock clock,
-                    const Calibration& cal,GridDiagnostics& diag,Publish publish) {
+                    const Calibration& cal,GridDiagnostics& diag,Publish publish,WorkDiagnostics* work=nullptr) {
         diag={};
         return pollImpl(pool,client,history,clock,cal,[&](const SadImage& image){
             const auto start=clock();
@@ -59,12 +66,13 @@ public:
             diag.selectionUs=end>=start?end-start:0;
             diag.selectedMask=selected.mask;
             return captureGridFeatures(bank_,image,selected);
-        },publish,&diag);
+        },publish,&diag,work);
     }
 private:
     template<class Pool,class History,class Clock,class Capture,class Publish>
     Status pollImpl(Pool& pool,unsigned client,History& history,Clock clock,
-                    const Calibration& cal,Capture capture,Publish publish,GridDiagnostics* diag) {
+                    const Calibration& cal,Capture capture,Publish publish,GridDiagnostics* diag,WorkDiagnostics* work) {
+        if(work)*work={};
         Observation obs{};
         Status status=Status::no_frame;
         bool eligible=false;
@@ -94,6 +102,7 @@ private:
                     }
                     HaloBatch batch{};
                     bank_.track(image,predictions,batch);
+                    if(work)*work={batch.candidates,batch.retries,true};
                     obs={};
                     obs.seq=plan.seq;obs.stamp=plan.stamp;obs.refStamp=plan.refStamp;obs.epoch=plan.epoch;
                     obs.candidates=batch.candidates;obs.retries=batch.retries;

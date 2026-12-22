@@ -98,4 +98,6 @@
 
 - [049 常時ロバストMAP比較ファーム](049_robust_map_diagnostic_integration.md): 048 CI全13成功、独立robust env・選択maskとfit回数診断・既存全点比較維持。新CI・実機未確認。
 
-次回: 049 CI確認、棄却時含む全SAD計数・CPU余力probe、融合時の事前二重利用回避。基本方針は変更しない。
+- [050 公開棄却を含む全SAD探索量の診断](050_all_sad_work_accounting.md): 049 CI全14成功、publish前の全候補・再探索計数、既存host回帰拡張、比較env維持。新CI・実機未確認。
+
+次回: 050 CI確認、core別有界CPU余力probe、融合時の事前二重利用回避。基本方針は変更しない。

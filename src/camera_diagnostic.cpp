@@ -131,6 +131,7 @@ void patchTask(void*){
     const Consumer::Calibration cal={{1,0,0,0},145,145,79.5f,59.5f};
     const TickType_t period=pdMS_TO_TICKS(100)>0?pdMS_TO_TICKS(100):1;
     uint32_t status[5]={}, observations=0, matches=0, candidates=0, retries=0;
+    uint32_t sadBatches=0,sadTotal=0,sadRetriesTotal=0;
     uint64_t window=nowUs(), maxPoll=0, lastStart=0, maxGap=0, wallSum=0;
 #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
     uint32_t mapStatus[5]={},mapExpired=0;
@@ -151,6 +152,7 @@ void patchTask(void*){
         #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
         Consumer::Observation copied{};
         #endif
+        Consumer::WorkDiagnostics work{};
         auto sink=[&](const Consumer::Observation& o){
             // Runs under history lock; only task-local scalar accounting.
             ++observations;matches+=o.count;candidates+=o.candidates;retries+=o.retries;
@@ -160,7 +162,7 @@ void patchTask(void*){
         };
 #if defined(ASE_GRID_PATCH_DIAGNOSTIC)
         Consumer::GridDiagnostics diag{};
-        const auto s=patchConsumer.pollGrid(sharedPool,0,asePoseHistory(),nowUs,cal,diag,sink);
+        const auto s=patchConsumer.pollGrid(sharedPool,0,asePoseHistory(),nowUs,cal,diag,sink,&work);
         if(diag.attempted){
             ++selectedFrames;
             if(!diag.selectedMask)++emptySelections;
@@ -170,9 +172,10 @@ void patchTask(void*){
             maxTo(maxSelection,diag.selectionUs);selectionSum+=diag.selectionUs;
         }
 #else
-        const auto s=patchConsumer.poll(sharedPool,0,asePoseHistory(),nowUs,cal,points,sink);
+        const auto s=patchConsumer.poll(sharedPool,0,asePoseHistory(),nowUs,cal,points,sink,&work);
 #endif
         ++status[static_cast<unsigned>(s)];
+        if(work.ran){++sadBatches;sadTotal+=work.candidates;sadRetriesTotal+=work.retries;}
 #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
         if(s==Consumer::Status::candidate){
             const uint64_t t=nowUs();
@@ -205,9 +208,10 @@ void patchTask(void*){
         const uint64_t end=nowUs();
         maxTo(maxPoll,end-start);wallSum+=end-start;
         if(end-window>=1000000){
-            ASE_LOGF("patch_diag interval_us=%llu empty=%u reject=%u seed=%u no_obs=%u candidate=%u obs=%u matches=%u sad_candidates=%u retries=%u poll_max_us=%llu poll_wall_sum_us=%llu gap_max_us=%llu stack_hwm_bytes=%u core=%d calibrated=0\n",
+            ASE_LOGF("patch_diag interval_us=%llu empty=%u reject=%u seed=%u no_obs=%u candidate=%u obs=%u matches=%u sad_candidates=%u retries=%u sad_batches=%u sad_candidates_total=%u sad_retries_total=%u poll_max_us=%llu poll_wall_sum_us=%llu gap_max_us=%llu stack_hwm_bytes=%u core=%d calibrated=0\n",
                 ull(end-window),unsigned(status[0]),unsigned(status[1]),unsigned(status[2]),unsigned(status[3]),unsigned(status[4]),
                 unsigned(observations),unsigned(matches),unsigned(candidates),unsigned(retries),
+                 unsigned(sadBatches),unsigned(sadTotal),unsigned(sadRetriesTotal),
                 ull(maxPoll),ull(wallSum),ull(maxGap),unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(xPortGetCoreID()));
 #if defined(ASE_GRID_PATCH_DIAGNOSTIC)
             ASE_LOGF("grid_diag interval_us=%llu attempts=%u empty=%u selected_points=%u tracked_points=%u last_selected=%04x last_tracked=%04x select_max_us=%llu select_wall_sum_us=%llu\n",
@@ -239,6 +243,7 @@ void patchTask(void*){
             #endif
             for(auto& n:status)n=0;
             observations=matches=candidates=retries=0;
+            sadBatches=sadTotal=sadRetriesTotal=0;
             maxPoll=maxGap=wallSum=0;window=end;
         }
         // Approximate 10Hz, no catch-up burst after an overrun. Tick rounding
