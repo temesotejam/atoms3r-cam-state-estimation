@@ -34,6 +34,9 @@ bool aseCameraPosePair(uint64_t t0,uint64_t t1,uint64_t epoch);
 #endif
 #if ASE_CAMERA_SHARED_POOL
 #include "locked_camera_pool.hpp"
+#if defined(ASE_IMAGE_PROBE)
+#include "image_probe.hpp"
+#endif
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #endif
@@ -253,6 +256,58 @@ void patchTask(void*){
     }
 }
 #endif
+#if defined(ASE_IMAGE_PROBE)
+static_assert(ASE_CAMERA_SHARED_POOL && !yuv,"image probe requires packed Y8 pool");
+#if !defined(ASE_PATCH_TASK_DIAGNOSTIC)
+#error "Image probe comparison requires independent client 0"
+#endif
+// Client 1 exclusively owned by this task; no pointer escapes the lease.
+// Bounded scan, no waiting or logging in callback; wall time includes preemption.
+void imageProbeTask(void*){
+    constexpr uint64_t deadline=100000;
+    const TickType_t period=pdMS_TO_TICKS(100)>0?pdMS_TO_TICKS(100):1;
+    uint64_t lastSeq=0,window=nowUs(),readMax=0,readSum=0,scanMax=0,scanSum=0;
+    uint64_t ageMax=0,lastStart=0,gapMax=0;
+    uint32_t polls=0,empty=0,duplicate=0,stale=0,bad=0,scans=0,onTime=0;
+    ase::ImageProbeStats last{};
+    for(;;){
+        const TickType_t tick=xTaskGetTickCount();
+        const uint64_t start=nowUs();
+        if(lastStart)maxTo(gapMax,start-lastStart);
+        lastStart=start;++polls;
+        uint64_t received=0;
+        bool scanned=false;
+        const bool leased=sharedPool.read(1,[&](const uint8_t* data,size_t bytes,const SharedPool::Frame& f){
+            const uint64_t begin=nowUs();
+            const auto decision=ase::imageProbeDecision(f.sequence,lastSeq,f.received_us,begin,deadline);
+            if(decision==ase::ImageProbeDecision::duplicate){++duplicate;return;}
+            if(decision==ase::ImageProbeDecision::stale){++stale;return;}
+            lastSeq=f.sequence;received=f.received_us;
+            scanned=ase::imageProbeScan(data,bytes,last);
+            const uint64_t wall=nowUs()-begin;
+            if(scanned){++scans;scanSum+=wall;maxTo(scanMax,wall);}
+            else ++bad;
+        });
+        const uint64_t done=nowUs();
+        if(!leased)++empty;
+        else {readSum+=done-start;maxTo(readMax,done-start);}
+        if(scanned){
+            maxTo(ageMax,done-received);
+            if(ase::imageProbeOnTime(received,done,deadline))++onTime;
+        }
+        if(done-window>=1000000){
+            ASE_LOGF("image_probe window_start_us=%llu window_end_us=%llu polls=%u empty=%u duplicate=%u stale=%u bad=%u scans=%u on_time=%u read_wall_sum_us=%llu read_wall_max_us=%llu scan_wall_sum_us=%llu scan_wall_max_us=%llu receive_age_max_us=%llu gap_max_us=%llu last_sum=%u last_horizontal=%u stack_hwm_bytes=%u core=%d\n",
+                ull(window),ull(done),unsigned(polls),unsigned(empty),unsigned(duplicate),unsigned(stale),unsigned(bad),unsigned(scans),unsigned(onTime),
+                ull(readSum),ull(readMax),ull(scanSum),ull(scanMax),ull(ageMax),ull(gapMax),
+                unsigned(last.sum),unsigned(last.horizontal),unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(xPortGetCoreID()));
+            polls=empty=duplicate=stale=bad=scans=onTime=0;
+            readMax=readSum=scanMax=scanSum=ageMax=gapMax=0;last={};window=done;
+        }
+        const TickType_t elapsed=xTaskGetTickCount()-tick;
+        vTaskDelay(elapsed<period?period-elapsed:1);
+    }
+}
+#endif
 void memory(const char* phase){
     constexpr uint32_t internal=MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT;
     constexpr uint32_t external=MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT;
@@ -312,6 +367,10 @@ void setup(){
     const bool patchCreated=xTaskCreatePinnedToCore(patchTask,"ase_patch",8192,nullptr,1,nullptr,0)==pdPASS;
     ASE_LOGF("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=0 patch_created=%d patch_bank_bytes=%u stack_reserved=8192\n",
         unsigned(snapshotCapacity),unsigned(sizeof(sharedPool)),int(patchCreated),unsigned(sizeof(patchConsumer)));
+#if defined(ASE_IMAGE_PROBE)
+    const bool imageCreated=xTaskCreatePinnedToCore(imageProbeTask,"ase_imgprobe",4096,nullptr,1,nullptr,0)==pdPASS;
+    ASE_LOGF("image_probe_created=%d stack_reserved=4096 period_ms=100 receive_deadline_us=100000\n",int(imageCreated));
+#endif
 #else
     ASE_LOGF("shared_pool slots=4 clients=2 bytes=%u metadata=%u sequential_consumers=1\n",
         unsigned(snapshotCapacity),unsigned(sizeof(sharedPool)));
@@ -371,6 +430,8 @@ void loop(){
         // Only touch our copy, after returning the borrowed driver buffer.
         // Never print or store image bytes.
 #if ASE_CAMERA_SHARED_POOL
+        // Independent image-probe comparison owns client 1; camera never reads it.
+#if !defined(ASE_IMAGE_PROBE)
         // Deliberately sequential probes in this target diagnostic. Host test
         // covers concurrent leases; independent ESP tasks are a later gate.
         if(published){
@@ -394,6 +455,7 @@ void loop(){
 #endif
                 })) ++sharedReads;
         }
+#endif // !ASE_IMAGE_PROBE
 #else
         if(valid)sample=snapshot[0];
 #endif

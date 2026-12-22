@@ -108,4 +108,6 @@
 
 - [054 手動開始の定常1kHz probeと共通時計窓](054_steady_control_probe_windows.md): 053 CI全18成功、手動比較env、ログ絶対窓、1000位相のJS count上下界2006 checks PASS。新CI・実機未確認。
 
-次回: 054 CI確認、共有client1の独立有界画像処理負荷、実ログの窓照合、融合時の事前二重利用回避。基本方針は変更しない。
+- [055 独立client1画像走査負荷](055_independent_image_probe.md): 054 CI全20成功、固定Y8走査・独立10Hz比較env、lease/期限/帯域診断・host回帰追加。新CI・実機未確認。
+
+次回: 055 CI確認、実ログの窓照合と計測負荷、融合時の事前二重利用回避。基本方針は変更しない。
