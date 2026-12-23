@@ -128,4 +128,6 @@
 
 - [064 時刻付きQR tail診断とrank別窓集計](064_visual_tail_diagnostics.md): 063 CI全22成功、既存2ログ行を拡張・24B集計・100条件独立double参照＋1px摂動、C++回帰拡張。新CI・実機未確認。
 
-次回: 064 CI確認、12状態clone時刻契約・Joseph共分散更新/reset/PSD、実機診断。基本方針は変更しない。
+- [065 12状態cloneのJoseph共分散更新と右誤差reset](065_clone_joseph_reset.md): 064 CI全22成功、600合成12状態・3605 checks PASS、FP32簡易更新の分散消失反例、厳密Jr差分・完全相関clone・棄却時不変、時刻契約案。C++・実機未検証。
+
+次回: 固定容量C++ Joseph/reset、非単位座標・rank別・棄却回帰、clone時刻状態遷移、実機診断。基本方針は変更しない。
