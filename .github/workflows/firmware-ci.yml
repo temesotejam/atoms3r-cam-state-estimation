@@ -91,6 +91,8 @@ jobs:
           /tmp/clone_joseph_update_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_lifecycle_host.cpp -o /tmp/clone_lifecycle_host
           /tmp/clone_lifecycle_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_visual_jacobian_host.cpp -o /tmp/clone_visual_jacobian_host
+          /tmp/clone_visual_jacobian_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
