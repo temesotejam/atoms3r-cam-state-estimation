@@ -10,6 +10,10 @@ struct VisualQrResult {
     float row[3][4]; // original rotation axis order; unit observation noise
     unsigned rank, rotations;
     VisualQrStatus status;
+    // Diagnostic only; defined after full translation rank, including rank zero.
+    // df==0 means no residual degrees of freedom; do not gate on it.
+    float tailSsq;
+    unsigned tailDof;
 };
 inline VisualQrResult compressVisualRows(VisualQrScratch& work, unsigned n) {
     VisualQrResult out{};
@@ -40,6 +44,9 @@ inline VisualQrResult compressVisualRows(VisualQrScratch& work, unsigned n) {
         for(unsigned j=i+3;j<6;++j)out.row[i][perm[j]-3]=a[i+3][j];
         out.row[i][3]=a[i+3][6];
     }
+    out.tailDof=n-3-out.rank;
+    for(unsigned i=3+out.rank;i<n;++i)out.tailSsq+=a[i][6]*a[i][6];
+    if(!std::isfinite(out.tailSsq))return VisualQrResult{};
     out.status=out.rank?VisualQrStatus::candidate:VisualQrStatus::noRotation;
     return out;
 }
