@@ -24,6 +24,7 @@ int main(){
         auto in=fixture(.001f*k,-.002f*k,.0005f*k);
         const auto r=visualCandidate(in,work);
         assert(r.status==VisualCandidateStatus::candidate&&r.qr.rank==3);
+        assert(r.qr.tailDof==26&&r.qr.tailSsq>=0&&r.qr.tailSsq<.0001f);
         assert(r.refStamp==in.refStamp&&r.stamp==in.stamp&&r.epoch==in.epoch);
         for(unsigned j=0;j<r.qr.rank;++j){
             const auto& a=r.qr.row[j];
@@ -34,6 +35,11 @@ int main(){
         assert(!r.fresh(199999,9,50000)&&!r.fresh(200000,10,50000));
     }
     auto in=fixture(0,0,0);
+    in.points[0].mU+=1.f; // one-point model inconsistency, no gate yet
+    const auto perturbed=visualCandidate(in,work);
+    assert(perturbed.status==VisualCandidateStatus::candidate&&perturbed.qr.rank==3);
+    assert(perturbed.qr.tailDof==26&&perturbed.qr.tailSsq>.01f);
+    in=fixture(0,0,0);
     in.count=17;assert(visualCandidate(in,work).status==VisualCandidateStatus::invalid);
     in=fixture(0,0,0);in.stamp=in.refStamp;
     assert(visualCandidate(in,work).status==VisualCandidateStatus::invalid);
@@ -45,5 +51,5 @@ int main(){
     assert(visualCandidate(in,work).status==VisualCandidateStatus::invalid);
     in=fixture(0,0,0);for(auto& p:in.points)p=in.points[0];
     assert(visualCandidate(in,work).status==VisualCandidateStatus::spread);
-    std::printf("timed visual candidate: 100 synthetic translation cases + 6 rejection cases; sizeof=%zu scratch=%zu\n",sizeof(TimedVisualCandidate),sizeof(VisualQrScratch));
+    std::printf("timed visual candidate: 100 synthetic translation cases + 1 inconsistent point + 6 rejection cases; sizeof=%zu scratch=%zu\n",sizeof(TimedVisualCandidate),sizeof(VisualQrScratch));
 }
