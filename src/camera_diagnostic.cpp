@@ -14,6 +14,9 @@
 #include "esp_pose_history.hpp"
 #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
 #include "patch_rotation_map.hpp"
+#if defined(ASE_VISUAL_QR_DIAGNOSTIC)
+#include "timed_visual_candidate.hpp"
+#endif
 #if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
 #include "rotation_robust_map.hpp"
 #endif
@@ -141,6 +144,13 @@ void patchTask(void*){
     uint64_t mapMax=0,mapSum=0;
     ase::RotationMapObservation lastMap{};
     bool haveMap=false;
+#if defined(ASE_VISUAL_QR_DIAGNOSTIC)
+    ase::VisualQrScratch qrWork{};
+    ase::TimedVisualCandidate lastQr{};
+    uint32_t qrStatus[5]={},qrRank[4]={},qrExpired=0;
+    uint64_t qrSum=0,qrMax=0;
+    bool haveQr=false;
+#endif
 #if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
     uint32_t robustCalls=0,fitSum=0,fitMax=0;
     unsigned lastMask=0,lastFit=0,lastStatus=0,lastInputCount=0;
@@ -181,6 +191,21 @@ void patchTask(void*){
         if(work.ran){++sadBatches;sadTotal+=work.candidates;sadRetriesTotal+=work.retries;}
 #if defined(ASE_ROTATION_MAP_DIAGNOSTIC)
         if(s==Consumer::Status::candidate){
+#if defined(ASE_VISUAL_QR_DIAGNOSTIC)
+            const uint64_t qStart=nowUs();
+            const auto q=ase::visualCandidate(ase::patchMapInput(copied,cal),qrWork);
+            const uint64_t qDone=nowUs();
+            qrSum+=qDone-qStart;maxTo(qrMax,qDone-qStart);
+            ++qrStatus[static_cast<unsigned>(q.status)];
+            if(q.status==ase::VisualCandidateStatus::candidate){
+                ++qrRank[q.qr.rank];
+                bool accepted=false;
+                asePoseHistory().withCurrent(q.epoch,[&]{
+                    if(q.fresh(qDone,q.epoch,50000)){lastQr=q;haveQr=true;accepted=true;}
+                });
+                if(!accepted)++qrExpired;
+            }
+#endif
             const uint64_t t=nowUs();
 #if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
             const auto robust=ase::estimateRobustRotationMap(ase::patchMapInput(copied,cal));
@@ -240,6 +265,21 @@ void patchTask(void*){
             robustCalls=fitSum=fitMax=0;
             lastMask=lastFit=lastStatus=lastInputCount=0;
             lastAttemptStamp=lastAttemptEpoch=0;
+#endif
+#if defined(ASE_VISUAL_QR_DIAGNOSTIC)
+            ASE_LOGF("visual_qr_diag window_start_us=%llu window_end_us=%llu invalid=%u spread=%u translation_degenerate=%u no_rotation=%u candidate=%u rank1=%u rank2=%u rank3=%u expired=%u solve_wall_sum_us=%llu solve_wall_max_us=%llu calibrated=0 fusion=0\n",
+                ull(window),ull(end),unsigned(qrStatus[0]),unsigned(qrStatus[1]),unsigned(qrStatus[2]),unsigned(qrStatus[3]),unsigned(qrStatus[4]),unsigned(qrRank[1]),unsigned(qrRank[2]),unsigned(qrRank[3]),unsigned(qrExpired),ull(qrSum),ull(qrMax));
+            if(haveQr){
+                const auto& r=lastQr.qr.row;
+                ASE_LOGF("visual_qr_sample ref_us=%llu stamp_us=%llu epoch=%llu n=%u rank=%u rotations=%u rows=%.8g,%.8g,%.8g,%.8g;%.8g,%.8g,%.8g,%.8g;%.8g,%.8g,%.8g,%.8g historical=1\n",
+                    ull(lastQr.refStamp),ull(lastQr.stamp),ull(lastQr.epoch),lastQr.count,lastQr.qr.rank,lastQr.qr.rotations,
+                    double(r[0][0]),double(r[0][1]),double(r[0][2]),double(r[0][3]),
+                    double(r[1][0]),double(r[1][1]),double(r[1][2]),double(r[1][3]),
+                    double(r[2][0]),double(r[2][1]),double(r[2][2]),double(r[2][3]));
+            }
+            for(auto& n:qrStatus)n=0;
+            for(auto& n:qrRank)n=0;
+            qrExpired=0;qrSum=qrMax=0;haveQr=false;
 #endif
             for(auto& n:mapStatus)n=0;
             mapExpired=0;mapMax=mapSum=0;haveMap=false;
