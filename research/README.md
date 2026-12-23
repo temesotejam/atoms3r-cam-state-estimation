@@ -158,4 +158,6 @@
 
 - [079 clone限定のgauge射影と実C++3D回帰](079_clone_gauge_projection.md): 078 CI全22成功、4×2011step・8461 checks PASS（独立double）、輸送gauge制約・prior差の保持、実C++任意軸回帰とCI追加（未実行）。FP32射影・NEES・実機未検証。
 
-次回: 079 C++ CI確認、ノイズ付きobservable-space NEES/NIS、FP32制約検証、FEJ/世界誤差比較、画像worker/所有権・実機診断。基本方針は変更しない。
+- [080 FP32 clone射影の安定性とrank棄却](080_clone_gauge_fp32_projection.md): 079 CI全22成功、2703合成条件（FP32模擬）、MGS2/Gram比較・悪条件正pivot反例、通常基底600条件PASS。C++・統計整合性・実機未検証。
+
+次回: ノイズ付きobservable-space NEES/NIS・輸送基底のFP32分布、MGS2/Gram条件検査とC++固定容量化、FEJ/世界誤差比較、画像worker/所有権・実機診断。基本方針は変更しない。
