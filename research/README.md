@@ -144,4 +144,6 @@
 
 - [072 等方gyro物理Qの安定級数](072_clone_physical_noise.md): 071 CI全22成功、540回転・2160物理スケール合成、独立double級数積分・FP32模擬・正規化Cholesky PASS、単一中点の過小分散反例。C++・実機未検証。
 
-次回: 固定容量C++物理Qと既存伝播の回帰、D/C immutable snapshot、nominal transaction、worker回収、実機診断。基本方針は変更しない。
+- [073 固定容量C++物理gyro Q](073_clone_physical_noise_cpp.md): 072 CI成功、800合成条件・9000 step、独立double Simpson積分、正規化Cholesky・棄却不変・ASan/UBSan PASS（最小既存型ヘッダ）。Q144B再利用、新CI・実機未確認。
+
+次回: nominal姿勢・共分散・時刻の原子的伝播、D/C immutable snapshot、worker回収、補正交互回帰と実機診断。基本方針は変更しない。
