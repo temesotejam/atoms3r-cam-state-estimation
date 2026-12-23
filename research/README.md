@@ -116,4 +116,6 @@
 
 - [058 事前なし3D視覚情報のQR圧縮とFP32退化](058_visual_information_qr.md): 1200合成幾何・2404 checks PASS、独立double比較、部分rankと並進退化拒否、Schurキャンセル反例。C++・実機未検証。
 
-次回: 固定容量C++視覚QRと軸別数値回帰、cloneの3D観測・時刻相関設計。基本方針は変更しない。
+- [059 固定容量C++視覚QRと軸別数値回帰](059_visual_information_qr_cpp.md): 1200合成幾何・4805 checks・ASan/UBSan PASS、軸別情報/rhs比較、PC scratch/result 896/60 B、CI追加。対象ビルド・統合・実機未確認。
+
+次回: 時刻付き視覚QR診断アダプタ、ESP32対象ビルド、弱観測・残差ゲートとcloneの3D観測・時刻相関設計。基本方針は変更しない。
