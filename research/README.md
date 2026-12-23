@@ -146,4 +146,6 @@
 
 - [073 固定容量C++物理gyro Q](073_clone_physical_noise_cpp.md): 072 CI成功、800合成条件・9000 step、独立double Simpson積分、正規化Cholesky・棄却不変・ASan/UBSan PASS（最小既存型ヘッダ）。Q144B再利用、新CI・実機未確認。
 
-次回: nominal姿勢・共分散・時刻の原子的伝播、D/C immutable snapshot、worker回収、補正交互回帰と実機診断。基本方針は変更しない。
+- [074 nominal姿勢・共分散・時刻の原子的伝播](074_clone_atomic_propagation.md): 073 CI全22成功、1200合成伝播・失敗注入・6000連続step・FP32名目/独立double照合、単一owner no-fail commit契約。物理F/Qは合成代替、C++・並行task・実機未検証。
+
+次回: 実C++のnominal/物理F/Q/P/時計統合、D/C immutable snapshot、worker回収、補正交互回帰と実機診断。基本方針は変更しない。
