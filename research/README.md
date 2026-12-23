@@ -126,4 +126,6 @@
 
 - [063 C++固定容量QR残差tail](063_visual_qr_tail_cpp.md): 5400合成行列・5境界・ASan/UBSan PASS、既知直交残差の最大絶対差3.73e-6、結果+8B、CI追加。新CI・ログ統合・実機未確認。
 
-次回: 063 CI確認、時刻付きQR tail/dfログ、clone時刻契約・共分散reset/PSD、実機診断。基本方針は変更しない。
+- [064 時刻付きQR tail診断とrank別窓集計](064_visual_tail_diagnostics.md): 063 CI全22成功、既存2ログ行を拡張・24B集計・100条件独立double参照＋1px摂動、C++回帰拡張。新CI・実機未確認。
+
+次回: 064 CI確認、12状態clone時刻契約・Joseph共分散更新/reset/PSD、実機診断。基本方針は変更しない。
