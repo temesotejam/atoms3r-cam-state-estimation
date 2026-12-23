@@ -122,4 +122,6 @@
 
 - [061 3D相対回転cloneヤコビアンと遅延反例](061_relative_clone_jacobian_delay.md): 060 CI全22成功、1000回転組・11010 checks PASS（JS倍精度）、左右誤差・gauge・遅延相関の設計と資源試算。C++・FP32・実機未検証。
 
-次回: clone時刻契約と共分散reset/PSD、QR残差tailとinnovation gateの合成検証、実機診断。基本方針は変更しない。
+- [062 視覚QR残差tailとinnovation gateの分離](062_visual_tail_innovation_gate.md): 18条件18万評価・180042 checks PASS（JS合成）、tail/NIS相補性とsplit/joint比較、資源試算。実QR・C++・FP32・実機未検証。
+
+次回: C++ QR残差tail/dfの診断追加と独立残差比較、clone時刻契約・共分散reset/PSD、実機診断。基本方針は変更しない。
