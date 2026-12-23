@@ -154,4 +154,6 @@
 
 - [077 遅延画像補正と物理IMU伝播の連続回帰](077_clone_delayed_sequence.md): 076 CI全22成功、独立double平面モデル2×6011 step・300画像/回・gauge差保持PASS。実ヘッダ連続C++回帰とCI追加（未実行）。実機未確認。
 
-次回: 077 CI確認、任意軸3D・非零補正後gauge/NEES、seed/reset owner、画像worker/bank寿命・実機診断。基本方針は変更しない。
+- [078 3D非零補正後のgauge輸送反例](078_clone_3d_gauge_transport.md): 077 CI全22成功・C++平面ログ確認、独立double任意軸2×2011step・100画像/回、瞬間H N=0でも履歴輸送gaugeが漏れる反例。C++3D・NEES・実機未検証。
+
+次回: 実C++任意軸連続融合・gauge輸送回帰、FEJ/整合化候補の比較、ノイズ付きNEES、画像worker/所有権・実機診断。基本方針は変更しない。
