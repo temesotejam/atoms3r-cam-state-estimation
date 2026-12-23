@@ -103,6 +103,9 @@ jobs:
           /tmp/clone_visual_commit_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_delayed_sequence_host.cpp -o /tmp/clone_delayed_sequence_host
           /tmp/clone_delayed_sequence_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_3d_gauge_host.cpp -o /tmp/clone_3d_gauge_host
+          /tmp/clone_3d_gauge_host
+          node tests/clone_gauge_projection.js
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

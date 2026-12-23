@@ -156,4 +156,6 @@
 
 - [078 3D非零補正後のgauge輸送反例](078_clone_3d_gauge_transport.md): 077 CI全22成功・C++平面ログ確認、独立double任意軸2×2011step・100画像/回、瞬間H N=0でも履歴輸送gaugeが漏れる反例。C++3D・NEES・実機未検証。
 
-次回: 実C++任意軸連続融合・gauge輸送回帰、FEJ/整合化候補の比較、ノイズ付きNEES、画像worker/所有権・実機診断。基本方針は変更しない。
+- [079 clone限定のgauge射影と実C++3D回帰](079_clone_gauge_projection.md): 078 CI全22成功、4×2011step・8461 checks PASS（独立double）、輸送gauge制約・prior差の保持、実C++任意軸回帰とCI追加（未実行）。FP32射影・NEES・実機未検証。
+
+次回: 079 C++ CI確認、ノイズ付きobservable-space NEES/NIS、FP32制約検証、FEJ/世界誤差比較、画像worker/所有権・実機診断。基本方針は変更しない。
