@@ -97,6 +97,8 @@ jobs:
           /tmp/clone_block_propagation_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_physical_noise_host.cpp -o /tmp/clone_physical_noise_host
           /tmp/clone_physical_noise_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_atomic_propagation_host.cpp -o /tmp/clone_atomic_propagation_host
+          /tmp/clone_atomic_propagation_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

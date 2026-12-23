@@ -53,6 +53,7 @@ public:
         if(!p.refSeq)return CloneFinish::seed;
         return match&&usable&&revision==p.revision&&age<=maxResultAge?CloneFinish::eligible:CloneFinish::skip;
     }
+    uint64_t time()const{return time_;}
     uint64_t referenceSeq()const{return refSeq_;}
 };
 } // namespace ase

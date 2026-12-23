@@ -148,4 +148,6 @@
 
 - [074 nominal姿勢・共分散・時刻の原子的伝播](074_clone_atomic_propagation.md): 073 CI全22成功、1200合成伝播・失敗注入・6000連続step・FP32名目/独立double照合、単一owner no-fail commit契約。物理F/Qは合成代替、C++・並行task・実機未検証。
 
-次回: 実C++のnominal/物理F/Q/P/時計統合、D/C immutable snapshot、worker回収、補正交互回帰と実機診断。基本方針は変更しない。
+- [075 固定容量C++ nominal/物理F/Q/P/時計一体伝播](075_clone_atomic_propagation_cpp.md): 074 CI全22成功、実既存ヘッダSHA一致、9000 step・811棄却不変・ASan/UBSan PASS、PC scratch408B、時刻一本化。新CI・視覚補正統合・実機未確認。
+
+次回: D/C immutable snapshot、名目姿勢/bias/clone補正とJoseph一体commit、worker回収・参照昇格、補正交互回帰と実機診断。基本方針は変更しない。
