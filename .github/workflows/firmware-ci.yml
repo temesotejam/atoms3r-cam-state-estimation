@@ -81,6 +81,8 @@ jobs:
           node tests/parallel_log_analysis.js --self-test
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/image_probe_host.cpp -o /tmp/image_probe_host
           /tmp/image_probe_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/visual_information_qr_host.cpp -o /tmp/visual_information_qr_host
+          /tmp/visual_information_qr_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
