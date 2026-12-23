@@ -136,4 +136,6 @@
 
 - [068 固定容量C++ clone寿命・metadata](068_clone_lifecycle_cpp.md): 600共分散条件・392 schedule・351517 checks・ASan/UBSan PASS（最小既存型ヘッダ）、PC metadata104B、行列scratch0B、校正変更時再seed/invalidate、CI追加。新CI・D/C・transaction・実機未確認。
 
-次回: D/C物理H生成・独立差分回帰、共分散ブロック伝播、nominal transaction、無応答worker回収、実機診断。基本方針は変更しない。
+- [069 固定容量C++物理視覚ヤコビアン](069_clone_visual_jacobian_cpp.md): 068 CI全22成功、1200非単位回転組・66000 checks・ASan/UBSan PASS、double差分最大6.41e-7、PC snapshot72B/rows88B、CI追加。新CI・snapshot統合・実機未確認。
+
+次回: D/C immutable snapshot契約、共分散ブロック伝播、nominal transaction、無応答worker回収、実機診断。基本方針は変更しない。
