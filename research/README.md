@@ -150,4 +150,6 @@
 
 - [075 固定容量C++ nominal/物理F/Q/P/時計一体伝播](075_clone_atomic_propagation_cpp.md): 074 CI全22成功、実既存ヘッダSHA一致、9000 step・811棄却不変・ASan/UBSan PASS、PC scratch408B、時刻一本化。新CI・視覚補正統合・実機未確認。
 
-次回: D/C immutable snapshot、名目姿勢/bias/clone補正とJoseph一体commit、worker回収・参照昇格、補正交互回帰と実機診断。基本方針は変更しない。
+- [076 固定容量C++視覚補正・参照昇格一体commit](076_clone_visual_commit_cpp.md): 075 CI全22成功、既存4ヘッダSHA一致、5100 pair＋300注入試験・ASan/UBSan PASS、owner snapshot128B、追加Pバックアップなし。新CI・連続伝播補正・worker同期・実機未確認。
+
+次回: 実F/Q/nominal伝播と視覚補正の交互回帰、snapshot生成、seed/reset一体owner、時系列PSD/gauge、worker回収・bank寿命と実機診断。基本方針は変更しない。
