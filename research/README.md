@@ -124,4 +124,6 @@
 
 - [062 視覚QR残差tailとinnovation gateの分離](062_visual_tail_innovation_gate.md): 18条件18万評価・180042 checks PASS（JS合成）、tail/NIS相補性とsplit/joint比較、資源試算。実QR・C++・FP32・実機未検証。
 
-次回: C++ QR残差tail/dfの診断追加と独立残差比較、clone時刻契約・共分散reset/PSD、実機診断。基本方針は変更しない。
+- [063 C++固定容量QR残差tail](063_visual_qr_tail_cpp.md): 5400合成行列・5境界・ASan/UBSan PASS、既知直交残差の最大絶対差3.73e-6、結果+8B、CI追加。新CI・ログ統合・実機未確認。
+
+次回: 063 CI確認、時刻付きQR tail/dfログ、clone時刻契約・共分散reset/PSD、実機診断。基本方針は変更しない。
