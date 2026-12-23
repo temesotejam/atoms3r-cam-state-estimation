@@ -149,6 +149,9 @@ void patchTask(void*){
     ase::TimedVisualCandidate lastQr{};
     uint32_t qrStatus[5]={},qrRank[4]={},qrExpired=0;
     uint64_t qrSum=0,qrMax=0;
+    // Attempt statistics, before freshness gate: [partial rank 0..2, full rank 3].
+    uint32_t qrTailN[2]={},qrTailDof[2]={};
+    float qrTailSum[2]={};
     bool haveQr=false;
 #endif
 #if defined(ASE_ROBUST_ROTATION_MAP_DIAGNOSTIC)
@@ -197,6 +200,12 @@ void patchTask(void*){
             const uint64_t qDone=nowUs();
             qrSum+=qDone-qStart;maxTo(qrMax,qDone-qStart);
             ++qrStatus[static_cast<unsigned>(q.status)];
+            if((q.status==ase::VisualCandidateStatus::candidate ||
+                q.status==ase::VisualCandidateStatus::noRotation) && q.qr.tailDof>0){
+                const unsigned group=q.qr.rank==3?1u:0u;
+                ++qrTailN[group];qrTailDof[group]+=q.qr.tailDof;
+                qrTailSum[group]+=q.qr.tailSsq;
+            }
             if(q.status==ase::VisualCandidateStatus::candidate){
                 ++qrRank[q.qr.rank];
                 bool accepted=false;
@@ -267,19 +276,23 @@ void patchTask(void*){
             lastAttemptStamp=lastAttemptEpoch=0;
 #endif
 #if defined(ASE_VISUAL_QR_DIAGNOSTIC)
-            ASE_LOGF("visual_qr_diag window_start_us=%llu window_end_us=%llu invalid=%u spread=%u translation_degenerate=%u no_rotation=%u candidate=%u rank1=%u rank2=%u rank3=%u expired=%u solve_wall_sum_us=%llu solve_wall_max_us=%llu calibrated=0 fusion=0\n",
-                ull(window),ull(end),unsigned(qrStatus[0]),unsigned(qrStatus[1]),unsigned(qrStatus[2]),unsigned(qrStatus[3]),unsigned(qrStatus[4]),unsigned(qrRank[1]),unsigned(qrRank[2]),unsigned(qrRank[3]),unsigned(qrExpired),ull(qrSum),ull(qrMax));
+            ASE_LOGF("visual_qr_diag window_start_us=%llu window_end_us=%llu invalid=%u spread=%u translation_degenerate=%u no_rotation=%u candidate=%u rank1=%u rank2=%u rank3=%u expired=%u solve_wall_sum_us=%llu solve_wall_max_us=%llu tail_partial_n=%u tail_partial_df=%u tail_partial_ssq=%.8g tail_full_n=%u tail_full_df=%u tail_full_ssq=%.8g calibrated=0 fusion=0\n",
+                ull(window),ull(end),unsigned(qrStatus[0]),unsigned(qrStatus[1]),unsigned(qrStatus[2]),unsigned(qrStatus[3]),unsigned(qrStatus[4]),unsigned(qrRank[1]),unsigned(qrRank[2]),unsigned(qrRank[3]),unsigned(qrExpired),ull(qrSum),ull(qrMax),
+                unsigned(qrTailN[0]),unsigned(qrTailDof[0]),double(qrTailSum[0]),
+                unsigned(qrTailN[1]),unsigned(qrTailDof[1]),double(qrTailSum[1]));
             if(haveQr){
                 const auto& r=lastQr.qr.row;
-                ASE_LOGF("visual_qr_sample ref_us=%llu stamp_us=%llu epoch=%llu n=%u rank=%u rotations=%u rows=%.8g,%.8g,%.8g,%.8g;%.8g,%.8g,%.8g,%.8g;%.8g,%.8g,%.8g,%.8g historical=1\n",
+                ASE_LOGF("visual_qr_sample ref_us=%llu stamp_us=%llu epoch=%llu n=%u rank=%u rotations=%u rows=%.8g,%.8g,%.8g,%.8g;%.8g,%.8g,%.8g,%.8g;%.8g,%.8g,%.8g,%.8g tail_ssq=%.8g tail_df=%u historical=1\n",
                     ull(lastQr.refStamp),ull(lastQr.stamp),ull(lastQr.epoch),lastQr.count,lastQr.qr.rank,lastQr.qr.rotations,
                     double(r[0][0]),double(r[0][1]),double(r[0][2]),double(r[0][3]),
                     double(r[1][0]),double(r[1][1]),double(r[1][2]),double(r[1][3]),
-                    double(r[2][0]),double(r[2][1]),double(r[2][2]),double(r[2][3]));
+                    double(r[2][0]),double(r[2][1]),double(r[2][2]),double(r[2][3]),
+                    double(lastQr.qr.tailSsq),unsigned(lastQr.qr.tailDof));
             }
             for(auto& n:qrStatus)n=0;
             for(auto& n:qrRank)n=0;
             qrExpired=0;qrSum=qrMax=0;haveQr=false;
+            for(unsigned i=0;i<2;++i){qrTailN[i]=qrTailDof[i]=0;qrTailSum[i]=0;}
 #endif
             for(auto& n:mapStatus)n=0;
             mapExpired=0;mapMax=mapSum=0;haveMap=false;
