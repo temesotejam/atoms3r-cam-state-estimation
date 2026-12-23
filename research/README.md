@@ -134,4 +134,6 @@
 
 - [067 時刻付きclone寿命と参照昇格の契約](067_clone_lifecycle.md): 066 CI全22成功、600共分散条件・672 schedule・7106 checks PASS、過去時刻clone拒否、bank/観測採否分離、更新済みblock選択。C++・並行task・実機未検証。
 
-次回: 固定容量C++ clone寿命・metadata、D/C物理H、共分散ブロック伝播、実機診断。基本方針は変更しない。
+- [068 固定容量C++ clone寿命・metadata](068_clone_lifecycle_cpp.md): 600共分散条件・392 schedule・351517 checks・ASan/UBSan PASS（最小既存型ヘッダ）、PC metadata104B、行列scratch0B、校正変更時再seed/invalidate、CI追加。新CI・D/C・transaction・実機未確認。
+
+次回: D/C物理H生成・独立差分回帰、共分散ブロック伝播、nominal transaction、無応答worker回収、実機診断。基本方針は変更しない。
