@@ -83,6 +83,8 @@ jobs:
           /tmp/image_probe_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/visual_information_qr_host.cpp -o /tmp/visual_information_qr_host
           /tmp/visual_information_qr_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/visual_qr_tail_host.cpp -o /tmp/visual_qr_tail_host
+          /tmp/visual_qr_tail_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/timed_visual_candidate_host.cpp -o /tmp/timed_visual_candidate_host
           /tmp/timed_visual_candidate_host
   firmware:
