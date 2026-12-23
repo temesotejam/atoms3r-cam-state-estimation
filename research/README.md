@@ -114,4 +114,6 @@
 
 - [057 IMU事前の二重利用と相対回転の相関](057_relative_rotation_fusion_information.md): 056 CI全21成功、30万スカラー合成・42 checks PASS、弱観測時の過信と前後相関無視の反例、視覚尤度直接抽出とclone設計案。3D・C++・実機未検証。
 
-次回: 3D視覚情報のQR/Schur直接抽出、ランク欠損と単精度数値検証、clone時刻相関設計。基本方針は変更しない。
+- [058 事前なし3D視覚情報のQR圧縮とFP32退化](058_visual_information_qr.md): 1200合成幾何・2404 checks PASS、独立double比較、部分rankと並進退化拒否、Schurキャンセル反例。C++・実機未検証。
+
+次回: 固定容量C++視覚QRと軸別数値回帰、cloneの3D観測・時刻相関設計。基本方針は変更しない。
