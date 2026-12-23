@@ -130,4 +130,6 @@
 
 - [065 12状態cloneのJoseph共分散更新と右誤差reset](065_clone_joseph_reset.md): 064 CI全22成功、600合成12状態・3605 checks PASS、FP32簡易更新の分散消失反例、厳密Jr差分・完全相関clone・棄却時不変、時刻契約案。C++・実機未検証。
 
-次回: 固定容量C++ Joseph/reset、非単位座標・rank別・棄却回帰、clone時刻状態遷移、実機診断。基本方針は変更しない。
+- [066 固定容量C++12状態Joseph更新と右誤差reset](066_clone_joseph_update_cpp.md): 065 push CI success、900条件double逐次参照・棄却出力不変・完全相関clone・強観測・ASan/UBSan PASS、PC scratch2016B/out628B、CI追加。物理H統合・PSD時系列・新CI・実機未確認。
+
+次回: clone時刻状態遷移・参照昇格、D/CからのH生成、PSD/大角reset、高周期伝播、実機診断。基本方針は変更しない。
