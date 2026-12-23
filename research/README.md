@@ -140,4 +140,6 @@
 
 - [070 高周期IMU共分散のブロック伝播](070_clone_block_propagation.md): 7200合成step・842419 checks PASS（JS FP32模擬）、密double比較・clone固定block・MAC/資源試算。C++・物理Q・実機未検証。
 
-次回: 069 CI確認、固定容量C++ block伝播、物理Q離散化、D/C immutable snapshot、nominal transaction、worker回収、実機診断。基本方針は変更しない。
+- [071 固定容量C++ cloneブロック伝播](071_clone_block_propagation_cpp.md): 070 CI全22成功（069単独runなし）、9000 step・独立double級数/密行列比較・棄却不変・ASan/UBSan PASS（既存型の最小ヘッダ）、scratch192B、CI追加。物理Q・実機・新CI未検証。
+
+次回: 071 CI確認、物理QのPSDを保つ離散化と独立積分比較、D/C immutable snapshot、nominal transaction、worker回収、実機診断。基本方針は変更しない。
