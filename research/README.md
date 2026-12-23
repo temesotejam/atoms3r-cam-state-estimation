@@ -120,4 +120,6 @@
 
 - [060 時刻付き視覚QRの比較診断接続](060_timed_visual_qr_diagnostic.md): 059 CI success確認、全点白色化・時刻epoch付き候補・独立診断env・100合成条件のC++回帰コード追加。新CI・実機未確認。
 
-次回: 新CI確認、cloneの3D観測・時刻相関、弱観測・残差ゲート、実機診断。基本方針は変更しない。
+- [061 3D相対回転cloneヤコビアンと遅延反例](061_relative_clone_jacobian_delay.md): 060 CI全22成功、1000回転組・11010 checks PASS（JS倍精度）、左右誤差・gauge・遅延相関の設計と資源試算。C++・FP32・実機未検証。
+
+次回: clone時刻契約と共分散reset/PSD、QR残差tailとinnovation gateの合成検証、実機診断。基本方針は変更しない。
