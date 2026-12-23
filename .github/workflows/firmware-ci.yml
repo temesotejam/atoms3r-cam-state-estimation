@@ -87,6 +87,8 @@ jobs:
           /tmp/visual_qr_tail_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/timed_visual_candidate_host.cpp -o /tmp/timed_visual_candidate_host
           /tmp/timed_visual_candidate_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_joseph_update_host.cpp -o /tmp/clone_joseph_update_host
+          /tmp/clone_joseph_update_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
