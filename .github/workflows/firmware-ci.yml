@@ -101,6 +101,8 @@ jobs:
           /tmp/clone_atomic_propagation_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_visual_commit_host.cpp -o /tmp/clone_visual_commit_host
           /tmp/clone_visual_commit_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_delayed_sequence_host.cpp -o /tmp/clone_delayed_sequence_host
+          /tmp/clone_delayed_sequence_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

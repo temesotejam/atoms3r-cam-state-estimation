@@ -152,4 +152,6 @@
 
 - [076 固定容量C++視覚補正・参照昇格一体commit](076_clone_visual_commit_cpp.md): 075 CI全22成功、既存4ヘッダSHA一致、5100 pair＋300注入試験・ASan/UBSan PASS、owner snapshot128B、追加Pバックアップなし。新CI・連続伝播補正・worker同期・実機未確認。
 
-次回: 実F/Q/nominal伝播と視覚補正の交互回帰、snapshot生成、seed/reset一体owner、時系列PSD/gauge、worker回収・bank寿命と実機診断。基本方針は変更しない。
+- [077 遅延画像補正と物理IMU伝播の連続回帰](077_clone_delayed_sequence.md): 076 CI全22成功、独立double平面モデル2×6011 step・300画像/回・gauge差保持PASS。実ヘッダ連続C++回帰とCI追加（未実行）。実機未確認。
+
+次回: 077 CI確認、任意軸3D・非零補正後gauge/NEES、seed/reset owner、画像worker/bank寿命・実機診断。基本方針は変更しない。
