@@ -118,4 +118,6 @@
 
 - [059 固定容量C++視覚QRと軸別数値回帰](059_visual_information_qr_cpp.md): 1200合成幾何・4805 checks・ASan/UBSan PASS、軸別情報/rhs比較、PC scratch/result 896/60 B、CI追加。対象ビルド・統合・実機未確認。
 
-次回: 時刻付き視覚QR診断アダプタ、ESP32対象ビルド、弱観測・残差ゲートとcloneの3D観測・時刻相関設計。基本方針は変更しない。
+- [060 時刻付き視覚QRの比較診断接続](060_timed_visual_qr_diagnostic.md): 059 CI success確認、全点白色化・時刻epoch付き候補・独立診断env・100合成条件のC++回帰コード追加。新CI・実機未確認。
+
+次回: 新CI確認、cloneの3D観測・時刻相関、弱観測・残差ゲート、実機診断。基本方針は変更しない。
