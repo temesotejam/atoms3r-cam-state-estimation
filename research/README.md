@@ -138,4 +138,6 @@
 
 - [069 固定容量C++物理視覚ヤコビアン](069_clone_visual_jacobian_cpp.md): 068 CI全22成功、1200非単位回転組・66000 checks・ASan/UBSan PASS、double差分最大6.41e-7、PC snapshot72B/rows88B、CI追加。新CI・snapshot統合・実機未確認。
 
-次回: D/C immutable snapshot契約、共分散ブロック伝播、nominal transaction、無応答worker回収、実機診断。基本方針は変更しない。
+- [070 高周期IMU共分散のブロック伝播](070_clone_block_propagation.md): 7200合成step・842419 checks PASS（JS FP32模擬）、密double比較・clone固定block・MAC/資源試算。C++・物理Q・実機未検証。
+
+次回: 069 CI確認、固定容量C++ block伝播、物理Q離散化、D/C immutable snapshot、nominal transaction、worker回収、実機診断。基本方針は変更しない。
