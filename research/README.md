@@ -132,4 +132,6 @@
 
 - [066 固定容量C++12状態Joseph更新と右誤差reset](066_clone_joseph_update_cpp.md): 065 push CI success、900条件double逐次参照・棄却出力不変・完全相関clone・強観測・ASan/UBSan PASS、PC scratch2016B/out628B、CI追加。物理H統合・PSD時系列・新CI・実機未確認。
 
-次回: clone時刻状態遷移・参照昇格、D/CからのH生成、PSD/大角reset、高周期伝播、実機診断。基本方針は変更しない。
+- [067 時刻付きclone寿命と参照昇格の契約](067_clone_lifecycle.md): 066 CI全22成功、600共分散条件・672 schedule・7106 checks PASS、過去時刻clone拒否、bank/観測採否分離、更新済みblock選択。C++・並行task・実機未検証。
+
+次回: 固定容量C++ clone寿命・metadata、D/C物理H、共分散ブロック伝播、実機診断。基本方針は変更しない。
