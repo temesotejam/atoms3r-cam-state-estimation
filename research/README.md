@@ -160,4 +160,6 @@
 
 - [080 FP32 clone射影の安定性とrank棄却](080_clone_gauge_fp32_projection.md): 079 CI全22成功、2703合成条件（FP32模擬）、MGS2/Gram比較・悪条件正pivot反例、通常基底600条件PASS。C++・統計整合性・実機未検証。
 
-次回: ノイズ付きobservable-space NEES/NIS・輸送基底のFP32分布、MGS2/Gram条件検査とC++固定容量化、FEJ/世界誤差比較、画像worker/所有権・実機診断。基本方針は変更しない。
+- [081 遅延3D回転融合のobservable NEES/NIS](081_clone_observable_nees.md): 独立64 seed×2方式・402 step/本、最終補正前の相対回転+bias NEES/NIS・実輸送double MGS比を検証。C++・FP32・実画像・実機未検証。
+
+次回: 長時間・大補正・雑音不一致と複数固定時点の独立反復、実C++ FP32輸送とMGS2固定容量化、画像worker/所有権・実機診断。基本方針は変更しない。
