@@ -200,4 +200,6 @@
 
 - [100 撮影通知と同一画像のexact lease](100_exact_camera_frame_lease.md): 099 CI全24成功、公開ID通知・exact lease・reserve/cancel失効・既存2 C++回帰拡張（未実行）、366合成スケジュール、追加画像0B。新CI・実worker/実機未確認。
 
-次回: 100 CI確認、撮影通知/gyro bracket、実worker exact lease/bank ACK・同一D射影/QR接続、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [101 exact lease・凍結D・worker QR/完了値接続](101_clone_exact_worker.md): 100 CI全24成功、既存Halo/grid/QRとexact lease接続、物理bank照合・失敗無効化・lease後QR、C++回帰追加（未実行）、JS fixture 16点一意一致。実task・新CI・実機未確認。
+
+次回: 101 CI確認、producer通知/gyro bracketとowner dispatch、実worker mailbox receive/ACK retry、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
