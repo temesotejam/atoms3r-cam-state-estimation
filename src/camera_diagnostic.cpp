@@ -178,7 +178,13 @@ void patchTask(void*){
         };
 #if defined(ASE_GRID_PATCH_DIAGNOSTIC)
         Consumer::GridDiagnostics diag{};
+#if defined(ASE_OWNER_TIMING_DIAGNOSTIC)
+        Consumer::Timing timing{};
+        uint64_t qrFinished=0;
+        const auto s=patchConsumer.pollGrid(sharedPool,0,asePoseHistory(),nowUs,cal,diag,sink,&work,&timing);
+#else
         const auto s=patchConsumer.pollGrid(sharedPool,0,asePoseHistory(),nowUs,cal,diag,sink,&work);
+#endif
         if(diag.attempted){
             ++selectedFrames;
             if(!diag.selectedMask)++emptySelections;
@@ -198,6 +204,9 @@ void patchTask(void*){
             const uint64_t qStart=nowUs();
             const auto q=ase::visualCandidate(ase::patchMapInput(copied,cal),qrWork);
             const uint64_t qDone=nowUs();
+#if defined(ASE_OWNER_TIMING_DIAGNOSTIC)
+            qrFinished=qDone;
+#endif
             qrSum+=qDone-qStart;maxTo(qrMax,qDone-qStart);
             ++qrStatus[static_cast<unsigned>(q.status)];
             if((q.status==ase::VisualCandidateStatus::candidate ||
@@ -244,6 +253,11 @@ void patchTask(void*){
 #endif
         const uint64_t end=nowUs();
         maxTo(maxPoll,end-start);wallSum+=end-start;
+#if defined(ASE_OWNER_TIMING_DIAGNOSTIC)
+        // No logging under a lease or history lock. Per-poll, not every captured frame.
+        if(timing.seq)ASE_LOGF("owner_timing seq=%llu stamp_us=%llu received_us=%llu entry_us=%llu released_us=%llu bracket_at_us=%llu qr_done_us=%llu poll_end_us=%llu plan=%u bracket=%u status=%u calibrated=0 fusion=0\n",
+            ull(timing.seq),ull(timing.stamp),ull(timing.received),ull(timing.entry),ull(timing.released),ull(timing.bracketAt),ull(qrFinished),ull(end),unsigned(timing.plan),unsigned(timing.bracket),unsigned(s));
+#endif
         if(end-window>=1000000){
             ASE_LOGF("patch_diag window_start_us=%llu window_end_us=%llu interval_us=%llu empty=%u reject=%u seed=%u no_obs=%u candidate=%u obs=%u matches=%u sad_candidates=%u retries=%u sad_batches=%u sad_candidates_total=%u sad_retries_total=%u poll_max_us=%llu poll_wall_sum_us=%llu gap_max_us=%llu stack_hwm_bytes=%u core=%d calibrated=0\n",
                 ull(window),ull(end),ull(end-window),unsigned(status[0]),unsigned(status[1]),unsigned(status[2]),unsigned(status[3]),unsigned(status[4]),

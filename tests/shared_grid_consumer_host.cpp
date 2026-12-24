@@ -70,6 +70,30 @@ int main(){
         return now;
     },cal,diag,sink);
     assert(s==S::no_observation && clocks==5 && published==1 && pool.drained());
+    // Optional timing path: real pool/history, no additional frame ownership.
+    C timed;
+    C::Timing timing{};
+    auto timedPoll=[&](){
+        uint64_t tick=now;
+        auto result=timed.pollGrid(pool,0,history,[&]{return tick++;},cal,diag,sink,nullptr,&timing);
+        assert(pool.drained());
+        assert(timing.seq && timing.entry==now && timing.released>=timing.entry);
+        return result;
+    };
+    send(img,345000);
+    assert(timedPoll()==S::seed && timing.stamp==345000 && timing.received==365000);
+    assert(timing.bracket==0 && timing.bracketAt==0);
+    send(shift,380000);
+    assert(timedPoll()==S::candidate && timing.stamp==380000 && timing.bracket==2);
+    assert(timing.entry<=timing.bracketAt && timing.bracketAt<=timing.released);
+    now=430000;
+    assert(pool.publishCopy(img.data(),img.size(),410000,now));
+    assert(timedPoll()==S::no_observation && timing.stamp==410000 && timing.bracket==1);
+    assert(timedPoll()==S::rejected && timing.bracket==0 && timing.bracketAt==0);
+    Pool emptyPool;
+    assert(emptyPool.bind(storage.data(),19200,storage.size()));
+    assert(timed.pollGrid(emptyPool,0,history,[&]{return now;},cal,diag,sink,nullptr,&timing)==S::no_frame);
+    assert(!timing.seq && !timing.entry && !timing.released && !timing.bracketAt);
     std::printf("shared_grid_consumer PASS matches=%u candidates=%u diag_bytes=%zu\n",
         unsigned(last.count),unsigned(last.candidates),sizeof(diag));
 }

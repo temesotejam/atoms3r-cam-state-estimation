@@ -186,4 +186,6 @@
 
 - [093 画像worker/融合ownerの固定遅延と壁期限](093_clone_owner_lag_schedule.md): 092 CI全22成功、実worker/lifecycle監査、1600条件×2方式・38.4万合成frame、論理期限だけの期限超過反例、二段ticketと固定遅延案。C++・実機未検証。
 
-次回: 撮影通知/gyro bracket/worker/leaseの共通時計計測、二段ticket/ackと壁期限の固定容量C++化、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [094 実画像worker共通時計タイミング診断](094_owner_timing_diagnostic.md): 独立比較env、受信/lease区間/履歴pair/QR完了の時刻ログ、既存回帰拡張とCI追加。新試験・実機未確認。
+
+次回: 094 CI確認、撮影通知・実gyro bracket到達時刻、二段ticket/ackと壁期限の固定容量C++化、長時間雑音付き3D NEES/NIS。基本方針は変更しない。

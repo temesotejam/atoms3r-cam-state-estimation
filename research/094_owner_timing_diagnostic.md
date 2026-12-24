@@ -1,0 +1,12 @@
+# 094: 実画像workerの共通時計タイミング比較環境
+2026-12-24 JST。開始main 5165a6ea3950c4109d0bdd601a7637ff6c866439。README、AGENTS、PROJECT_POLICY、TINY_NN、調査索引、093/092、既存camera/worker/pool/history/gate/CIを確認。092 CI https://github.com/temesotejam/atoms3r-cam-state-estimation/actions/runs/51574130873 22/22成功を再確認。093索引コミットのpush CIはAPI上0件（researchのみ変更のため）。 
+## 問い
+093の固定遅延を決める前に、既存画像workerで実際にどこに時間が掛かるか識別する。原典: Espressif ESP Timer v4.4 https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32s3/api-reference/system/esp_timer.html 、ESP-IDF FreeRTOS https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/freertos.html 、M5Stack https://docs.m5stack.com/en/core/AtomS3R-CAM 。上流コミット未固定、外部コードコピーなし。
+## 実装
+独立env imu-camera-y8-owner-timing を既存visual-qrから派生。SharedPatchConsumer::Timingの任意出力にseq、driver stamp、receive、callback entry、read return、bracket check終了時刻、plan、bracket結果を保存。既存pollの既定経路は追加時計呼出しなし。workerはQR終了・poll終了を同じesp_timer時計で補足し、lease解放後にowner_timing行を出す。bracket=0未試行、1取得不可、2取得可。planはFrameReferenceGate::Statusのenum値、statusはSharedPatchConsumer::Statusのenum値。QR未実行は0。no_frameは既存patch_diagのemptyに含む。新規環境でのみログを出す。旧環境、融合採否、画素共有、基本方針は不変。
+## 計測方法と限界
+pio run -e imu-camera-y8-owner-timing -t upload （対象ポートを必要に応じ指定）、pio device monitor -b 115200。既存visual-qr envと同じ静止/回転/低テクスチャの条件で比較。owner_timingのstamp>0かつ単調性成立の行だけで received-stamp（driver年齢）、entry-received（コピーとworker待ちを含む）、released-entry（callback開始から解放後まで）、qr_done-stamp（QR完了年齢）、poll_end-entry（worker経過）を計算する。bracket_atは既存姿勢履歴pair取得を試した時刻で、gyro bracketが最初に利用可能になった時刻ではない。bracket=1にはepoch不一致や履歴欠落も含まれる。QR未実行と期限切れを成功に数えない。driver stampは未校正露光時刻。entryはownerへの通知時刻ではない。今回通知mailboxやpublish時刻は未実装。受信からentryまでの分布はpoll周期に依存し、実際の通知遅延の代理値にすぎない。全フレームではなく既存workerが読めたフレームのみ。seq重複、既存camera/shared/patch_diagおよびログ欠落カウンタを照合。ログによる計測擾乱のため対照envが必要。厳密なlease時間ではなくcallback+releaseの観測区間（acquireからcallbackまでを含まない）。融合未実装。
+## 資源（設計・理論）
+Timing: 6 uint64+2 uint8=50B（8B整列なら56B）、QR終了時刻8B、主要追加領域64B想定。追加画像0B、追加動的確保なし。1 pollあたり追加時計最大2回（bracket後とread後）、10Hzで20回/s。仮に1時計呼出し1000cyclesなら240MHz×2全体0.00417%（ログ・分岐・コピー除外、実測でない）。ログの最大長を全8時刻/seqが20桁、3 enumが3桁として計算すると約350B未満、10Hzで3.5kB/s未満、既存768Bレコード内。実際のUART/USB/キュー・スタック負荷は別測定。精度を変える計算は追加しないがタイミング擾乱による採否変化はあり得る。
+## 回帰と次
+既存shared_grid_consumer_hostにtiming有効のseed/candidate/bracket unavailable/duplicate/no-frameの検査を追加し、CIに新env追加。新C++試験とターゲットビルドはまだ未実行。実機未接続、実測なし。次はCI確認、通知用固定容量ticket/ack（壁期限、worker停止後の再発行禁止）、gyro bracket到達とpublish/notice実時刻の測定、長時間雑音付き3D評価。既存方針変更なし。

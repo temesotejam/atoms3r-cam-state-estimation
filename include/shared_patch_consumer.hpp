@@ -36,6 +36,13 @@ public:
         uint8_t retries;
         bool ran;
     };
+    // Optional task-local observation of the existing diagnostic path.
+    // Zero means not sampled; bracket=0 unattempted, 1 unavailable, 2 available.
+    // entry/released bound the callback+release path, not exact lock hold time.
+    struct Timing {
+        uint64_t seq,stamp,received,entry,released,bracketAt;
+        uint8_t plan,bracket;
+    };
     explicit SharedPatchConsumer(FrameReferenceGate::Config c={0,140000,50000,50000}):gate_(c){}
     // Clock returns monotonic common-clock us. Points are externally selected;
     // all 16 slots must be valid for a reference commit. One call per poll;
@@ -50,13 +57,13 @@ public:
             for(unsigned i=0;i<16;++i)
                 if(!bank_.capture(i,image,points[i].x,points[i].y)) return false;
             return true;
-        },publish,nullptr,work);
+        },publish,nullptr,work,nullptr);
     }
     // Same lease, no extra image buffer. Selection is performed AFTER copying
     // old matches; empty/new capture failure conservatively rejects the pair.
     template<class Pool,class History,class Clock,class Publish>
     Status pollGrid(Pool& pool,unsigned client,History& history,Clock clock,
-                    const Calibration& cal,GridDiagnostics& diag,Publish publish,WorkDiagnostics* work=nullptr) {
+                    const Calibration& cal,GridDiagnostics& diag,Publish publish,WorkDiagnostics* work=nullptr,Timing* timing=nullptr) {
         diag={};
         return pollImpl(pool,client,history,clock,cal,[&](const SadImage& image){
             const auto start=clock();
@@ -66,12 +73,13 @@ public:
             diag.selectionUs=end>=start?end-start:0;
             diag.selectedMask=selected.mask;
             return captureGridFeatures(bank_,image,selected);
-        },publish,&diag,work);
+        },publish,&diag,work,timing);
     }
 private:
     template<class Pool,class History,class Clock,class Capture,class Publish>
     Status pollImpl(Pool& pool,unsigned client,History& history,Clock clock,
-                    const Calibration& cal,Capture capture,Publish publish,GridDiagnostics* diag,WorkDiagnostics* work) {
+                    const Calibration& cal,Capture capture,Publish publish,GridDiagnostics* diag,WorkDiagnostics* work,Timing* timing) {
+        if(timing)*timing={};
         if(work)*work={};
         Observation obs{};
         Status status=Status::no_frame;
@@ -80,6 +88,8 @@ private:
             status=Status::rejected;
             const uint64_t now=clock();
             const auto plan=gate_.begin(f.sequence,f.driver_us,f.received_us,now,history.epoch());
+            if(timing){timing->seq=f.sequence;timing->stamp=f.driver_us;timing->received=f.received_us;
+                timing->entry=now;timing->plan=static_cast<uint8_t>(plan.status);}
             using G=FrameReferenceGate::Status;
             if(!gate_.hasReference()) bank_.clear();
             if(plan.status!=G::seed && plan.status!=G::candidate)return;
@@ -90,7 +100,9 @@ private:
                 typename History::Pair pair{};
                 Quat q0{},q1{};
                 RotationPrediction rotation;
-                if(history.pair(plan.refStamp,plan.stamp,plan.epoch,pair) &&
+                const bool bracket=history.pair(plan.refStamp,plan.stamp,plan.epoch,pair);
+                if(timing){timing->bracket=bracket?2:1;timing->bracketAt=clock();}
+                if(bracket &&
                    History::interpolate(pair.first,pair.t0,q0) &&
                    History::interpolate(pair.second,pair.t1,q1) &&
                    rotation.build(q0,q1,cal.ci,cal.fx,cal.fy,cal.cx,cal.cy)){
@@ -125,6 +137,7 @@ private:
             if(!gate_.hasReference())bank_.clear();
             else status=plan.status==G::seed?Status::seed:Status::no_observation;
         });
+        if(timing && timing->seq)timing->released=clock();
         if(eligible){
             // Sample clock outside critical section; actual downstream use must
             // recheck age and epoch. This is not an atomic wall-clock guarantee.
