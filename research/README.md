@@ -172,4 +172,6 @@
 
 - [086 固定容量C++ innovation時間相関診断](086_innovation_lag_cpp.md): 085 CI全22成功、96万合成入力・192試行・FP32対double最大差1.95e-6、PC sizeof 56B/軸・ASan/UBSan PASS、固定epoch/basis/周期窓・欠測と順序棄却・CI追加。実innovation/S接続・新CI・実機未検証。
 
-次回: 実innovation/S取り出しと物理軸・時刻契約、診断専用経路の統合、長時間雑音付き3D NEES/NIS、共有特徴寿命・画像worker接続。基本方針は変更しない。
+- [087 QR圧縮innovationの物理軸復元](087_innovation_physical_axes.md): 086 CI全22成功、1800合成条件・9006 checks PASS、直交行混合不変・部分rank棄却・行符号による相関反転の反例、ゲート前S取り出し契約。FP32/C++/実画像/実機未検証。
+
+次回: 実Josephゲート前診断snapshotの任意出力、FP32物理軸復元と086 Lagのtest-only接続、長時間雑音付き3D NEES/NIS、共有特徴寿命・画像worker接続。基本方針は変更しない。
