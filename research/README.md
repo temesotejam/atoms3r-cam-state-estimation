@@ -206,4 +206,6 @@
 
 - [103 撮影時刻gyro区間分割と有界preflight](103_clone_gyro_bracket.md): 102 CI全24成功、5000線形rate条件・5000位相・40023 checks PASS（JS合成）、欠落/時刻/epoch棄却・分割積分と時刻丸め比較。C++・実機未検証。
 
-次回: gyro履歴/preflightの固定容量C++、実atomic区間伝播とproducer通知/owner dispatch、worker通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [104 固定容量C++ gyro履歴と欠落preflight](104_clone_gyro_history_cpp.md): 実g++/ASan/UBSan PASS、5000線形rate・15失敗位置、ホストsizeof 400B、断絶フラグ・二巡検査・prefix報告。CI追加、実atomic/実機未検証。
+
+次回: 実atomic区間伝播と任意軸/F/Q回帰、producer通知/owner dispatch、worker通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
