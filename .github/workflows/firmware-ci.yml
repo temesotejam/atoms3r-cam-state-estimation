@@ -122,6 +122,8 @@ jobs:
           /tmp/clone_owner_transport_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_owner_mailbox_host.cpp -o /tmp/clone_owner_mailbox_host
           /tmp/clone_owner_mailbox_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_owner_transaction_host.cpp -o /tmp/clone_owner_transaction_host
+          /tmp/clone_owner_transaction_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

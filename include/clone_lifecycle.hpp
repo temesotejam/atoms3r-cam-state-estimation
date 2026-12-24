@@ -32,6 +32,9 @@ class CloneLifecycle {
     uint64_t epoch_=0,time_=0,lastSeq_=0,refSeq_=0,refStamp_=0,refCal_=0;
     CloneTicket pending_{};
 public:
+    // Drop the logical reference and pending clone without resetting time or sequence.
+    // The transport must independently drain the old worker before any reissue.
+    void discardVisual(){refSeq_=refStamp_=refCal_=0;pending_={};}
     bool advance(uint64_t t){if(t<time_)return false;time_=t;return true;}
     bool reset(uint64_t e){if(e<=epoch_)return false;epoch_=e;refSeq_=refStamp_=refCal_=0;pending_={};return true;}
     CloneBegin begin(uint64_t e,uint64_t seq,uint64_t stamp,uint64_t revision,uint64_t cal,CloneTicket& out){

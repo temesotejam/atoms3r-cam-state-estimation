@@ -192,4 +192,6 @@
 
 - [096 静的長さ1 mailboxとACK再試行](096_clone_owner_static_mailbox.md): 095 CI全23成功、実g++/ASan/UBSan 2288合成条件PASS、送信失敗rollback/ACK保持、実FreeRTOS静的queue adapterと独立target smoke/CI追加。実融合・並行task・実機未検証。
 
-次回: 096 CI確認、実lifecycle/nominal/P transactionとworker lease ACKの接続、撮影通知・gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [097 ownerとclone状態の送信一体化](097_clone_owner_transaction.md): 096 CI全24成功、実mailbox/lifecycle/P/nominal/visual commit接続、Pバックアップなし、期限/epoch/full ticket異常時のdiscardと再seed。88条件のC++回帰追加（未実行）。実worker・実機・新CI未確認。
+
+次回: 097 CI確認、実worker lease/bank ACK・実pose D/C・撮影通知/gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
