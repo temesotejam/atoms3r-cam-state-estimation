@@ -178,4 +178,6 @@
 
 - [089 固定容量FP32物理軸innovation復元](089_innovation_axes_cpp.md): 088 CI全22成功、実g++・ASan/UBSan PASS、6000合成条件・12000軸採用/6000棄却、double参照最大差3.49e-6、GramなしMGS2・CI追加。実snapshot/Lag接続・新CI・実機未検証。
 
-次回: 089 CI確認、実Joseph snapshotと同一Bから物理軸を復元し086 Lagへtest-only接続（ゲート前・欠測・ticket照合）、長時間雑音付き3D NEES/NIS、画像worker接続。基本方針は変更しない。
+- [090 実Joseph・物理軸・Lagのtest-only接続](090_innovation_pipeline_cpp.md): 089 CI全22成功、実atomic commitの診断seam、20frameのticket/期限/rank/ゲート/欠測回帰と独立batch比較をCI追加（新試験未実行）。本体・実機未検証。
+
+次回: 090 CI確認、実ownerでの診断snapshot契約、長時間雑音付き3D NEES/NIS、画像worker接続。基本方針は変更しない。
