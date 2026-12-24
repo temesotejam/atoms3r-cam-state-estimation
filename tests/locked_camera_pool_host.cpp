@@ -24,6 +24,25 @@ int main(){
         for(std::size_t i=0;i<B;++i)src[i]=uint8_t(n+i);
         assert(p.publishCopy(src.data(),B,n,n+1));
     };
+    P::Frame first{},second{};
+    for(std::size_t i=0;i<B;++i)src[i]=uint8_t(100+i);
+    assert(p.publishCopy(src.data(),B,100,101,&first));
+    for(std::size_t i=0;i<B;++i)src[i]=uint8_t(101+i);
+    assert(p.publishCopy(src.data(),B,101,102,&second));
+    assert(first.sequence && second.sequence>first.sequence);
+    assert(!p.publishCopy(src.data(),B-1,9,10,&first) && first.driver_us==100);
+    assert(!p.readExact(0,first.sequence,101,check));
+    assert(p.readExact(0,first.sequence,100,[&](const uint8_t* data,std::size_t n,const P::Frame& f){
+        check(data,n,f);
+        assert(f.sequence==first.sequence && !p.drained());
+        // Producer can run inside callback; it cannot overwrite our leased slot.
+        publish(102); publish(103); check(data,n,f);
+    }));
+    assert(p.drained());
+    // At least one later reserve of the old first slot invalidates that ID.
+    publish(104);
+    assert(!p.readExact(0,first.sequence,100,check));
+    assert(p.read(0,check));
     std::atomic<int> ready{0};
     std::atomic<bool> resume{false};
     auto stalled=[&](std::size_t c,uint64_t expected){
