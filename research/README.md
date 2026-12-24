@@ -168,4 +168,6 @@
 
 - [084 実C++連続融合へのFP32 gauge射影接続](084_clone_gauge_sequence_cpp.md): 083 CI全22成功、実atomic commitのtest-only seam、FP32 N輸送・基準/射影/故障3本の回帰・CI追加（新試験未実行）。本体統合・実機未検証。
 
-次回: 084 CIの実測ログ確認、長時間雑音付き3D NEES/NIS、実画像innovation相関診断・共有特徴寿命、画像worker/実機診断。基本方針は変更しない。
+- [085 欠測・ゲート選択を区別する時間相関診断](085_innovation_lag_diagnostic.md): 084 CI全22成功・FP32射影後HN 3.05e-7、115200合成入力・Welford相関・ゲート選択反例、実画像/C++未検証。
+
+次回: 固定容量C++時間相関診断、実innovation/S取り出しと軸/時刻契約、長時間雑音付き3D NEES/NIS、共有特徴寿命・画像worker接続。基本方針は変更しない。
