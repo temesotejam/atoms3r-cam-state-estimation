@@ -198,4 +198,6 @@
 
 - [099 射影CI修復と広角境界回帰](099_clone_pose_projection_ci_repair.md): 098 CI 23/24成功・host Werror失敗、修復・実g++14/ASan/UBSan PASS、5400画素比較・361広角条件・画像外パッチ棄却。新CI・実worker・実機未確認。
 
-次回: 099 CI確認、実worker lease/bank ACK・同一D射影/QR接続、撮影通知/gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [100 撮影通知と同一画像のexact lease](100_exact_camera_frame_lease.md): 099 CI全24成功、公開ID通知・exact lease・reserve/cancel失効・既存2 C++回帰拡張（未実行）、366合成スケジュール、追加画像0B。新CI・実worker/実機未確認。
+
+次回: 100 CI確認、撮影通知/gyro bracket、実worker exact lease/bank ACK・同一D射影/QR接続、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
