@@ -164,4 +164,6 @@
 
 - [082 共有画像の時間相関とbias推定](082_shared_frame_noise.md): 512 seed×3真値条件×2方式・60秒のスカラー合成、共有画像誤差の状態拡張を独立batch GLSと照合、雑音相関不一致で過信する反例。3D・C++・実機未検証。
 
-次回: 実C++ FP32輸送とMGS2固定容量化、実画像のinnovation相関診断と共有特徴の寿命管理、長時間3D評価・画像worker/実機診断。基本方針は変更しない。
+- [083 固定容量C++ FP32 clone gauge射影](083_clone_gauge_projection_cpp.md): 実g++ C++11・ASan/UBSan PASS、正常1800・異常1806条件、独立double参照最大相対差2.38e-7、棄却不変、CI追加。実輸送・本体統合・実機未検証。
+
+次回: 実C++ 3D連続回帰でFP32輸送Nと射影をtest-only統合、実画像のinnovation相関診断と共有特徴の寿命管理、長時間3D評価・画像worker/実機診断。基本方針は変更しない。

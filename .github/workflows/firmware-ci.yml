@@ -106,6 +106,8 @@ jobs:
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_3d_gauge_host.cpp -o /tmp/clone_3d_gauge_host
           /tmp/clone_3d_gauge_host
           node tests/clone_gauge_projection.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_gauge_projection_host.cpp -o /tmp/clone_gauge_projection_host
+          /tmp/clone_gauge_projection_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
