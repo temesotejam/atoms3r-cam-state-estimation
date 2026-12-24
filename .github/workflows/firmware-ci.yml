@@ -118,6 +118,8 @@ jobs:
           /tmp/clone_innovation_pipeline_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_pair_diagnostic_host.cpp -o /tmp/clone_pair_diagnostic_host
           /tmp/clone_pair_diagnostic_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_owner_transport_host.cpp -o /tmp/clone_owner_transport_host
+          /tmp/clone_owner_transport_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

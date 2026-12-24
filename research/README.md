@@ -188,4 +188,6 @@
 
 - [094 実画像worker共通時計タイミング診断](094_owner_timing_diagnostic.md): 独立比較env、受信/lease区間/履歴pair/QR完了の時刻ログ、既存回帰拡張とCI追加。新試験・実機未確認。
 
-次回: 094 CI確認、撮影通知・実gyro bracket到達時刻、二段ticket/ackと壁期限の固定容量C++化、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [095 固定容量owner transportと期限切れACK隔離](095_clone_owner_transport.md): 094 CI全23成功、実g++/ASan/UBSan 1440合成条件PASS、PC sizeof 64B、壁期限/epoch reset後もACKまで再発行禁止。実RTOSキュー・融合/worker接続・新CI・実機未検証。
+
+次回: 095 CI確認、静的queueとowner transactionの接続、撮影通知・実gyro bracket到達時刻、遅延状態からの高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
