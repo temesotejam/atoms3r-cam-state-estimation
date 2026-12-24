@@ -1,0 +1,14 @@
+# 101: exact leaseから凍結D・視覚QR・bank完了値への接続
+2026-12-25 JST。開始main df8f3f3c23b861673f472ab857487ea6c8241e39。README/AGENTS/PROJECT_POLICY/TINY_NN、研究索引、060/093/094/100、pool/owner transaction/lifecycle/pose projection/patch/QRとcamera診断呼出を確認。100の最終C++変更 9aa350973bc8940314fa56f212084fe71e4b9b48 のCI https://github.com/temesotejam/atoms3r-cam-state-estimation/actions/runs/51650893194 全24成功。索引のみのheadにはrunなし。実機未接続。
+## 問い
+ownerの凍結済みsnapshotで特定画像を追跡し、同じ線形化点のQRとbank昇格結果を画像lease解放後に返せるか。既存SharedPatchConsumerはlatest取得・独立history補間・候補だけpublishするためそのままownerのworkerにはできない。
+原典: https://docs.openvins.com/update-compress.html と https://docs.openvins.com/update-null.html （QR圧縮とnuisance消去の考え方）、https://github.com/espressif/esp32-camera/blob/master/driver/include/esp_camera.h （driver timestamp/返却契約）、https://docs.m5stack.com/en/core/AtomS3R-CAM （対象仕様）。2026-12-25参照、上流SHA未固定。外部コードコピーなし。現QRは共通t/Zの3列を消す近似であり、各特徴の独立深度を消す一般MSCKFではない。
+## 実装
+include/clone_exact_worker.hpp: 独立比較用クラス。epoch/seq/stamp/cal、旧bankのrefSeq/refStamp/epoch/cal、140ms pair間隔、C/D/intrinsicsを検査。現在はticket.stamp=pool driver_usという未校正時刻契約に限定（時間校正導入時にはraw stampと融合stampを別に伝える必要あり）。同じcal IDのintrinsicsは不変の値としてcallerが供給する。期限判断は既存ownerの壁時計・論理時計で行う。pool.readExactで一致画像のみ取得、共通凍結Dを用いて既存16点Halo SADと前後照合、未丸め予測中心と測定中心をコピー、同一leaseで次bankをcapture。readExactから戻ってlease解放後にvisualCandidateを計算し、rank/QR行をCloneOwnerReplyへ格納。QR不可でもcapture成功ならcaptured=true/usable=falseで次bankを返す。exact miss、参照不一致、校正不一致、空bankではcaptured=false/usable=false/bankSeq=0、物理bank無効化。同一ticketのACK値を返す。実キュー送信・再試行はcaller責務、送信失敗時process再実行禁止。既存mailboxはACKまでdrainingを維持する。owner側の採否をworkerで先取りしない。
+現画像診断タスクや設定には接続していない。既存の弱観測・共通奥行き・外れ値・時刻ずれの制約を引き継ぐ。実機の運動下での精度/統計整合性は未評価。
+## 検証
+tests/clone_exact_worker_host.cppを追加、CIホストjobに登録。固定LCG seed12345のY8合成画像で古いexact seed、同一画像pair QR、誤参照、reseed、上書きmiss、epoch変更後seed、平坦画像、校正ID不一致、stamp不一致を検査。実C++は未実行（ローカルGit DNSエラー、CI https://github.com/temesotejam/atoms3r-cam-state-estimation/actions/runs/51659347406 はqueued確認）。別途V8上で同じLCG画像とgrid rank・半径2 SADを計算し、16/16点選択、16/16点で一意な中心一致、最小2位差4332、x/y spread 144/106pxを確認。これは合成JSによるfixture事前検査でありC++・実QR・実画像検証ではない。テストの期待rank3はCIで確認する。
+## 資源（理論）
+既存PatchHaloTrackerを置換利用する前提で追加画像0B、追加動的確保なし、bank識別子4 uint64=32B。新workerを既存診断と同時にインスタンス化すればbankも重複するため置換が必要。HaloSlotは一般的な4B int整列なら156B×16=2496B。QR scratch 896B（059ホスト測定値）、RotationMapInputは論理300B・8B整列なら304B。予測/track/capture stack、コンパイラによる寿命重複とABIは未測定。コピーする画像パッチ上限16×144=2304B/画像（既存方式と同じ）。半径2は25候補×前後×16=800候補、最大4再探索(81候補)を加えると上限1124候補/画像、64画素差×1124=71936画素差/画像、30Hzで約2.16M画素差/s。gridは144候補×16 gradient pair=2304 pair/画像、QR最大171 Givens。仮にこの全workerが片コア2ms/画像なら30Hzで片コア6%・2コア全体3%、8msなら24%/12%。仮定であって実測・性能保証ではない。QRをlease外へ移したためQR時間がlease保持時間に入らない設計だが実際の時間分布は要計測。
+## 次
+新CI確認。撮影通知キューとgyro bracketにowner dispatchを接続し、実workerのmailbox受信/ACK再送ループを独立envで実装する。時刻校正前にraw stamp/融合stampの契約を維持。固定遅延から現在姿勢への予測と長時間雑音付き3D評価を継続。基本方針・既存ファーム設定変更なし。
