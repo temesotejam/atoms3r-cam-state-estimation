@@ -176,4 +176,6 @@
 
 - [088 実Josephゲート前innovation snapshot](088_joseph_innovation_snapshot.md): 087 CI全22成功、既存API維持・S再計算なしの任意診断出力、既存900条件の回帰拡張（新規実行未確認）。物理軸FP32・owner接続・実機未検証。
 
-次回: 088 CI確認、FP32物理軸復元と086 Lagのtest-only接続、長時間雑音付き3D NEES/NIS、共有特徴寿命・画像worker接続。基本方針は変更しない。
+- [089 固定容量FP32物理軸innovation復元](089_innovation_axes_cpp.md): 088 CI全22成功、実g++・ASan/UBSan PASS、6000合成条件・12000軸採用/6000棄却、double参照最大差3.49e-6、GramなしMGS2・CI追加。実snapshot/Lag接続・新CI・実機未検証。
+
+次回: 089 CI確認、実Joseph snapshotと同一Bから物理軸を復元し086 Lagへtest-only接続（ゲート前・欠測・ticket照合）、長時間雑音付き3D NEES/NIS、画像worker接続。基本方針は変更しない。
