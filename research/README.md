@@ -180,4 +180,6 @@
 
 - [090 実Joseph・物理軸・Lagのtest-only接続](090_innovation_pipeline_cpp.md): 089 CI全22成功、実atomic commitの診断seam、20frameのticket/期限/rank/ゲート/欠測回帰と独立batch比較をCI追加（新試験未実行）。本体・実機未検証。
 
-次回: 090 CI確認、実ownerでの診断snapshot契約、長時間雑音付き3D NEES/NIS、画像worker接続。基本方針は変更しない。
+- [091 実owner向け同一ticket診断API](091_clone_pair_diagnostic_api.md): 090 CI全22成功・20frame/14 Joseph/13採用/4skip/1invalidate/2seed確認、test seamなしの任意診断出力APIと旧API比較回帰を追加（新規未実行）。実機・worker未検証。
+
+次回: 091 CI確認、ownerの診断集計とepoch/cal/basis契約、長時間雑音付き3D NEES/NIS、画像worker接続。基本方針は変更しない。
