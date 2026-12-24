@@ -184,4 +184,6 @@
 
 - [092 単一owner診断集計と64bit識別子契約](092_clone_innovation_monitor.md): 091 CI全22成功、固定6集計と全幅ID/重複/欠測/画像世代の管理、既存20frame回帰拡張（新規未実行）。実機・worker未検証。
 
-次回: 092 CI確認、画像worker/owner接続のmailbox・seed・期限監査、長時間雑音付き3D NEES/NIS、実機比較ファーム準備。基本方針は変更しない。
+- [093 画像worker/融合ownerの固定遅延と壁期限](093_clone_owner_lag_schedule.md): 092 CI全22成功、実worker/lifecycle監査、1600条件×2方式・38.4万合成frame、論理期限だけの期限超過反例、二段ticketと固定遅延案。C++・実機未検証。
+
+次回: 撮影通知/gyro bracket/worker/leaseの共通時計計測、二段ticket/ackと壁期限の固定容量C++化、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
