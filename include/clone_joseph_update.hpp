@@ -7,6 +7,9 @@ namespace ase {
 struct CloneCovariance { float p[12][12]; };
 struct CloneCorrection { CloneCovariance covariance; float dx[12]; float nis; };
 struct CloneUpdateScratch { float a[12][12], b[12][12], c[12][12], u[12][3], k[12][3]; };
+// Optional pre-gate diagnostic; rank==0 means unavailable. Never use a
+// previous snapshot after a failed call. This is not a posterior covariance.
+struct CloneInnovationSnapshot { float s[3][3], z[3], nis; unsigned rank; };
 enum class CloneUpdateStatus { invalid, innovation, correctionLimit, accepted };
 namespace clone_detail {
 inline bool finite(float x){return std::isfinite(x);}
@@ -24,7 +27,8 @@ inline void solve(const float (&l)[3][3],float* x,unsigned r){
     for(unsigned i=r;i-- >0;){for(unsigned j=i+1;j<r;++j)x[i]-=l[j][i]*x[j];x[i]/=l[i][i];}
 }
 } // namespace clone_detail
-inline CloneUpdateStatus cloneJosephUpdate(const CloneCovariance& prior,const float (&h)[3][6],const float (&z)[3],unsigned r,float gate,float maxAngle,CloneUpdateScratch& w,CloneCorrection& out){
+inline CloneUpdateStatus cloneJosephUpdateWithDiagnostic(const CloneCovariance& prior,const float (&h)[3][6],const float (&z)[3],unsigned r,float gate,float maxAngle,CloneUpdateScratch& w,CloneCorrection& out,CloneInnovationSnapshot* diag){
+    if(diag)*diag=CloneInnovationSnapshot{};
     using namespace clone_detail;
     using Status=CloneUpdateStatus;
     if(r<1||r>3||!finite(gate)||gate<0||!(maxAngle>0&&maxAngle<=.5f))return Status::invalid;
@@ -36,6 +40,7 @@ inline CloneUpdateStatus cloneJosephUpdate(const CloneCovariance& prior,const fl
     float l[3][3]={};
     for(unsigned i=0;i<r;++i)for(unsigned j=0;j<=i;++j){
         float s=(i==j?1.f:0.f);for(unsigned k=0;k<6;++k)s+=.5f*(h[i][k]*w.u[k+6][j]+h[j][k]*w.u[k+6][i]);
+        if(diag)diag->s[i][j]=diag->s[j][i]=s;
         for(unsigned k=0;k<j;++k)s-=l[i][k]*l[j][k];
         if(!finite(s))return Status::invalid;
         if(i==j){if(!(s>0))return Status::invalid;l[i][j]=std::sqrt(s);}else l[i][j]=s/l[j][j];
@@ -43,6 +48,10 @@ inline CloneUpdateStatus cloneJosephUpdate(const CloneCovariance& prior,const fl
     float q[3]={};for(unsigned i=0;i<r;++i)q[i]=z[i];solve(l,q,r);
     float nis=0;for(unsigned i=0;i<r;++i)nis+=z[i]*q[i];
     if(!finite(nis)||nis<0)return Status::invalid;
+    if(diag){
+        for(unsigned i=0;i<r;++i)diag->z[i]=z[i];
+        diag->nis=nis;diag->rank=r;
+    }
     if(nis>gate)return Status::innovation;
     float dx[12]={};
     for(unsigned i=0;i<12;++i){for(unsigned j=0;j<r;++j)w.k[i][j]=w.u[i][j];solve(l,w.k[i],r);for(unsigned j=0;j<r;++j)dx[i]+=w.k[i][j]*z[j];if(!finite(dx[i]))return Status::invalid;}
@@ -58,5 +67,9 @@ inline CloneUpdateStatus cloneJosephUpdate(const CloneCovariance& prior,const fl
     // No change to out on rejection; scratch is always disposable. PSD is not guaranteed by diagonal checks.
     for(unsigned i=0;i<12;++i){out.dx[i]=dx[i];for(unsigned j=0;j<12;++j)out.covariance.p[i][j]=w.a[i][j];}out.nis=nis;
     return Status::accepted;
+}
+// Keep the original API, including its function type, for baseline users.
+inline CloneUpdateStatus cloneJosephUpdate(const CloneCovariance& prior,const float (&h)[3][6],const float (&z)[3],unsigned r,float gate,float maxAngle,CloneUpdateScratch& w,CloneCorrection& out){
+    return cloneJosephUpdateWithDiagnostic(prior,h,z,r,gate,maxAngle,w,out,nullptr);
 }
 } // namespace ase

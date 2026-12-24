@@ -174,4 +174,6 @@
 
 - [087 QR圧縮innovationの物理軸復元](087_innovation_physical_axes.md): 086 CI全22成功、1800合成条件・9006 checks PASS、直交行混合不変・部分rank棄却・行符号による相関反転の反例、ゲート前S取り出し契約。FP32/C++/実画像/実機未検証。
 
-次回: 実Josephゲート前診断snapshotの任意出力、FP32物理軸復元と086 Lagのtest-only接続、長時間雑音付き3D NEES/NIS、共有特徴寿命・画像worker接続。基本方針は変更しない。
+- [088 実Josephゲート前innovation snapshot](088_joseph_innovation_snapshot.md): 087 CI全22成功、既存API維持・S再計算なしの任意診断出力、既存900条件の回帰拡張（新規実行未確認）。物理軸FP32・owner接続・実機未検証。
+
+次回: 088 CI確認、FP32物理軸復元と086 Lagのtest-only接続、長時間雑音付き3D NEES/NIS、共有特徴寿命・画像worker接続。基本方針は変更しない。
