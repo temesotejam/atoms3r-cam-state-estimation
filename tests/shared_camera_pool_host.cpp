@@ -20,7 +20,31 @@ template <std::size_t S> void stalled(unsigned expected) {
     assert(n==expected);
     assert(p.release(a) && p.release(b) && p.drained());
 }
+void exact() {
+    using P=ase::CameraPool<4,2>;
+    P p; P::Frame f;
+    auto w=p.reserve(); assert(w && p.publish(w,10,11));
+    auto x=p.reserve(); assert(x && p.publish(x,20,21));
+    auto lease=p.acquireExact(0,w.id,10,f);
+    assert(lease && lease.slot==w.slot && f.sequence==w.id);
+    assert(!p.acquireExact(0,x.id,20,f));
+    assert(!p.acquireExact(1,w.id,11,f) && f.sequence==w.id);
+    assert(!p.acquireExact(1,lease.id,10,f));
+    auto y=p.reserve(); assert(y && y.slot!=lease.slot && p.publish(y,30,31));
+    assert(p.release(lease));
+    auto z=p.reserve(); assert(z && z.slot==w.slot);
+    // Metadata becomes unavailable at reserve, not at publish.
+    assert(!p.acquireExact(0,w.id,10,f));
+    assert(p.cancel(z));
+    // Cancel cannot resurrect a potentially overwritten payload.
+    assert(!p.acquireExact(0,w.id,10,f));
+    auto old=p.acquireExact(0,x.id,20,f);
+    assert(old && f.received_us==21 && p.release(old));
+    auto latest=p.acquire(0,f);
+    assert(latest && f.sequence==y.id && p.release(latest) && p.drained());
+}
 int main() {
+    exact();
     using P=ase::CameraPool<4,2>;
     P p,other; P::Frame f;
     assert(!p.acquire(0,f) && !p.acquire(2,f));
