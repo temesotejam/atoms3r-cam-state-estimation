@@ -162,4 +162,6 @@
 
 - [081 遅延3D回転融合のobservable NEES/NIS](081_clone_observable_nees.md): 独立64 seed×2方式・402 step/本、最終補正前の相対回転+bias NEES/NIS・実輸送double MGS比を検証。C++・FP32・実画像・実機未検証。
 
-次回: 長時間・大補正・雑音不一致と複数固定時点の独立反復、実C++ FP32輸送とMGS2固定容量化、画像worker/所有権・実機診断。基本方針は変更しない。
+- [082 共有画像の時間相関とbias推定](082_shared_frame_noise.md): 512 seed×3真値条件×2方式・60秒のスカラー合成、共有画像誤差の状態拡張を独立batch GLSと照合、雑音相関不一致で過信する反例。3D・C++・実機未検証。
+
+次回: 実C++ FP32輸送とMGS2固定容量化、実画像のinnovation相関診断と共有特徴の寿命管理、長時間3D評価・画像worker/実機診断。基本方針は変更しない。
