@@ -26,7 +26,13 @@ public:
             if(i==latest_) continue;
             bool held=false;
             for(const auto& t:readers_) if(t.id && t.slot==i) held=true;
-            if(!held) {writer_=make(uint8_t(i),none); return writer_;}
+            if(!held) {
+                writer_=make(uint8_t(i),none);
+                // A reservation permits payload writes before publish/cancel.
+                // Old metadata must no longer authorize any exact read.
+                if(writer_) frames_[i]=Frame{};
+                return writer_;
+            }
         }
         return {};
     }
@@ -45,6 +51,20 @@ public:
         Ticket t=make(latest_,uint8_t(client));
         if(t.id) {readers_[client]=t; frame=frames_[latest_];}
         return t;
+    }
+    // Best effort: only a still-published, not reserved slot can be leased.
+    // Sequence is the publication ID, NOT the reader's lease ID.
+    // Failure leaves frame unchanged; never substitutes a newer image.
+    Ticket acquireExact(std::size_t client,uint64_t seq,uint64_t driverUs,Frame& frame) {
+        if(client>=C || !seq || readers_[client].id) return {};
+        for(std::size_t i=0;i<S;++i) {
+            if((writer_.id && writer_.slot==i) || frames_[i].sequence!=seq ||
+               frames_[i].driver_us!=driverUs) continue;
+            Ticket t=make(uint8_t(i),uint8_t(client));
+            if(t.id) {readers_[client]=t; frame=frames_[i];}
+            return t;
+        }
+        return {};
     }
     bool release(const Ticket& t) {
         if(t.client>=C || !matches(t,readers_[t.client])) return false;
