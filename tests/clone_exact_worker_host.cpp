@@ -1,4 +1,5 @@
 #include "clone_exact_worker.hpp"
+#include "clone_worker_pump.hpp"
 #include "locked_camera_pool.hpp"
 #include <array>
 #include <cassert>
@@ -13,6 +14,15 @@ static CloneVisualSnapshot ticket(Pool::Frame f,Pool::Frame ref,uint64_t epoch=1
     assert(cloneBuildPoseLinearization({1,0,0,0},{1,0,0,0},{1,0,0,0},s.linearization));
     return s;
 }
+template<class T> struct WorkerTestQueue {
+    static bool fail;
+    bool full=false; T value{};
+    bool init(){return true;}
+    bool send(const T& v){if(full||fail)return false;value=v;full=true;return true;}
+    bool peek(T& v){if(!full)return false;v=value;return true;}
+    bool receive(T& v){if(!peek(v))return false;full=false;return true;}
+};
+template<class T> bool WorkerTestQueue<T>::fail=false;
 int main(){
     Pool pool;
     std::array<uint8_t,4*B> storage{};
@@ -65,5 +75,39 @@ int main(){
     ++bad.ticket.stamp; // not raw pool stamp
     r=worker.process(pool,0,bad,cal,scratch);
     assert(!r.captured&&!r.usable&&!r.bankSeq&&pool.drained());
+    // Real mailbox + exact worker; retries cannot run the bank update twice.
+    using Box=CloneOwnerMailbox<CloneVisualSnapshot,CloneOwnerReply,WorkerTestQueue>;
+    using Pump=CloneWorkerPump<CloneVisualSnapshot,CloneOwnerReply>;
+    Box box;Pump pump;assert(box.init()&&box.reset(3));
+    unsigned calls=0;
+    auto process=[&](const CloneVisualSnapshot& s){
+        ++calls;auto reply=worker.process(pool,0,s,cal,scratch);
+        assert(pool.drained());return reply;
+    };
+    auto j=publish(100000);
+    auto seed=ticket(j,empty,3,2);
+    assert(box.dispatch(seed,100000,100000,true));
+    WorkerTestQueue<CloneOwnerReply>::fail=true;
+    assert(pump.step(box,process)==Pump::Step::deferred&&calls==1);
+    assert(box.expire(150001));
+    auto k=publish(160000);
+    auto next=ticket(k,empty,3,2);
+    assert(!box.dispatch(next,160000,160000,true));
+    for(unsigned n=0;n<5;++n)
+        assert(pump.step(box,process)==Pump::Step::still_pending&&calls==1);
+    WorkerTestQueue<CloneOwnerReply>::fail=false;
+    assert(pump.step(box,process)==Pump::Step::retried&&calls==1);
+    assert(box.poll(160000,r)==Box::Poll::drained&&r.bankSeq==j.sequence);
+    assert(box.dispatch(next,160000,160000,true));
+    assert(pump.step(box,process)==Pump::Step::completed&&calls==2);
+    assert(box.poll(160001,r)==Box::Poll::timely&&r.captured&&r.bankSeq==k.sequence);
+    auto l=publish(190000);
+    auto pair=ticket(l,k,3,2);
+    assert(box.dispatch(pair,190000,190000,true));
+    WorkerTestQueue<CloneOwnerReply>::fail=true;
+    assert(pump.step(box,process)==Pump::Step::deferred&&calls==3);
+    WorkerTestQueue<CloneOwnerReply>::fail=false;
+    assert(pump.step(box,process)==Pump::Step::retried&&calls==3);
+    assert(box.poll(190001,r)==Box::Poll::timely&&r.usable&&r.rank==3&&r.bankSeq==l.sequence);
     std::printf("clone_exact_worker PASS sizeof=%zu scratch=%zu\n",sizeof(worker),sizeof(scratch));
 }
