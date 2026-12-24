@@ -1,4 +1,5 @@
 #include "clone_visual_commit.hpp"
+#include "clone_innovation_monitor.hpp"
 #include "clone_innovation_axes.hpp"
 #include "clone_innovation_lag.hpp"
 #include <cassert>
@@ -63,6 +64,7 @@ int main(){
     uint64_t revision=0;
     ClonePairInnovationDiagnostic observed{};
     unsigned samples=0;
+    CloneInnovationMonitor monitor;assert(monitor.reset(1,1,7,100000,0));
     clone_lag::Lag pre[3],post[3];Batch preBatch[3],postBatch[3];
     for(unsigned a=0;a<3;++a){pre[a].reset(1,100+a,100000,0);post[a].reset(1,200+a,100000,0);}
     const float missing=std::numeric_limits<float>::quiet_NaN();
@@ -81,6 +83,7 @@ int main(){
             assert(clock.advance(stamp+10000));
             assert(clock.finish(ticket,true,false,frame,revision,1)==CloneFinish::seed);
             ++seeds;
+            assert(monitor.seed(ticket,7));assert(!monitor.seed(ticket,7));
             for(unsigned a=0;a<3;++a){
                 pre[a].breakChain();post[a].breakChain();
                 preBatch[a].valid=false;postBatch[a].valid=false;
@@ -107,11 +110,14 @@ int main(){
             assert(finishCompared(m,p,n,clock,revision,1,snap,stale,true,true,frame,row,rank,
                 30.f,.5f,1.f,scratch,result,observed)==Status::unmatched);
             assert(observed.innovation.rank==0&&observed.ticket.seq==0&&n==12);
+            assert(!monitor.complete(ticket,7,Status::unmatched,observed));
         }
         auto returned=ticket;if(frame==17)++returned.revision;
         const auto rev=revision;
         const auto status=finishCompared(m,p,n,clock,revision,1,snap,returned,true,frame!=5,frame,row,rank,
             frame==8?0.f:30.f,.5f,1.f,scratch,result,observed);
+        assert(monitor.complete(ticket,7,status,observed));
+        assert(!monitor.complete(ticket,7,status,observed));
         const bool expectSkip=frame==5||frame==8||frame==17||frame==19;
         if(frame==14){assert(status==Status::invalidated&&n==6);++invalidated;}
         else if(expectSkip){assert(status==Status::skipped&&n==9);++skipped;}
@@ -156,10 +162,37 @@ int main(){
     for(unsigned a=0;a<3;++a){
         assert(pre[a].count()==(a==0?9u:7u)&&post[a].count()==(a==0?7u:5u));
         assert(pre[a].count()==preBatch[a].n&&post[a].count()==postBatch[a].n);
+        assert(monitor.count(a,false)==pre[a].count()&&monitor.count(a,true)==post[a].count());
         float r=0,s=0;assert(pre[a].rho(r)&&post[a].rho(s));
         assert(std::abs(r-preBatch[a].rho())<2e-5&&std::abs(s-postBatch[a].rho())<2e-5);
+        float mr=0,ms=0;assert(monitor.rho(a,false,mr)&&monitor.rho(a,true,ms));assert(mr==r&&ms==s);
         std::printf("axis=%u pre_pairs=%u post_pairs=%u pre_rho=%.9g post_rho=%.9g\n",a,pre[a].count(),post[a].count(),r,s);
     }
+    // Full-width identity, stale replay, shared-frame sequence, and window reset.
+    CloneInnovationMonitor check;const uint64_t hi=uint64_t(1)<<32;
+    assert(check.reset(hi+1,hi+2,hi+3,100,0));
+    CloneTicket t={hi+1,hi+10,1000,0,0,0,hi+2};
+    auto alias=t;alias.epoch=1;assert(!check.seed(alias,hi+3));
+    alias=t;alias.cal=2;assert(!check.seed(alias,hi+3));
+    assert(!check.seed(t,3));assert(check.seed(t,hi+3));
+    ClonePairInnovationDiagnostic d{};d.innovation.rank=1;d.b[0][0]=50;d.innovation.s[0][0]=1;d.innovation.z[0]=1;
+    for(unsigned i=1;i<=4;++i){
+        t.refSeq=t.seq;t.refStamp=t.stamp;++t.seq;t.stamp+=100;d.ticket=t;
+        if(i==3){t.refSeq-=1;d.ticket=t;} // same time, different shared frame
+        assert(check.complete(t,hi+3,Status::accepted,d));
+        assert(!check.complete(t,hi+3,Status::accepted,d));
+    }
+    assert(check.count(0,false)==2&&check.count(0,true)==2);
+    assert(!check.reset(hi+1,hi+2,hi+3,100,100));assert(check.count(0,false)==2);
+    assert(check.reset(hi+1,hi+2,hi+4,100,0));assert(check.count(0,false)==0);
+    assert(!check.complete(t,hi+4,Status::accepted,d)); // reset must not admit replay
+    t.refSeq=t.seq;t.refStamp=t.stamp;++t.seq;t.stamp+=100;d.ticket=t;d.ticket.cal=2;
+    assert(check.complete(t,hi+4,Status::accepted,d)); // bad diagnostic is a missing sample
+    t.refSeq=t.seq;t.refStamp=t.stamp;++t.seq;t.stamp+=100;d.ticket=t;
+    assert(check.complete(t,hi+4,Status::accepted,d));assert(check.count(0,false)==0);
+    assert(check.reset(hi+2,hi+2,hi+4,100,0));
+    t={hi+2,1,100,0,0,0,hi+2};assert(check.seed(t,hi+4));
+    std::printf("monitor_bytes=%zu\\n",sizeof(CloneInnovationMonitor));
     // An epoch/normalization change is explicit and clears the old window.
     pre[0].reset(2,300,100000,0);
     assert(pre[0].count()==0);

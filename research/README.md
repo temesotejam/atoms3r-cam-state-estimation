@@ -182,4 +182,6 @@
 
 - [091 実owner向け同一ticket診断API](091_clone_pair_diagnostic_api.md): 090 CI全22成功・20frame/14 Joseph/13採用/4skip/1invalidate/2seed確認、test seamなしの任意診断出力APIと旧API比較回帰を追加（新規未実行）。実機・worker未検証。
 
-次回: 091 CI確認、ownerの診断集計とepoch/cal/basis契約、長時間雑音付き3D NEES/NIS、画像worker接続。基本方針は変更しない。
+- [092 単一owner診断集計と64bit識別子契約](092_clone_innovation_monitor.md): 091 CI全22成功、固定6集計と全幅ID/重複/欠測/画像世代の管理、既存20frame回帰拡張（新規未実行）。実機・worker未検証。
+
+次回: 092 CI確認、画像worker/owner接続のmailbox・seed・期限監査、長時間雑音付き3D NEES/NIS、実機比較ファーム準備。基本方針は変更しない。
