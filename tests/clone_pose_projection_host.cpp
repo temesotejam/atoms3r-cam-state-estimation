@@ -37,8 +37,13 @@ int main(){
         assert(cloneBuildSnapshotPrediction(l,145,141,79.5f,59.5f,frozen));
         for(unsigned j=0;j<9;++j)assert(std::fabs(old.h[j]-frozen.h[j])<1e-4f);
         for(float u:{49.5f,79.5f,109.5f})for(float v:{39.5f,59.5f,79.5f}){
-            float a,b,c,d;assert(old.project(u,v,a,b)==frozen.project(u,v,c,d));
-            if(!old.project(u,v,a,b))continue;
+            float a=-123.f,b=-456.f,c=-123.f,d=-456.f;
+            const bool oldOk=old.project(u,v,a,b),frozenOk=frozen.project(u,v,c,d);
+            assert(oldOk==frozenOk);
+            if(!oldOk||!frozenOk){
+                assert(a==-123.f&&b==-456.f&&c==-123.f&&d==-456.f);
+                continue;
+            }
             // Identical construction; relative tolerance near the image horizon.
             assert(std::fabs(a-c)<=1e-5f*std::max(1.f,std::fabs(a)));
             assert(std::fabs(b-d)<=1e-5f*std::max(1.f,std::fabs(b)));
@@ -58,8 +63,34 @@ int main(){
     RotationPrediction frozen{},stale{};
     assert(cloneBuildSnapshotPrediction(l,145,145,79.5f,59.5f,frozen));
     assert(stale.build(axis(1,.01745329252f),id,id,145,145,79.5f,59.5f));
-    float a,b,c,d;assert(frozen.project(79.5f,59.5f,a,b)&&stale.project(79.5f,59.5f,c,d));
+    float a=0,b=0,c=0,d=0;assert(frozen.project(79.5f,59.5f,a,b)&&stale.project(79.5f,59.5f,c,d));
     assert(std::fabs((c-a)-2.5309844f)<1e-3f);
+    // Independent double pinhole reference at the image centre. Use exact
+    // known y rotations; reject rays behind the camera and near the horizon.
+    unsigned forward=0,rejected=0,patchRejected=0;
+    double maxRelative=0;
+    for(int deg=-180;deg<=180;++deg){
+        const double t=deg*3.14159265358979323846/180.;
+        assert(cloneBuildPoseLinearization(axis(1,float(t)),id,id,l));
+        assert(cloneBuildSnapshotPrediction(l,145,145,79.5f,59.5f,frozen));
+        float u=-123.f,v=-456.f;
+        const bool ok=frozen.project(79.5f,59.5f,u,v);
+        if(std::cos(t)<=1e-6){
+            assert(!ok&&u==-123.f&&v==-456.f);++rejected;
+        }else{
+            assert(ok);
+            const double expected=79.5+145*std::tan(t);
+            const double err=std::fabs(double(u)-expected)/std::max(1.,std::fabs(expected));
+            maxRelative=std::max(maxRelative,err);
+            assert(err<2e-4&&std::fabs(v-59.5f)<.002f);++forward;
+        }
+        int x=-1,y=-1;
+        const bool patchOk=frozen.patch(76,56,160,120,x,y);
+        if(!patchOk){assert(x==-1&&y==-1);++patchRejected;}
+        else assert(x>=0&&x<=152&&y>=0&&y<=112);
+    }
+    assert(forward==179&&rejected==182);
+    std::printf("wide rotation forward=%u rejected=%u patch_rejected=%u max_relative=%g\n",forward,rejected,patchRejected,maxRelative);
     assert(compared>5000);
     std::printf("clone pose projection compared=%u max_pixel_diff=%g max_gauge=%g\n",compared,double(maxDiff),double(maxGauge));
 }
