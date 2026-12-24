@@ -204,4 +204,6 @@
 
 - [102 worker ACK再送pump](102_clone_worker_pump.md): 101 CI全24成功、単一処理/ACK保持、実g++ 808条件・3636処理・181800再送・ASan/UBSan PASS（fake mailbox、blob一致）、実exact worker/mailbox回帰追加（未実行）。実task・新CI・実機未確認。
 
-次回: 102 CI確認、producer通知/gyro bracketとowner dispatch、実worker task wake/ACK retry、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [103 撮影時刻gyro区間分割と有界preflight](103_clone_gyro_bracket.md): 102 CI全24成功、5000線形rate条件・5000位相・40023 checks PASS（JS合成）、欠落/時刻/epoch棄却・分割積分と時刻丸め比較。C++・実機未検証。
+
+次回: gyro履歴/preflightの固定容量C++、実atomic区間伝播とproducer通知/owner dispatch、worker通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
