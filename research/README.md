@@ -166,4 +166,6 @@
 
 - [083 固定容量C++ FP32 clone gauge射影](083_clone_gauge_projection_cpp.md): 実g++ C++11・ASan/UBSan PASS、正常1800・異常1806条件、独立double参照最大相対差2.38e-7、棄却不変、CI追加。実輸送・本体統合・実機未検証。
 
-次回: 実C++ 3D連続回帰でFP32輸送Nと射影をtest-only統合、実画像のinnovation相関診断と共有特徴の寿命管理、長時間3D評価・画像worker/実機診断。基本方針は変更しない。
+- [084 実C++連続融合へのFP32 gauge射影接続](084_clone_gauge_sequence_cpp.md): 083 CI全22成功、実atomic commitのtest-only seam、FP32 N輸送・基準/射影/故障3本の回帰・CI追加（新試験未実行）。本体統合・実機未検証。
+
+次回: 084 CIの実測ログ確認、長時間雑音付き3D NEES/NIS、実画像innovation相関診断・共有特徴寿命、画像worker/実機診断。基本方針は変更しない。
