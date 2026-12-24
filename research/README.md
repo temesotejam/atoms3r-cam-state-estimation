@@ -194,4 +194,6 @@
 
 - [097 ownerとclone状態の送信一体化](097_clone_owner_transaction.md): 096 CI全24成功、実mailbox/lifecycle/P/nominal/visual commit接続、Pバックアップなし、期限/epoch/full ticket異常時のdiscardと再seed。88条件のC++回帰追加（未実行）。実worker・実機・新CI未確認。
 
-次回: 097 CI確認、実worker lease/bank ACK・実pose D/C・撮影通知/gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [098 owner姿勢対と凍結D/Cからのworker射影](098_clone_pose_projection.md): 097 CI全24成功、同一Dの射影adapter、600姿勢組のC++回帰追加（未実行）、線形化点ずれ1度で中心2.531pxのJS合成反例。実worker・新CI・実機未確認。
+
+次回: 098 CI確認、実worker lease/bank ACK・同一D射影/QR接続、撮影通知/gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
