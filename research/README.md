@@ -202,4 +202,6 @@
 
 - [101 exact lease・凍結D・worker QR/完了値接続](101_clone_exact_worker.md): 100 CI全24成功、既存Halo/grid/QRとexact lease接続、物理bank照合・失敗無効化・lease後QR、C++回帰追加（未実行）、JS fixture 16点一意一致。実task・新CI・実機未確認。
 
-次回: 101 CI確認、producer通知/gyro bracketとowner dispatch、実worker mailbox receive/ACK retry、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [102 worker ACK再送pump](102_clone_worker_pump.md): 101 CI全24成功、単一処理/ACK保持、実g++ 808条件・3636処理・181800再送・ASan/UBSan PASS（fake mailbox、blob一致）、実exact worker/mailbox回帰追加（未実行）。実task・新CI・実機未確認。
+
+次回: 102 CI確認、producer通知/gyro bracketとowner dispatch、実worker task wake/ACK retry、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
