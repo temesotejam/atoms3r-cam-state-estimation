@@ -1,0 +1,13 @@
+# 096: 静的長さ1 mailbox・送信失敗とACK消失の隔離
+2026-12-25 JST。開始main 46390dae4dabc86f7f23837a03b205da924506b2。README/AGENTS/PROJECT_POLICY/TINY_NN、索引、093/095、transport、lifecycle/visual_commit/jacobian、PlatformIO、CIを取得。095 CI https://github.com/temesotejam/atoms3r-cam-state-estimation/actions/runs/51602802591 は全23ジョブ成功。
+## 問いと原典
+ownerがbegin後にqueue送信失敗、または完了ACK受信時の時計逆行が起きた場合に永久pendingを避けられるか。ESP-IDF v4.4 ESP32-S3 FreeRTOS https://docs.espressif.com/projects/esp-idf/en/v4.4/esp32s3/api-reference/system/freertos.html （xQueueCreateStatic, xQueueSend, xQueuePeek, xQueueReceive。値コピー、待ち0、静的storage/control、タスクcontext）。上流コミット未固定、外部コードコピーなし。
+## 実装・契約
+clone_owner_mailbox.hpp: 既存transportを一時コピーしてbeginし、request送信成功時のみowner状態をcommit。失敗時はseqを消費せず再試行可能。ownerは融合状態を事前検証・準備し、送信後に失敗しない形でcommitしてからACK処理を行う。workerはowner状態にアクセスしない。実際のlifecycle/nominal/P transaction接続はまだない（Pコピーやscratchの資源も未評価）。workerは1件受信し、同じepoch/seq/stampのACKのみ送信できる。送信失敗時は同一ACKを保持して再送する呼出側契約。期限/resetで論理cloneを無効化してもACKまで新規送信不可。時計逆行時はpeekしたACKをpopせず次の正常時刻で再試行。単一consumer・上書き/reset禁止のためpeek→receive間で先頭が変わらない。queue_faultは契約違反として停止/診断が必要。workerが全lease/bank操作を終了してからACKする契約は外部。全ticket、bankSeq、cal/revision、論理期限、観測品質は既存融合側で別途検証。期限切れ/リセット後は再seed必須。ACK永久欠落時はIMUを継続し視覚停止、強制解放禁止。
+clone_owner_freertos_queue.hpp: 本物のFreeRTOS静的queue adapter、長さ1、待ち0、上書き禁止、起動前init、稼働中の破棄禁止。ロック時間/クロスコア同期実測なし。owner_queue_smoke.cpp は実CloneVisualSnapshotと候補Replyを使う独立ターゲット試験、合成時刻で期限超過と逆行再試行を検査、sizeofを出力。単一task順次試験であってセンサ/融合/並行実行ではない。PlatformIO env owner-queue-smoke追加、既存env維持。
+## ホスト実測（合成イベント）
+実g++ C++11 -O2 -Wall -Wextra -Werror と ASan/UBSan (-O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie) の両方で2288条件PASS。11開始遅延×13worker遅延×reset有無×timer有無×4送信故障条件。timely 528/expired 308/drained 1452。request失敗時のseq再利用、ACK失敗時の再送、逆行でACK保持、値コピー、誤key/重複、draining中の再発行禁止をassert。FakeQueueは直列モデル（実RTOS/並行試験ではない）。transportヘッダのホストblob SHA 74b64cb7c92ccd343fdb6e28f8c08112821c9a75 はmain一致。新ヘッダ54b18c12be3a8b7c2ebe890994fa6fc121c0ca71、ホストtest a0c3a604ada2485800ea747e2589621878cd3345。ローカルgit DNS失敗のため取得内容を再現しSHA確認した上でホスト実行。target build/新CI未確認。
+## 資源（理論/仮定）
+実型候補: request 128B、reply 120B（ABI次第）、queue payload 248B、transport 64B（既知PC）、worker key24Bで主要永続領域336B + 2×StaticQueue_t + 2×handle + padding。gyro履歴384Bを足すと720B + queue control等、呼出側のrequest/replyローカル、transaction scratch、タスクstackは別。owner stagingは一時64B相当。1画像につきrequest send/receive、reply send/peek/receiveで2×128+3×120=616Bのコピー、30Hzで18,480B/s（失敗再試行や呼出側代入除外）。仮に成功1画像のqueue+状態処理を2000cycleと置けば30Hzで240MHz×2合計比0.0125%、空poll、SMP、OS、画像処理、融合、ログ別。実機測定値ではない。浮動小数演算/追加画像バッファなし、追加動的確保なし（queue自体）。精度未評価。
+## 次
+新CIとtarget sizeof確認、実ownerのlifecycle/nominal/P no-fail commitと期限無効化を接続、実workerのlease解放後ACK、二task故障注入、撮影通知とgyro bracket計測、遅延状態からの高周期予測、長時間雑音付き3D NEES/NIS。基本方針・既存実機経路変更なし。

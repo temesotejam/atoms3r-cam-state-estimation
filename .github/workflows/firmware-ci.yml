@@ -120,6 +120,8 @@ jobs:
           /tmp/clone_pair_diagnostic_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_owner_transport_host.cpp -o /tmp/clone_owner_transport_host
           /tmp/clone_owner_transport_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_owner_mailbox_host.cpp -o /tmp/clone_owner_mailbox_host
+          /tmp/clone_owner_mailbox_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -159,7 +161,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual, imu-camera-y8-robust-map-image-probe, imu-camera-y8-visual-qr, imu-camera-y8-owner-timing]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual, imu-camera-y8-robust-map-image-probe, imu-camera-y8-visual-qr, imu-camera-y8-owner-timing, owner-queue-smoke]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:

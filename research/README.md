@@ -190,4 +190,6 @@
 
 - [095 固定容量owner transportと期限切れACK隔離](095_clone_owner_transport.md): 094 CI全23成功、実g++/ASan/UBSan 1440合成条件PASS、PC sizeof 64B、壁期限/epoch reset後もACKまで再発行禁止。実RTOSキュー・融合/worker接続・新CI・実機未検証。
 
-次回: 095 CI確認、静的queueとowner transactionの接続、撮影通知・実gyro bracket到達時刻、遅延状態からの高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [096 静的長さ1 mailboxとACK再試行](096_clone_owner_static_mailbox.md): 095 CI全23成功、実g++/ASan/UBSan 2288合成条件PASS、送信失敗rollback/ACK保持、実FreeRTOS静的queue adapterと独立target smoke/CI追加。実融合・並行task・実機未検証。
+
+次回: 096 CI確認、実lifecycle/nominal/P transactionとworker lease ACKの接続、撮影通知・gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
