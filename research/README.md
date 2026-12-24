@@ -196,4 +196,6 @@
 
 - [098 owner姿勢対と凍結D/Cからのworker射影](098_clone_pose_projection.md): 097 CI全24成功、同一Dの射影adapter、600姿勢組のC++回帰追加（未実行）、線形化点ずれ1度で中心2.531pxのJS合成反例。実worker・新CI・実機未確認。
 
-次回: 098 CI確認、実worker lease/bank ACK・同一D射影/QR接続、撮影通知/gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [099 射影CI修復と広角境界回帰](099_clone_pose_projection_ci_repair.md): 098 CI 23/24成功・host Werror失敗、修復・実g++14/ASan/UBSan PASS、5400画素比較・361広角条件・画像外パッチ棄却。新CI・実worker・実機未確認。
+
+次回: 099 CI確認、実worker lease/bank ACK・同一D射影/QR接続、撮影通知/gyro bracket、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
