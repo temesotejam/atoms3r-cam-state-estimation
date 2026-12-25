@@ -226,4 +226,6 @@
 
 - [113 capture transactionとworker ACKの公開後通知](113_clone_pipeline_wake.md): 112 CI全24成功、worker局所g++/ASan/UBSan各202条件・10302 step PASS（手動転記pump/最小bitヘッダ）、capture 1313回帰拡張・CI追加（未実行）。実loop/有限待機/実機未検証。
 
-次回: owner/worker実loopの通知・有限待機接続、ACK再試行期限/連続通知下の余力、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。
+- [114 ACK再試行絶対期限と連続通知下の起床抑制](114_clone_ack_retry_schedule.md): 113 CI全24成功、15352条件×3方式のJS合成PASS、gateだけでは起床を抑えない反例、有限通知非依存待機と遅延の比較。C++/実RTOS/実機未検証。
+
+次回: timed worker adapter・pending時の有限待機・停止/ACK診断、owner期限優先loop、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。
