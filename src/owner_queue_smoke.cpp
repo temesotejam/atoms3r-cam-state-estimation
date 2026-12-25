@@ -7,6 +7,8 @@
 #include "clone_event_wake_freertos.hpp"
 #include "clone_timed_worker_freertos.hpp"
 #include "clone_publisher_guard_freertos.hpp"
+#include "clone_stop_integration.hpp"
+#include <esp_idf_version.h>
 #include <esp_timer.h>
 #include <freertos/semphr.h>
 // Independent synthetic target smoke, no real camera/IMU/fusion.
@@ -261,6 +263,126 @@ static bool publisherCrossSmoke(){
         unsigned(sizeof(publisherToWorker)+sizeof(publisherToOwner)));
     return true;
 }
+// Same-core retirement diagnostic for the audited IDF 4.4.7 path.
+// Static storage is deliberately NEVER reused, even on PASS. No ISR,
+// third-party sender, resume call, or production camera is part of this test.
+#if ESP_IDF_VERSION == ESP_IDF_VERSION_VAL(4, 4, 7) && INCLUDE_eTaskGetState == 1 && INCLUDE_vTaskSuspend == 1
+using IntegrationTx=ase::CloneOwnerTransaction<ase::CloneOwnerStaticQueue>;
+using IntegrationGuard=ase::ClonePublisherTargetGuard<int>;
+using IntegrationStop=ase::CloneStopIntegration<IntegrationGuard,IntegrationTx>;
+static IntegrationTx integrationTx;
+static IntegrationGuard integrationGuard;
+static IntegrationStop integrationStop(integrationGuard,integrationTx);
+static int integrationEndpoint=7;
+static TaskHandle_t integrationOwner=nullptr;
+static StaticTask_t integrationWorkerControl;
+static StackType_t integrationWorkerStack[4096/sizeof(StackType_t)];
+static ase::CloneUpdateScratch integrationScratch{};
+static ase::CloneCovariance integrationP{};
+static ase::CloneCorrection integrationCorrection{};
+static ase::ClonePairInnovationDiagnostic integrationDiagnostic{};
+static void integrationWorker(void*){
+    using namespace ase;
+    {
+        CloneWorkerPump<CloneVisualSnapshot,CloneOwnerReply> pump;
+        using S=decltype(pump)::Step;
+        const auto step=pump.step(integrationTx.mailbox,[](const CloneVisualSnapshot& req){
+            CloneOwnerReply ack{};ack.ticket=req.ticket;ack.captured=true;return ack;
+        });
+        if(xPortGetCoreID()==1&&step==S::completed&&
+           cloneWakeTask(integrationOwner,CloneWakeBits::ack)){
+            // After ACK send AND notify epilogue, wait for owner permission.
+            while(!integrationStop.workerDrain().workerMayFinish(pump))vTaskDelay(1);
+            (void)integrationStop.workerDrain().workerPublishQuiescent(pump);
+        }
+    }
+    // No pipeline access past this boundary; only this task suspends itself.
+    // It cannot migrate or be resumed by any diagnostic participant.
+    for(;;)vTaskSuspend(nullptr);
+}
+static bool integrationSmoke(){
+    using namespace ase;
+    using E=OwnerVisualEvent;
+    if(xPortGetCoreID()!=1)return false;
+    integrationOwner=xTaskGetCurrentTaskHandle();
+    CloneVisualNominal m={{1,0,0,0},{1,0,0,0},{1,0,0,0},{0,0,0}};
+    CloneLifecycle clock;unsigned n=6;uint64_t rev=0;
+    CloneVisualLinearization l{};
+    for(unsigned j=0;j<6;++j)integrationP.p[j][j]=.02f;
+    for(unsigned j=0;j<3;++j)l.c[j][j]=l.d[j][j]=1;
+    uint32_t bits=0;
+    if(cloneWaitWake(0,bits)||!integrationTx.mailbox.init()||
+       !integrationTx.reset(1,m,integrationP,n,clock)||!clock.advance(100000)||
+       !integrationGuard.attach(integrationEndpoint)||!integrationStop.ownerMayDispatch()||
+       !integrationTx.dispatch(1,1,100000,105000,true,rev,1,l,m,integrationP,n,clock))return false;
+    // Stop while a synthetic publisher is admitted; no real camera access.
+    bool began=false;
+    if(!integrationGuard.withPublisher([&](int&){
+        began=integrationStop.ownerBegin(m,integrationP,n,clock)&&
+            !integrationGuard.publisherQuiescent()&&!integrationStop.ownerDetach();
+    })||!began||!integrationGuard.publisherQuiescent()||
+       integrationGuard.withPublisher([](int&){}))return false;
+    const auto worker=xTaskCreateStaticPinnedToCore(integrationWorker,"stop-worker",
+        sizeof(integrationWorkerStack),nullptr,1,integrationWorkerStack,
+        &integrationWorkerControl,1);
+    if(!worker)return false;
+    const int64_t start=esp_timer_get_time();
+    bool drained=false,permitted=false,ackWake=false;
+    // Real timeout clock; synthetic estimator timestamps, not timing data.
+    while(esp_timer_get_time()-start<2000000){
+        if(cloneWaitWake(0,bits)){
+            if(bits!=CloneWakeBits::ack||ackWake)return false;
+            ackWake=true;
+        }
+        if(!drained){
+            const auto e=integrationStop.ownerPoll(110000,rev,1,m,integrationP,n,clock,
+                30.f,.5f,1.f,integrationScratch,integrationCorrection,integrationDiagnostic);
+            if(e==E::drained)drained=true;
+            else if(e!=E::none)return false;
+        }
+        if(drained&&!permitted)permitted=integrationStop.ownerTryPermit();
+        if(permitted&&integrationStop.workerDrain().ownerWorkerQuiescent()&&
+           eTaskGetState(worker)==eSuspended)break;
+        vTaskDelay(1);
+    }
+    // The owner is pinned to the SAME core as worker. A sampled state alone
+    // is not sufficient in general; here no other party can resume worker.
+    // ACK may have arrived after the last poll above; drain it exactly once.
+    if(cloneWaitWake(0,bits)){
+        if(bits!=CloneWakeBits::ack||ackWake)return false;
+        ackWake=true;
+    }
+    if(!drained||!permitted||!ackWake||
+       !integrationStop.workerDrain().ownerWorkerQuiescent()||
+       eTaskGetState(worker)!=eSuspended||xPortGetCoreID()!=1){
+        integrationStop.ownerTimeout();return false;
+    }
+    // No independent notification sender was created. The guard is closed,
+    // worker epilogue finished, and the sole owner has consumed the ACK wake.
+    if(!integrationStop.ownerConfirmSendersStopped()||
+       !integrationStop.ownerConfirmPipelineFinished()||
+       integrationStop.ownerDetach()||rev!=0||n!=6||!clock.advance(105000))return false;
+    // IDF 4.4.7 tasks.c: a non-running same-core pinned task takes xFreeNow.
+    // No other code holds the handle; never query the deleted handle again.
+    vTaskDelete(worker);
+    if(!integrationStop.ownerConfirmOsRetired()||
+       integrationStop.ownerDetach()!=&integrationEndpoint||
+       integrationStop.ownerDetach())return false;
+    Serial.printf("owner_stop_integration_detail core=1 stack=%u tcb=%u coordinator=%u tx=%u scratch=%u covariance=%u correction=%u diagnostic=%u guard=%u endpoint=%u owner_handle=%u\n",
+        unsigned(sizeof(integrationWorkerStack)),unsigned(sizeof(integrationWorkerControl)),
+        unsigned(sizeof(integrationStop)),unsigned(sizeof(integrationTx)),
+        unsigned(sizeof(integrationScratch)),unsigned(sizeof(integrationP)),
+        unsigned(sizeof(integrationCorrection)),unsigned(sizeof(integrationDiagnostic)),
+        unsigned(sizeof(integrationGuard)),unsigned(sizeof(integrationEndpoint)),
+        unsigned(sizeof(integrationOwner)));
+    return true;
+}
+#else
+static bool integrationSmoke(){
+    Serial.println("owner_stop_integration unsupported SDK or config; no retirement proof");
+    return false;
+}
+#endif
 static void wakeSmoke(void*){
     using B=ase::CloneWakeBits;
     const auto self=xTaskGetCurrentTaskHandle();
@@ -285,6 +407,15 @@ static void wakeSmoke(void*){
             // Failure is not proof of quiescence. Keep endpoint, queues and
             // notification target alive; do not delete the receiving task.
             publisherGate.close();
+            for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+    }
+    if(publisher){
+        const bool integrated=integrationSmoke();
+        Serial.printf("owner_stop_integration_smoke %s\n",integrated?"PASS":"FAIL");
+        if(!integrated){
+            // A failed diagnostic is not proof of retirement. Keep the
+            // notification target and all static objects alive.
             for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
         }
     }

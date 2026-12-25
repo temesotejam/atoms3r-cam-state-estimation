@@ -250,4 +250,6 @@
 
 - [125 固定容量C++統合停止adapter](125_clone_stop_integration_cpp.md): 124 CI全24成功、実guard/transaction/drain/pump接続、92条件＋100回連続失敗prefixの回帰をCI追加（新規未実行）、sticky fault/timeout/独立退役証明。実RTOS/実loop/実機未検証。
 
-次回: 125 CI確認、統合停止の実RTOS診断とOS退役証明/外部通知元の具体化、実owner/worker loop・遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [126 同一core停止とOS退役診断](126_clone_stop_same_core_retire.md): 125 CI全24成功、実FreeRTOS transaction/pump/guard/notify/同一core suspend-deleteを診断へ接続（新規未ビルド/未実行）、IDF 4.4.7上流source監査、静的資源再利用なし。実外部sender・実loop・実機未検証。
+
+次回: 126 CI確認、実owner/worker loop・遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
