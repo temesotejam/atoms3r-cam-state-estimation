@@ -234,4 +234,6 @@
 
 - [117 協調停止のACK drainとworker終了許可](117_clone_stop_drain.md): 116 CI全24成功、有限非同期モデル10条件・安全方式135状態/180遷移、即時停止反例、ACK公開とworker終了の分離。C++/実RTOS/実機未検証。
 
-次回: 協調停止の固定容量C++ adapterと実mailbox回帰、停止時のvisual棄却・カメラtag閉鎖、実worker/owner loop・期限優先、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [118 固定容量C++協調停止とACK drain](118_clone_stop_drain_cpp.md): 117 CI全24成功、実mailbox/transport/pump原文blob一致、g++/ASan/UBSan各202条件・10302試行・1000 thread handoff PASS、PC sizeof 4B、CI追加。実owner/worker/tag/RTOS/実機未検証。
+
+次回: tag gate/publisher quiesce、停止時visual棄却・永続障害隔離、実owner/worker loop・期限優先、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
