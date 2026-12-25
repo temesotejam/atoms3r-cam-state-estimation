@@ -228,4 +228,6 @@
 
 - [114 ACK再試行絶対期限と連続通知下の起床抑制](114_clone_ack_retry_schedule.md): 113 CI全24成功、15352条件×3方式のJS合成PASS、gateだけでは起床を抑えない反例、有限通知非依存待機と遅延の比較。C++/実RTOS/実機未検証。
 
-次回: timed worker adapter・pending時の有限待機・停止/ACK診断、owner期限優先loop、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。
+- [115 ACK再試行絶対期限のC++ adapter](115_clone_timed_worker.md): 114 CI全24成功、既存4 header blob一致、g++/ASan/UBSan各2424条件・123624送信・242400期限前拒否PASS、PC期限8B、有限通知非依存wait adapterとCI追加。target/実loop/停止復旧/実機未検証。
+
+次回: 実worker loop/target smoke・fault診断と協調停止/ACK drain、owner期限優先loop、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。

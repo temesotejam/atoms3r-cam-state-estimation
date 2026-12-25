@@ -150,6 +150,8 @@ jobs:
           /tmp/clone_wake_deadline_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_pipeline_wake_worker_host.cpp -o /tmp/clone_pipeline_wake_worker_host
           /tmp/clone_pipeline_wake_worker_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_timed_worker_host.cpp -o /tmp/clone_timed_worker_host
+          /tmp/clone_timed_worker_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
