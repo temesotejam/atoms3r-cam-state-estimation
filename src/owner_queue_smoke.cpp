@@ -6,6 +6,7 @@
 #include "clone_capture_tag_freertos.hpp"
 #include "clone_event_wake_freertos.hpp"
 #include "clone_timed_worker_freertos.hpp"
+#include "clone_publisher_guard_freertos.hpp"
 #include <esp_timer.h>
 // Independent synthetic target smoke, no camera/IMU/fusion or task concurrency.
 struct Reply {
@@ -98,6 +99,81 @@ static bool timedWakeSmoke(){
         fake.sends,waits,(unsigned long long)maxLate,unsigned(configTICK_RATE_HZ));
     return ok;
 }
+// Real IDF queue/tag/notification APIs, synthetic capture times and one task.
+// Close is injected synchronously at three boundaries; no cross-core claim.
+struct PublisherSmokeEndpoint {
+    ase::CloneCaptureStaticQueue* queue;
+    TaskHandle_t owner;
+};
+static PublisherSmokeEndpoint publisherEndpoint{};
+static ase::ClonePublisherTargetGuard<PublisherSmokeEndpoint> publisherGate;
+static bool publisherSmoke(){
+    using namespace ase;
+    const auto self=xTaskGetCurrentTaskHandle();
+    uint32_t bits=0;
+    CloneCaptureNotice got{};
+    // Reuse the initialized diagnostic queue and tag from captureSmoke().
+    if(captureGate.snapshot().epoch!=1||captureQueue.receive(got)||
+       cloneWaitWake(0,bits))return false;
+    publisherEndpoint={&captureQueue,self};
+    for(unsigned phase=0;phase<3;++phase){
+        // Synthetic reconfiguration between independent cases, NOT a
+        // requirement to change the shared camera tag on subscriber stop.
+        const uint64_t epoch=2+phase, start=300+100*phase;
+        if(!captureGate.requestChange()||!captureGate.readyToConfigure()||
+           !captureGate.activate({epoch,1,start})||
+           !publisherGate.attach(publisherEndpoint))return false;
+        bool rejected=false;
+        if(!publisherGate.withPublisher([&](PublisherSmokeEndpoint&){
+            CloneCaptureTag tag{};
+            CloneCaptureNotice invalid{};
+            rejected=captureGate.beginCapture(tag)&&
+                !captureGate.finishCapture(0,start,start,invalid);
+        })||!rejected||captureQueue.receive(got)||cloneWaitWake(0,bits))return false;
+        for(unsigned frame=1;frame<=2;++frame){
+            bool check=true, delivered=false;
+            const bool admitted=publisherGate.withPublisher([&](PublisherSmokeEndpoint& e){
+                CloneCaptureTag tag{};
+                CloneCaptureNotice n{};
+                if(!captureGate.beginCapture(tag)||
+                   !captureGate.finishCapture(10*phase+frame,start+frame,start+frame,n))
+                    return;
+                // Synthetic owner close: after finish, after queue, or after notify.
+                // Admission must remain held through all three boundaries.
+                auto closeAt=[&](unsigned point){
+                    if(frame==2&&phase==point){
+                        publisherGate.close();
+                        check=check&&!publisherGate.publisherQuiescent()&&
+                            !publisherGate.detach();
+                    }
+                };
+                closeAt(0);
+                auto r=clonePublishThenWake(CloneWakeBits::capture,[&]{
+                    const bool published=e.queue->overwrite(n);
+                    closeAt(1);
+                    return published;
+                },[&](uint32_t b){return cloneWakeTask(e.owner,b);});
+                closeAt(2);
+                delivered=r.published&&r.notified;
+            });
+            if(!admitted||!check||!delivered)return false;
+        }
+        // Tag still active, but subscriber closed. Drain latest-only notice
+        // and the coalesced notification before detaching the endpoint.
+        if(!publisherGate.publisherQuiescent()||
+           publisherGate.withPublisher([](PublisherSmokeEndpoint&){})||
+           captureGate.snapshot().epoch!=epoch||
+           !captureQueue.receive(got)||got.epoch!=epoch||got.cal!=1||
+           got.seq!=10*phase+2||captureQueue.receive(got)||
+           !cloneWaitWake(0,bits)||bits!=CloneWakeBits::capture||
+           cloneWaitWake(0,bits)||publisherGate.detach()!=&publisherEndpoint)
+            return false;
+    }
+    Serial.printf("owner_publisher_detail cases=3 guard=%u endpoint=%u mux_policy=%u\n",
+        unsigned(sizeof(publisherGate)),unsigned(sizeof(publisherEndpoint)),
+        unsigned(sizeof(CloneCaptureTagSpinLock)));
+    return true;
+}
 static void wakeSmoke(void*){
     using B=ase::CloneWakeBits;
     const auto self=xTaskGetCurrentTaskHandle();
@@ -113,6 +189,8 @@ static void wakeSmoke(void*){
     Serial.printf("owner_wake_smoke %s\n",ok?"PASS":"FAIL");
     const bool timed=ok&&timedWakeSmoke();
     Serial.printf("owner_timed_wake_smoke %s\n",timed?"PASS":"FAIL");
+    const bool publisher=timed&&publisherSmoke();
+    Serial.printf("owner_publisher_smoke %s\n",publisher?"PASS":"FAIL");
     vTaskDelete(nullptr);
 }
 void setup(){
