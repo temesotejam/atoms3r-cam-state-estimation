@@ -236,4 +236,6 @@
 
 - [118 固定容量C++協調停止とACK drain](118_clone_stop_drain_cpp.md): 117 CI全24成功、実mailbox/transport/pump原文blob一致、g++/ASan/UBSan各202条件・10302試行・1000 thread handoff PASS、PC sizeof 4B、CI追加。実owner/worker/tag/RTOS/実機未検証。
 
-次回: tag gate/publisher quiesce、停止時visual棄却・永続障害隔離、実owner/worker loop・期限優先、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [119 共有カメラsubscriberのpublisher退役と通知寿命](119_clone_publisher_quiesce.md): 118 CI全24成功、3frame×8失敗maskの有限JS状態探索（guard 582状態/1055遷移）、flight完了後のqueue/notify寿命反例、他app継続契約。C++/実RTOS/実機未検証。
+
+次回: 安定領域のsubscriber guard C++実装、停止時visual棄却・永続障害隔離、実owner/worker loop・期限優先、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
