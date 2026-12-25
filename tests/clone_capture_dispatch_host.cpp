@@ -1,4 +1,4 @@
-#include "clone_capture_dispatch.hpp"
+#include "clone_pipeline_wake_capture.hpp"
 #include <cassert>
 #include <cstdio>
 #include <cstring>
@@ -49,8 +49,15 @@ int main(){
         const R expected[]={R::sent,R::beyond_horizon,R::invalid,R::invalid,
             R::invalid,R::deadline,R::history_fault,R::wait_history,R::deadline,
             R::send_rejected,R::clock_fault,R::past,R::projection};
-        const auto r=dispatchCloneCapture(f,1,horizon,6000,50000,rev,ci,h,tx,
+        unsigned wakes=0;
+        auto notify=[&](uint32_t bits){
+            assert(bits==CloneWakeBits::request&&n==9&&tx.active.ticket.seq==1&&c.time()==stamp);
+            ++wakes;return phase%2==0;
+        };
+        const auto wake=dispatchCloneCaptureAndWake(notify,f,1,horizon,6000,50000,rev,ci,h,tx,
             m,p,n,c,1e-5f,1e-7f,work,now);
+        const auto r=wake.dispatch;
+        assert(wakes==unsigned(mode==0)&&wake.notified==(mode==0&&phase%2==0));
         Queue<CloneVisualSnapshot>::fail=false;
         assert(r==expected[mode]);
         const bool advanced=mode==0||mode==8||mode==9||mode==10||mode==12;
