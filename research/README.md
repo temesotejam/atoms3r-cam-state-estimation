@@ -218,4 +218,6 @@
 
 - [109 撮影タグの短時間ロックと校正変更quiesce](109_clone_capture_tag_gate.md): 108 CI全24成功、4000境界・20000並行設定切替のg++/ASan/UBSan PASS（既存型/関数の最小ヘッダ）、短時間spinlockとtarget smoke追加。新CI・実driver/owner接続・実機未検証。
 
-次回: target CI、実owner reset/dispatchとgate統合、取得timeout/flush境界、通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [110 通知駆動のlost-wakeup反例と有界待機](110_clone_event_wake.md): 109 CI全24成功、840合成順列、公開後通知・手動clear禁止で喪失0、worker空poll削減の仮定試算。C++/実RTOS/実機未検証。
+
+次回: 実owner reset/dispatchとgate統合、通知adapter/target smoke、取得timeout/flush境界、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
