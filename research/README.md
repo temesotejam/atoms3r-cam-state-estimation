@@ -214,4 +214,6 @@
 
 - [107 撮影通知保留と固定horizonのスナップショット](107_clone_capture_horizon_snapshot.md): 106 CI全24成功、9471合成時刻条件・後読時計の見逃し反例、3825条件付き保留比較、主要値80B設計。C++/実機未検証。
 
-次回: producer取得時タグ同期・静的queueとowner保留C++、固定horizon順序、通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [108 撮影通知の固定容量C++保留と取得時タグ検査](108_clone_capture_pending.md): 実g++/ASan/UBSan 11346合成条件PASS、PC主要値80B、静的queue adapter・host CI追加。実tag lock/owner loop/RTOS/新CI/実機未検証。
+
+次回: tag lockとreset/cal境界・静的queue target smoke、実owner loopと固定horizon、通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。

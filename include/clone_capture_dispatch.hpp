@@ -1,12 +1,12 @@
 #pragma once
 #include "clone_history_atomic.hpp"
+#include "clone_capture_pending.hpp"
 #include "clone_owner_transaction.hpp"
 #include "clone_pose_projection.hpp"
 namespace ase {
 // Copy from the producer's published Frame, tagging epoch/cal at capture.
 // Do not tag queued old frames with the current epoch/cal at consumption.
 // Current exact-worker contract uses raw driver_us for both lease and fusion.
-struct CloneCaptureNotice { uint64_t epoch,cal,seq,driverUs,receivedUs; };
 enum class CaptureDispatch {
     sent, invalid, busy, past, beyond_horizon, deadline, wait_history,
     history_fault, projection, clock_fault, send_rejected
