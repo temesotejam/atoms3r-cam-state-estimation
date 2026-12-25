@@ -242,4 +242,6 @@
 
 - [121 実FreeRTOS publisher guardのtag/queue/notify接続](121_clone_publisher_target_smoke.md): 120 CI全24成功、既存診断task/queueに実IDF spinlock/tag/notifyを接続、close 3境界の診断追加（未実行）。新CI/実2core/本番/実機未検証。
 
-次回: 新CI・実2task/2core停止診断、停止中visual棄却・永続障害隔離、実owner/worker loop、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [122 実2core publisher停止の同期境界診断](122_clone_publisher_cross_core.md): 121 CI全24成功、core0 publisher/core1 owner・2静的semaphore・3停止境界・失敗時資源隔離の独立診断追加（新規未ビルド/未実行）。本番/実機未検証。
+
+次回: 新CI・実機2core診断、停止中visual棄却・永続障害隔離、実owner/worker loop、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。

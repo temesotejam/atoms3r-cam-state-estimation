@@ -8,7 +8,8 @@
 #include "clone_timed_worker_freertos.hpp"
 #include "clone_publisher_guard_freertos.hpp"
 #include <esp_timer.h>
-// Independent synthetic target smoke, no camera/IMU/fusion or task concurrency.
+#include <freertos/semphr.h>
+// Independent synthetic target smoke, no real camera/IMU/fusion.
 struct Reply {
     ase::CloneTicket ticket;
     float row[3][4];
@@ -174,6 +175,92 @@ static bool publisherSmoke(){
         unsigned(sizeof(CloneCaptureTagSpinLock)));
     return true;
 }
+// Cross-core synthetic diagnostic. Two binary semaphores are reserved for
+// the test handshake, independent of the owner's real capture notification.
+// Storage lives for the entire firmware run; no reuse after task deletion.
+static StaticTask_t publisherCrossControl;
+static StackType_t publisherCrossStack[4096/sizeof(StackType_t)];
+static StaticSemaphore_t publisherToWorkerStorage, publisherToOwnerStorage;
+static SemaphoreHandle_t publisherToWorker=nullptr, publisherToOwner=nullptr;
+static TickType_t publisherCrossTimeout(){return pdMS_TO_TICKS(2000);}
+static bool publisherCrossTake(SemaphoreHandle_t sem){
+    return xSemaphoreTake(sem,publisherCrossTimeout())==pdTRUE;
+}
+static void publisherCrossWorker(void*){
+    using namespace ase;
+    if(xPortGetCoreID()==0){
+        for(unsigned phase=0;phase<3;++phase){
+            if(!publisherCrossTake(publisherToWorker))break; // start
+            bool delivered=false;
+            const bool admitted=publisherGate.withPublisher([&](PublisherSmokeEndpoint& e){
+                CloneCaptureTag tag{};
+                CloneCaptureNotice n{};
+                const uint64_t t=600+phase;
+                if(!captureGate.beginCapture(tag)||
+                   !captureGate.finishCapture(31+phase,t,t,n))return;
+                // Owner cannot resume us until it has closed the gate.
+                // No spinlock is held during these diagnostic waits.
+                auto pauseAt=[&](unsigned point){
+                    return phase!=point||
+                        (xSemaphoreGive(publisherToOwner)==pdTRUE&&
+                         publisherCrossTake(publisherToWorker));
+                };
+                if(!pauseAt(0))return;
+                if(!e.queue->overwrite(n)||!pauseAt(1))return;
+                if(!cloneWakeTask(e.owner,CloneWakeBits::capture)||!pauseAt(2))return;
+                delivered=true;
+            });
+            // Only success sends completion; any failure makes owner time out.
+            // The callback and its guard release are already complete here.
+            if(!admitted||!delivered||xSemaphoreGive(publisherToOwner)!=pdTRUE)break;
+        }
+    }
+    // No endpoint/owner access after final completion; static task storage
+    // is never reused, even while the idle task finishes deletion.
+    vTaskDelete(nullptr);
+}
+static bool publisherCrossSmoke(){
+    using namespace ase;
+    if(xPortGetCoreID()!=1)return false;
+    CloneCaptureNotice got{};
+    uint32_t bits=0;
+    const auto tag=captureGate.snapshot();
+    if(tag.epoch!=4||captureQueue.receive(got)||cloneWaitWake(0,bits))return false;
+    publisherEndpoint={&captureQueue,xTaskGetCurrentTaskHandle()};
+    publisherToWorker=xSemaphoreCreateBinaryStatic(&publisherToWorkerStorage);
+    publisherToOwner=xSemaphoreCreateBinaryStatic(&publisherToOwnerStorage);
+    if(!publisherToWorker||!publisherToOwner||
+       !xTaskCreateStaticPinnedToCore(publisherCrossWorker,"pub-cross",
+          sizeof(publisherCrossStack),nullptr,1,publisherCrossStack,
+          &publisherCrossControl,0))return false;
+    for(unsigned phase=0;phase<3;++phase){
+        if(!publisherGate.attach(publisherEndpoint)||
+           xSemaphoreGive(publisherToWorker)!=pdTRUE||
+           !publisherCrossTake(publisherToOwner))return false; // checkpoint
+        publisherGate.close();
+        // Producer is admitted on the other core but paused outside the mux.
+        // Closing cannot retire its endpoint, and no new admission is allowed.
+        if(publisherGate.publisherQuiescent()||publisherGate.detach()||
+           publisherGate.withPublisher([](PublisherSmokeEndpoint&){}))return false;
+        if(xSemaphoreGive(publisherToWorker)!=pdTRUE||
+           !publisherCrossTake(publisherToOwner))return false; // completion
+        // Producer no longer accesses the endpoint. The capture notification
+        // has not been consumed by either handshake semaphore.
+        if(!publisherGate.publisherQuiescent()||
+           !captureQueue.receive(got)||got.seq!=31+phase||
+           got.epoch!=tag.epoch||got.cal!=tag.cal||
+           captureQueue.receive(got)||
+           !cloneWaitWake(0,bits)||bits!=CloneWakeBits::capture||
+           cloneWaitWake(0,bits)||
+           captureGate.snapshot().epoch!=tag.epoch||
+           publisherGate.detach()!=&publisherEndpoint)return false;
+    }
+    Serial.printf("owner_publisher_cross_detail cases=3 owner_core=1 publisher_core=0 stack=%u tcb=%u sem_storage=%u sem_handles=%u\n",
+        unsigned(sizeof(publisherCrossStack)),unsigned(sizeof(publisherCrossControl)),
+        unsigned(sizeof(publisherToWorkerStorage)+sizeof(publisherToOwnerStorage)),
+        unsigned(sizeof(publisherToWorker)+sizeof(publisherToOwner)));
+    return true;
+}
 static void wakeSmoke(void*){
     using B=ase::CloneWakeBits;
     const auto self=xTaskGetCurrentTaskHandle();
@@ -191,6 +278,16 @@ static void wakeSmoke(void*){
     Serial.printf("owner_timed_wake_smoke %s\n",timed?"PASS":"FAIL");
     const bool publisher=timed&&publisherSmoke();
     Serial.printf("owner_publisher_smoke %s\n",publisher?"PASS":"FAIL");
+    if(publisher){
+        const bool cross=publisherCrossSmoke();
+        Serial.printf("owner_publisher_cross_smoke %s\n",cross?"PASS":"FAIL");
+        if(!cross){
+            // Failure is not proof of quiescence. Keep endpoint, queues and
+            // notification target alive; do not delete the receiving task.
+            publisherGate.close();
+            for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
+        }
+    }
     vTaskDelete(nullptr);
 }
 void setup(){
@@ -201,7 +298,7 @@ void setup(){
         ok?"PASS":"FAIL",unsigned(sizeof(ase::CloneVisualSnapshot)),unsigned(sizeof(Reply)),
         unsigned(sizeof(StaticQueue_t)),unsigned(sizeof(Box)));
     // ESP-IDF xTaskCreateStatic stack depth is in bytes, not vanilla FreeRTOS words.
-    if(!xTaskCreateStatic(wakeSmoke,"wake-smoke",sizeof(wakeStack),nullptr,1,wakeStack,&wakeControl))
+    if(!xTaskCreateStaticPinnedToCore(wakeSmoke,"wake-smoke",sizeof(wakeStack),nullptr,1,wakeStack,&wakeControl,1))
         Serial.println("owner_wake_smoke CREATE FAIL");
 }
 void loop(){delay(1000);}
