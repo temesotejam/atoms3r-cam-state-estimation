@@ -254,4 +254,6 @@
 
 - [127 遅延ownerからの高周期姿勢公開とbias再伝播](127_clone_live_output_replay.md): 126 CI全24成功、JS合成2400回転・6408 coverage算術条件、左補正恒等式/古いbias誤差/16標本容量制約、出力専用replay契約。C++・実loop・実機未検証。
 
-次回: 公開専用C++ replayと既存履歴接続、revision/欠測回帰、実owner/worker loop・長時間3D評価。基本方針は変更しない。
+- [128 固定容量C++公開専用姿勢replay](128_clone_live_output_cpp.md): 127途中CI全24成功、実gyro履歴/nominalCandidate接続、2400条件×2 bias・欠落/鮮度/部分失敗回帰をCI追加（未実行）、snapshot64B設計。実loop/新CI/実機未検証。
+
+次回: 新CI確認、整合anchor取得・別core snapshot公開・実遅延と履歴不足率・長時間3D評価。基本方針は変更しない。

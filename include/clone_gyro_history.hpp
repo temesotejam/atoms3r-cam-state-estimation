@@ -46,6 +46,14 @@ public:
         if(count_==16)head_=(head_+1)%16;else ++count_;
         return true;
     }
+    // Single-owner snapshot of the newest accepted real sample. Never wall time.
+    // Match advance()'s minimum coverage rule, even for a zero-length replay.
+    GyroHistoryStatus latestTime(uint64_t epoch,uint64_t& stamp) const {
+        if(!epoch_||epoch!=epoch_)return GyroHistoryStatus::epoch;
+        if(count_<2)return GyroHistoryStatus::count;
+        stamp=at(count_-1).t;
+        return GyroHistoryStatus::ok;
+    }
     // Callback must not mutate history; false means its interval was NOT committed.
     // Preflight rejects all coverage errors before invoking callback; an apply
     // failure can leave a committed prefix, reported via reached. No rollback.
