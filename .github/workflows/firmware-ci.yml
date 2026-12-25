@@ -133,6 +133,9 @@ jobs:
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_gyro_history_host.cpp -o /tmp/clone_gyro_history_host
           /tmp/clone_gyro_history_host
           node tests/clone_gyro_bracket_model.js
+          node tests/clone_history_noncommuting.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -ffp-contract=off -Iinclude tests/clone_history_atomic_host.cpp -o /tmp/clone_history_atomic_host
+          /tmp/clone_history_atomic_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
