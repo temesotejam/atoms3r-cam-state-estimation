@@ -216,4 +216,6 @@
 
 - [108 撮影通知の固定容量C++保留と取得時タグ検査](108_clone_capture_pending.md): 実g++/ASan/UBSan 11346合成条件PASS、PC主要値80B、静的queue adapter・host CI追加。実tag lock/owner loop/RTOS/新CI/実機未検証。
 
-次回: tag lockとreset/cal境界・静的queue target smoke、実owner loopと固定horizon、通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [109 撮影タグの短時間ロックと校正変更quiesce](109_clone_capture_tag_gate.md): 108 CI全24成功、4000境界・20000並行設定切替のg++/ASan/UBSan PASS（既存型/関数の最小ヘッダ）、短時間spinlockとtarget smoke追加。新CI・実driver/owner接続・実機未検証。
+
+次回: target CI、実owner reset/dispatchとgate統合、取得timeout/flush境界、通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。

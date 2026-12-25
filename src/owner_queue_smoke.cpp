@@ -2,6 +2,8 @@
 #include "clone_visual_commit.hpp"
 #include "clone_owner_mailbox.hpp"
 #include "clone_owner_freertos_queue.hpp"
+#include "clone_capture_freertos_queue.hpp"
+#include "clone_capture_tag_freertos.hpp"
 // Independent synthetic target smoke, no camera/IMU/fusion or task concurrency.
 struct Reply {
     ase::CloneTicket ticket;
@@ -12,6 +14,20 @@ struct Reply {
 };
 using Box=ase::CloneOwnerMailbox<ase::CloneVisualSnapshot,Reply,ase::CloneOwnerStaticQueue>;
 static Box box;
+static ase::CloneCaptureStaticQueue captureQueue;
+static ase::CloneCaptureTargetTagGate captureGate;
+static bool captureSmoke(){
+    ase::CloneCaptureTag t{};ase::CloneCaptureNotice n{},got{};
+    return captureQueue.init()&&captureGate.readyToConfigure()&&
+        captureGate.activate({1,1,100})&&captureGate.beginCapture(t)&&
+        captureGate.requestChange()&&!captureGate.readyToConfigure()&&
+        !captureGate.finishCapture(1,100,100,n)&&captureGate.readyToConfigure()&&
+        captureGate.activate({1,2,200})&&captureGate.beginCapture(t)&&
+        captureGate.finishCapture(2,200,201,n)&&captureQueue.overwrite(n)&&
+        captureGate.beginCapture(t)&&captureGate.finishCapture(3,210,211,n)&&
+        captureQueue.overwrite(n)&&captureQueue.receive(got)&&got.seq==3&&got.cal==2&&
+        !captureQueue.receive(got);
+}
 static bool smoke(){
     ase::CloneVisualSnapshot r{},got{};
     Reply a{},out{};
@@ -26,7 +42,8 @@ static bool smoke(){
 }
 void setup(){
     Serial.begin(115200);
-    const bool ok=smoke();
+    const bool ok=smoke()&&captureSmoke();
+    Serial.printf("capture gate=%u queue=%u\n",unsigned(sizeof(captureGate)),unsigned(sizeof(captureQueue)));
     Serial.printf("owner_queue_smoke %s request=%u reply=%u queue_control=%u mailbox=%u\n",
         ok?"PASS":"FAIL",unsigned(sizeof(ase::CloneVisualSnapshot)),unsigned(sizeof(Reply)),
         unsigned(sizeof(StaticQueue_t)),unsigned(sizeof(Box)));

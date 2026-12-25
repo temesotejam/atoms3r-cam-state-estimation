@@ -140,6 +140,8 @@ jobs:
           /tmp/clone_capture_dispatch_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_capture_pending_host.cpp -o /tmp/clone_capture_pending_host
           /tmp/clone_capture_pending_host
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/clone_capture_tag_gate_host.cpp -o /tmp/clone_capture_tag_gate_host
+          /tmp/clone_capture_tag_gate_host
           node tests/clone_capture_deadline_model.js
   firmware:
     runs-on: ubuntu-24.04
