@@ -252,4 +252,6 @@
 
 - [126 同一core停止とOS退役診断](126_clone_stop_same_core_retire.md): 125 CI全24成功、実FreeRTOS transaction/pump/guard/notify/同一core suspend-deleteを診断へ接続（新規未ビルド/未実行）、IDF 4.4.7上流source監査、静的資源再利用なし。実外部sender・実loop・実機未検証。
 
-次回: 126 CI確認、実owner/worker loop・遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [127 遅延ownerからの高周期姿勢公開とbias再伝播](127_clone_live_output_replay.md): 126 CI全24成功、JS合成2400回転・6408 coverage算術条件、左補正恒等式/古いbias誤差/16標本容量制約、出力専用replay契約。C++・実loop・実機未検証。
+
+次回: 公開専用C++ replayと既存履歴接続、revision/欠測回帰、実owner/worker loop・長時間3D評価。基本方針は変更しない。
