@@ -232,4 +232,6 @@
 
 - [116 実FreeRTOS timed worker独立target smoke](116_clone_timed_wake_smoke.md): 115 CI全24成功、既存診断taskに実待機/clock・fake ACK失敗を接続、理想tick位相60000条件のJS合成検証。新target build/実機・実owner/worker loop未検証。
 
-次回: target CI/実機通知保持・遅延計測、実worker loop・fault診断と協調停止/ACK drain、owner期限優先loop、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。
+- [117 協調停止のACK drainとworker終了許可](117_clone_stop_drain.md): 116 CI全24成功、有限非同期モデル10条件・安全方式135状態/180遷移、即時停止反例、ACK公開とworker終了の分離。C++/実RTOS/実機未検証。
+
+次回: 協調停止の固定容量C++ adapterと実mailbox回帰、停止時のvisual棄却・カメラtag閉鎖、実worker/owner loop・期限優先、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
