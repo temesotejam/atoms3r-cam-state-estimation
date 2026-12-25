@@ -230,4 +230,6 @@
 
 - [115 ACK再試行絶対期限のC++ adapter](115_clone_timed_worker.md): 114 CI全24成功、既存4 header blob一致、g++/ASan/UBSan各2424条件・123624送信・242400期限前拒否PASS、PC期限8B、有限通知非依存wait adapterとCI追加。target/実loop/停止復旧/実機未検証。
 
-次回: 実worker loop/target smoke・fault診断と協調停止/ACK drain、owner期限優先loop、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。
+- [116 実FreeRTOS timed worker独立target smoke](116_clone_timed_wake_smoke.md): 115 CI全24成功、既存診断taskに実待機/clock・fake ACK失敗を接続、理想tick位相60000条件のJS合成検証。新target build/実機・実owner/worker loop未検証。
+
+次回: target CI/実機通知保持・遅延計測、実worker loop・fault診断と協調停止/ACK drain、owner期限優先loop、gate統合・取得timeout/flush、遅延姿勢高周期予測、長時間雑音付き3D評価。基本方針は変更しない。
