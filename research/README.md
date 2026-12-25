@@ -246,4 +246,6 @@
 
 - [123 owner停止時の視覚補正棄却とACK drain](123_clone_visual_stop_discard.md): 122 CI全24成功、owner-only停止latch/transport abandon・既存host回帰24条件追加（未実行）、JS合成88条件、停止後に補正・参照昇格なし。新CI/実loop/実機未検証。
 
-次回: 新CI・実機2core診断、publisher/owner/worker協調停止統合・永続障害隔離、実owner/worker loop、遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [124 publisher/owner/worker協調停止と故障隔離](124_clone_stop_integration.md): 123 CI全24成功、JS有限状態探索102条件・安全側9768状態/25860遷移、不正解放0、timeout後正常退役とsticky fault隔離の契約。C++/実RTOS/実機未検証。
+
+次回: 統合停止adapterのC++実装・実header回帰、OS退役証明と外部通知元の停止、実owner/worker loop・遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
