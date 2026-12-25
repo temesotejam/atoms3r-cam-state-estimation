@@ -143,6 +143,9 @@ jobs:
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/clone_capture_tag_gate_host.cpp -o /tmp/clone_capture_tag_gate_host
           /tmp/clone_capture_tag_gate_host
           node tests/clone_capture_deadline_model.js
+          node tests/clone_event_wake_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_event_wake_host.cpp -o /tmp/clone_event_wake_host
+          /tmp/clone_event_wake_host
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

@@ -4,6 +4,7 @@
 #include "clone_owner_freertos_queue.hpp"
 #include "clone_capture_freertos_queue.hpp"
 #include "clone_capture_tag_freertos.hpp"
+#include "clone_event_wake_freertos.hpp"
 // Independent synthetic target smoke, no camera/IMU/fusion or task concurrency.
 struct Reply {
     ase::CloneTicket ticket;
@@ -40,6 +41,24 @@ static bool smoke(){
         box.poll(151000,out)==Box::Poll::drained&&out.bankSeq==1&&
         box.state()==Box::State::idle;
 }
+// Dedicated task reserves notification slot 0; no assumptions about Arduino loop task.
+static StaticTask_t wakeControl;
+static StackType_t wakeStack[4096/sizeof(StackType_t)];
+static void wakeSmoke(void*){
+    using B=ase::CloneWakeBits;
+    const auto self=xTaskGetCurrentTaskHandle();
+    uint32_t bits=99;
+    const bool ok=!ase::cloneWaitWake(0,bits)&&bits==0&&
+        !ase::cloneWakeTask(nullptr,B::capture)&&!ase::cloneWakeTask(self,0)&&
+        ase::cloneWakeTask(self,B::capture)&&ase::cloneWakeTask(self,B::ack)&&
+        ase::cloneWaitWake(0,bits)&&bits==(B::capture|B::ack)&&
+        !ase::cloneWaitWake(0,bits)&&bits==0&&
+        ase::cloneWakeTask(self,B::request)&&
+        !ase::cloneWaitWake(portMAX_DELAY,bits)&&bits==0&&
+        ase::cloneWaitWake(0,bits)&&bits==B::request;
+    Serial.printf("owner_wake_smoke %s\n",ok?"PASS":"FAIL");
+    vTaskDelete(nullptr);
+}
 void setup(){
     Serial.begin(115200);
     const bool ok=smoke()&&captureSmoke();
@@ -47,5 +66,8 @@ void setup(){
     Serial.printf("owner_queue_smoke %s request=%u reply=%u queue_control=%u mailbox=%u\n",
         ok?"PASS":"FAIL",unsigned(sizeof(ase::CloneVisualSnapshot)),unsigned(sizeof(Reply)),
         unsigned(sizeof(StaticQueue_t)),unsigned(sizeof(Box)));
+    // ESP-IDF xTaskCreateStatic stack depth is in bytes, not vanilla FreeRTOS words.
+    if(!xTaskCreateStatic(wakeSmoke,"wake-smoke",sizeof(wakeStack),nullptr,1,wakeStack,&wakeControl))
+        Serial.println("owner_wake_smoke CREATE FAIL");
 }
 void loop(){delay(1000);}
