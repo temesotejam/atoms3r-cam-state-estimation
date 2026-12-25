@@ -248,4 +248,6 @@
 
 - [124 publisher/owner/worker協調停止と故障隔離](124_clone_stop_integration.md): 123 CI全24成功、JS有限状態探索102条件・安全側9768状態/25860遷移、不正解放0、timeout後正常退役とsticky fault隔離の契約。C++/実RTOS/実機未検証。
 
-次回: 統合停止adapterのC++実装・実header回帰、OS退役証明と外部通知元の停止、実owner/worker loop・遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
+- [125 固定容量C++統合停止adapter](125_clone_stop_integration_cpp.md): 124 CI全24成功、実guard/transaction/drain/pump接続、92条件＋100回連続失敗prefixの回帰をCI追加（新規未実行）、sticky fault/timeout/独立退役証明。実RTOS/実loop/実機未検証。
+
+次回: 125 CI確認、統合停止の実RTOS診断とOS退役証明/外部通知元の具体化、実owner/worker loop・遅延姿勢高周期予測・長時間3D評価。基本方針は変更しない。
