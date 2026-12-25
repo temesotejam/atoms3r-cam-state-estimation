@@ -74,5 +74,68 @@ int main(){
         }
         ++cases;
     }
+
+    // Stop with no visual work, a retained reference, or seed/pair in flight.
+    // Stages: before worker receive, after receive, after ACK publication.
+    unsigned stops=0;
+    for(unsigned kind=0;kind<4;++kind)for(unsigned stage=0;stage<3;++stage)
+    for(unsigned late=0;late<2;++late){
+        CloneOwnerTransaction<Queue> tx;
+        CloneVisualNominal m={{1,0,0,0},{1,0,0,0},{1,0,0,0},{0,0,0}};
+        CloneCovariance p{};for(unsigned i=0;i<6;++i)p.p[i][i]=.02f;
+        CloneLifecycle clock;unsigned n=6;uint64_t rev=0;
+        CloneUpdateScratch scratch{};CloneCorrection result{};ClonePairInnovationDiagnostic diag{};
+        CloneVisualLinearization l{};for(unsigned i=0;i<3;++i)l.c[i][i]=l.d[i][i]=1;
+        assert(tx.mailbox.init()&&tx.reset(1,m,p,n,clock)&&clock.advance(100000));
+        auto dispatch=[&](uint64_t seq,uint64_t stamp,uint64_t wall){
+            return tx.dispatch(1,seq,stamp,wall,true,rev,1,l,m,p,n,clock);
+        };
+        auto poll=[&](uint64_t wall){
+            return tx.poll(wall,rev,1,m,p,n,clock,30.f,.5f,1.f,scratch,result,diag);
+        };
+        CloneVisualSnapshot req{};CloneOwnerReply ack{};
+        auto receive=[&](){
+            assert(tx.mailbox.receive(req));ack={};ack.ticket=req.ticket;
+            ack.captured=ack.usable=true;ack.bankSeq=req.ticket.seq;ack.rank=3;
+            for(unsigned i=0;i<3;++i){ack.row[i][i]=10;ack.row[i][3]=.1f;}
+        };
+        if(kind>=2){
+            assert(dispatch(1,100000,105000));receive();
+            assert(tx.mailbox.reply(ack)&&poll(110000)==E::seed);
+        }
+        const bool flight=kind==1||kind==3;
+        if(flight){
+            assert(clock.advance(200000)&&dispatch(kind==1?1:2,200000,205000));
+            if(stage>=1)receive();
+            if(stage==2)assert(tx.mailbox.reply(ack));
+        }
+        const auto before=p;const auto prior=m;const auto stamp=clock.time();
+        assert(tx.stopVisual(m,p,n,clock)&&tx.visualStopped());
+        assert(!tx.stopVisual(m,p,n,clock)&&!tx.reset(2,m,p,n,clock));
+        assert(!dispatch(3,stamp,210000));
+        assert(n==6&&clock.referenceSeq()==0&&clock.epoch()==1&&clock.time()==stamp);
+        assert(tx.active.ticket.seq==0);
+        if(flight){
+            using S=CloneOwnerTransport::State;
+            assert(tx.mailbox.state()==S::draining);
+            if(stage==0)receive();
+            if(stage<2){
+                Queue<CloneOwnerReply>::fail=true;assert(!tx.mailbox.reply(ack));
+                assert(poll(210000)==E::none);
+                Queue<CloneOwnerReply>::fail=false;assert(tx.mailbox.reply(ack));
+            }
+            assert(poll(204999)==E::retry_clock&&tx.mailbox.state()==S::draining);
+            assert(poll(late?260000:220000)==E::drained&&tx.mailbox.state()==S::idle);
+        }
+        assert(poll(270000)==E::none&&rev==0&&diag.innovation.rank==0);
+        assert(n==6&&clock.time()==stamp&&clock.referenceSeq()==0);
+        assert(std::memcmp(&m.current,&prior.current,sizeof(m.current))==0);
+        assert(std::memcmp(&m.bias,&prior.bias,sizeof(m.bias))==0);
+        for(unsigned i=0;i<12;++i)for(unsigned j=0;j<12;++j)
+            assert(p.p[i][j]==(i<6&&j<6?before.p[i][j]:0.f));
+        assert(clock.advance(stamp+5000)&&!dispatch(4,stamp+5000,280000));
+        ++stops;
+    }
+    std::printf("owner visual stop cases=%u\\n",stops);
     std::printf("owner transaction cases=%u\\n",cases);
 }

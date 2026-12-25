@@ -26,6 +26,9 @@ CaptureDispatch dispatchCloneCapture(const CloneCaptureNotice& f,uint64_t cal,
     float sg2,float sb2,CloneAtomicScratch& work,Now now){
     using R=CaptureDispatch;
     using Mailbox=typename CloneOwnerTransaction<Queue>::Mailbox;
+    // Stopped visual owner: do not catch up history or build projections here.
+    // IMU-only advancement remains the responsibility of the owner loop.
+    if(tx.visualStopped())return R::busy;
     const uint64_t first=now();
     if(!f.epoch||f.epoch!=clock.epoch()||f.cal!=cal||!f.seq||!f.driverUs||
        f.receivedUs<f.driverUs||first<f.receivedUs||horizon>first||!maxAge)

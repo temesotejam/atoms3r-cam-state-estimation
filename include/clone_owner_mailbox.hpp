@@ -38,6 +38,8 @@ public:
     }
     bool reset(uint64_t epoch){return owner_.reset(epoch);}
     bool expire(uint64_t wall){return owner_.expire(wall);}
+    // No queue reset: the worker still owes the original ACK.
+    void abandon(){owner_.abandon();}
     State state()const{return owner_.state();}
     // Owner only; wall is receipt time. Preserve ACK on clock regression.
     // Peek then pop is safe only with one consumer and no queue overwrite/reset.

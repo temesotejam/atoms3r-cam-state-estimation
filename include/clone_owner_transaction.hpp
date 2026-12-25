@@ -22,11 +22,20 @@ public:
     explicit CloneOwnerTransaction(uint64_t age=50000):mailbox(age){}
     Mailbox mailbox;
     CloneVisualSnapshot active{};
+    bool visualStopped() const {return stopped_;}
+    // Irreversible for this transaction lifetime. Serialized owner only.
+    // Stop before polling any subsequent ACK; never reset live queues.
+    // The 6x6 inertial marginal, current pose/bias, epoch/time and revision survive.
+    bool stopVisual(CloneVisualNominal& m,CloneCovariance& p,unsigned& n,CloneLifecycle& clock){
+        if(stopped_)return false;
+        stopped_=true;mailbox.abandon();discard(m,p,n,clock);active={};return true;
+    }
     static void discard(CloneVisualNominal& m,CloneCovariance& p,unsigned& n,CloneLifecycle& clock){
         clock.discardVisual();clearInactive(p,6);n=6;
         m.reference=m.observation={1,0,0,0};
     }
     bool reset(uint64_t epoch,CloneVisualNominal& m,CloneCovariance& p,unsigned& n,CloneLifecycle& clock){
+        if(stopped_)return false;
         CloneLifecycle next=clock;
         if(!next.reset(epoch)||!mailbox.reset(epoch))return false;
         clock=next;discard(m,p,n,clock);active={};return true;
@@ -36,7 +45,7 @@ public:
     bool dispatch(uint64_t epoch,uint64_t seq,uint64_t stamp,uint64_t wall,bool bracket,
         uint64_t revision,uint64_t cal,const CloneVisualLinearization& l,
         CloneVisualNominal& m,CloneCovariance& p,unsigned& n,CloneLifecycle& clock){
-        if(mailbox.state()!=Mailbox::State::idle||active.ticket.seq||
+        if(stopped_||mailbox.state()!=Mailbox::State::idle||active.ticket.seq||
            (n!=6&&n!=9)||(n==6)!=(clock.referenceSeq()==0))return false;
         CloneLifecycle next=clock;CloneVisualSnapshot candidate{};
         const auto kind=next.begin(epoch,seq,stamp,revision,cal,candidate.ticket);
@@ -77,6 +86,8 @@ public:
                 discard(m,p,n,clock);active={};return E::invalidated;
             case Mailbox::Poll::timely:break;
         }
+        // Defensive guard; normally abandon() makes a matching ACK drained.
+        if(stopped_){discard(m,p,n,clock);active={};return E::drained;}
         const auto snap=active;active={};
         // Transport key alone is insufficient; malformed full tickets cannot
         // safely establish which reference/linearization the worker used.
@@ -99,5 +110,7 @@ public:
             default:discard(m,p,n,clock);return E::fault;
         }
     }
+private:
+    bool stopped_=false; // owner-only, not a cross-core stop signal
 };
 } // namespace ase

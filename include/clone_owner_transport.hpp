@@ -28,6 +28,9 @@ public:
            wall-k.stamp>maxAge_)return false;
         active_=k;lastSeq_=k.seq;state_=State::pending;return true;
     }
+    // Owner cancellation is not an ACK and does not alter the wall clock or epoch.
+    // Keep the key until the matching worker completion has been consumed.
+    void abandon(){if(state_==State::pending)state_=State::draining;}
     // True exactly once: caller must invalidate clones/logical bank BEFORE
     // handling another event. Does NOT permit reuse of the worker's bank.
     bool expire(uint64_t wall) {
