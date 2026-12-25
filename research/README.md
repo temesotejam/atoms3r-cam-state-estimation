@@ -210,4 +210,6 @@
 
 - [105 gyro履歴とatomic伝播の接続・非可換回転](105_clone_history_atomic.md): 104 CI全24成功、同一epoch/clockのadapterと305 C++合成回帰（未実行）、独立double非可換回転456 checks PASS。新CI・実機未検証。
 
-次回: 105 CI確認、producer通知/owner dispatch、worker通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [106 撮影通知から履歴伝播・owner dispatch](106_clone_capture_dispatch.md): 105 CI全24成功、exact時刻・D/C・壁期限再検査のadapter、1313条件C++回帰追加（未実行）、561合成時刻条件の55期限超過棄却を確認。実task・新CI・実機未検証。
+
+次回: 106 CI確認、producer通知queueとepoch/cal整合、owner horizonと待ち通知管理、worker通知駆動、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
