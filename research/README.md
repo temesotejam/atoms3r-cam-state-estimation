@@ -222,4 +222,6 @@
 
 - [111 通知駆動C++ adapterと公開成否の分離](111_clone_event_wake_cpp.md): 110 CI全24成功、g++/ASan/UBSan各1026条件PASS、task通知adapter・独立target smoke・CI追加。実mailbox接続・新CI・実RTOS/実機未検証。
 
-次回: owner transaction/worker/capture/IMUの公開後通知接続、有限timeoutと優先順位、gate統合・取得timeout/flush、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
+- [112 絶対期限と有限tick待機のC++基準](112_clone_wake_deadline.md): 111 CI全24成功、g++/ASan/UBSan各68620条件・500万理想tick位相PASS、64bit境界・期限最小化・有限cap。実RTOS/owner接続・新CI・実機未検証。
+
+次回: owner transaction/workerの公開後通知接続、有限待機・期限優先/連続通知の統合、gate統合・取得timeout/flush、遅延姿勢の高周期予測、長時間雑音付き3D NEES/NIS。基本方針は変更しない。
