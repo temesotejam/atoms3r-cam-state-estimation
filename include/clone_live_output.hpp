@@ -33,6 +33,10 @@ inline CloneLiveOutput makeCloneLiveOutput(const CloneGyroHistory& history,
     out.historyStatus=history.latestTime(epoch,end);
     if(out.historyStatus!=H::ok){out.status=S::history;return out;}
     if(now<end){out.status=S::invalid_time;return out;}
+    // The anchor is real but the retained gyro stream has not reached it.
+    // advance(start,end) would report a reversed interval (time), not wait.
+    // Classify the missing coverage explicitly before attempting replay.
+    if(end<start){out.status=S::history;out.historyStatus=H::wait;return out;}
     if(now-end>maxAge){out.status=S::stale_sample;return out;}
     Quat q=anchor;
     const auto r=history.advance(epoch,start,end,maxGap,
