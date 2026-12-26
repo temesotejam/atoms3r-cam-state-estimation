@@ -268,4 +268,6 @@
 
 - [134 独立IMU acquisitionと有界入口queue](134_clone_imu_ingress.md): 133 CI全24成功、6400合成条件＋欠落2条件、400Hzの1標本欠落を連番で検出、queue容量とdrain予算の復旧比較。C++/実RTOS/実機未検証。
 
-次回: 固定容量C++ ingressとsingle owner history接続・独立取得診断、長時間3D精度評価。基本方針は変更しない。
+- [135 固定容量C++ IMU入口とsingle-owner履歴接続](135_clone_imu_ingress_cpp.md): 実historyと5576条件・10万send試行・ASan/UBSan PASS、欠落伝播/epoch拒否/有界drain、target lock alias・CI追加（未確認）。本番/実RTOS/実機未検証。
+
+次回: 新CI確認、独立producerと実FreeRTOS owner診断、長時間3D精度評価。基本方針は変更しない。
