@@ -8,6 +8,7 @@
 #include "clone_timed_worker_freertos.hpp"
 #include "clone_publisher_guard_freertos.hpp"
 #include "clone_stop_integration.hpp"
+#include "clone_live_snapshot_freertos.hpp"
 #include <esp_idf_version.h>
 #include <esp_timer.h>
 #include <freertos/semphr.h>
@@ -23,6 +24,23 @@ using Box=ase::CloneOwnerMailbox<ase::CloneVisualSnapshot,Reply,ase::CloneOwnerS
 static Box box;
 static ase::CloneCaptureStaticQueue captureQueue;
 static ase::CloneCaptureTargetTagGate captureGate;
+static ase::CloneLiveTargetMailbox liveMailbox;
+static bool liveSnapshotSmoke(){
+    using namespace ase;
+    using R=CloneLiveReadStatus;
+    auto clock=[](){return uint64_t(10005);};
+    if(liveMailbox.read(clock,10).valid())return false;
+    CloneLiveOutput v{};
+    v.epoch=1;v.revision=7;v.anchorUs=9995;v.sampleUs=10000;
+    v.q={1,0,0,0};v.status=CloneLiveStatus::ok;
+    liveMailbox.publish(v);
+    const auto r=liveMailbox.read(clock,5,1);
+    const bool ok=r.valid()&&r.value.ageUs==5&&r.value.revision==7&&
+        liveMailbox.read(clock,4,1).status==R::stale&&
+        liveMailbox.read(clock,5,2).status==R::epoch;
+    liveMailbox.publish(CloneLiveOutput{});
+    return ok&&!liveMailbox.read(clock,5).valid();
+}
 static bool captureSmoke(){
     ase::CloneCaptureTag t{};ase::CloneCaptureNotice n{},got{};
     return captureQueue.init()&&captureGate.readyToConfigure()&&
@@ -423,6 +441,8 @@ static void wakeSmoke(void*){
 }
 void setup(){
     Serial.begin(115200);
+    const bool live=liveSnapshotSmoke();
+    Serial.printf("owner_live_snapshot_smoke %s mailbox=%u\n",live?"PASS":"FAIL",unsigned(sizeof(liveMailbox)));
     const bool ok=smoke()&&captureSmoke();
     Serial.printf("capture gate=%u queue=%u\n",unsigned(sizeof(captureGate)),unsigned(sizeof(captureQueue)));
     Serial.printf("owner_queue_smoke %s request=%u reply=%u queue_control=%u mailbox=%u\n",

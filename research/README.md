@@ -258,4 +258,6 @@
 
 - [129 live replay CI修復候補と別core snapshot鮮度契約](129_clone_live_snapshot_contract.md): 128 CI 23/24、host status assertion failure、anchor先行時wait分類・回復fixture追加（新CI未確認）、JS合成2772順序・208鮮度条件、期限超過150条件棄却。C++ mailbox/実loop/実機未検証。
 
-次回: 修復CI確認、固定容量snapshot mailbox・実thread回帰・読取時鮮度/epoch検査、実owner統合・履歴不足率・長時間3D評価。基本方針は変更しない。
+- [130 固定容量live snapshot mailboxとreader鮮度検査](130_clone_live_snapshot_cpp.md): 129修復CI全24成功、g++/ASan/UBSan各10万書込・30万読取PASS（最小value fixture）、実ヘッダCIとIDF診断追加（未確認）。実owner/実2core/実機未検証。
+
+次回: 新CI確認、実owner公開・epoch reset連携、実2core読取診断・200Hz出力・履歴不足率・長時間3D評価。基本方針は変更しない。
