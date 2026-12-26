@@ -286,4 +286,7 @@
 
 - [143 独立gyro/visual-biasアンカーと明示静止初期化](143_clone_gravity_anchor.md): JS合成172.8万step・95336 checks PASS、ramp RMSE 7.87→4.68deg、clean誤棄却7.26%、欠測時のanchor driftと初期30deg全棄却を確認。明示静止初期化で5s tilt 0.37deg。実画像/C++/実機未検証。
 
-次回: アンカーage・再設定条件と誤再設定反例、静止宣言誤り・視覚並進外れ値、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
+
+- [144 アンカー有効期限と誤再設定・重力非識別反例](144_clone_anchor_expiry.md): V8 1軸合成288万step・14406 checks PASS、20s期限後norm復帰/補正停止/主姿勢コピーのtradeoff、誤静止宣言8/8汚染、norm=1gの厳密反例。3D/C++/実画像/実機未検証。
+
+次回: 3D同一条件でage/uncertainty・視覚品質・明示有効性と復旧を検証、視覚並進外れ値・静止根拠の誤り、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
