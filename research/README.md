@@ -274,4 +274,6 @@
 
 - [137 長時間3D姿勢と軽量相対回転bias補助](137_clone_long_bias_feedback.md): 136 CI全24成功、V8合成16 seed×60s×4方式×2条件・153.6万step・7810 checks、clean 5Hz RMSE 2.34deg対IMU 4.70deg、20Hz bias悪化反例。既存clone EKF/実画像/実機未検証。
 
-次回: 実C++ clone EKFの長時間雑音付き回帰と同一IMU基準比較、bias感度・遅延・共有frame相関・並進外乱評価。実機ログとstack余裕確認。基本方針は変更しない。
+- [138 長時間実clone EKF回帰と参照間隔制約](138_clone_long_noise_cpp.md): 137関連CI全24成功、5Hz=200msでは140ms上限で全seed、理想位相36000 capture検査、実C++長時間8 seed×3周期回帰とCI追加（未実行）。実画像・実機未検証。
+
+次回: 138新CI確認、同一重力PI/軽量bias候補との比較、相関・遅延・並進外乱評価、実機ログとstack余裕確認。基本方針は変更しない。
