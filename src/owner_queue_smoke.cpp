@@ -10,6 +10,7 @@
 #include "clone_stop_integration.hpp"
 #include "clone_live_snapshot_freertos.hpp"
 #include "clone_periodic_slot.hpp"
+#include "clone_imu_ingress_freertos.hpp"
 #include <esp_idf_version.h>
 #include <esp_timer.h>
 #include <freertos/semphr.h>
@@ -283,6 +284,134 @@ static bool livePeriodicSmoke(){
         s.valid+s.history+s.stale+s.other==s.calls&&
         r.valid+r.stale+r.invalid+r.other==r.calls&&r.newSample+r.repeated==r.valid&&
         s.valid>0&&r.valid>0&&r.maxAge<=10000&&r.other==0&&injected1&&injected2;
+}
+// Independent synthetic IMU producer, owner replay at 200 Hz. The 400 Hz
+// schedule alternates 2/3 ticks (mean 2.5 ms); actual sample times are measured.
+// Each skipped acquisition slot advances the sequence, never fabricates gyro.
+struct IngressTargetCase {
+    ase::CloneImuTargetIngress<16> queue;
+    StaticTask_t control;
+    StackType_t stack[4096/sizeof(StackType_t)];
+    StaticSemaphore_t doneStorage;
+    SemaphoreHandle_t done=nullptr;
+    TickType_t base=0;
+    unsigned rate=0,attempts=0,skipped=0,sent=0,full=0;
+    uint64_t maxSend=0;
+    bool coreOk=false;
+};
+static IngressTargetCase ingressCases[2];
+static unsigned ingressOffset(unsigned rate,unsigned slot){
+    return rate==400?5*slot/2:5*slot;
+}
+static unsigned ingressDue(unsigned rate,unsigned elapsed){
+    return rate==400?(2*elapsed+1)/5:elapsed/5;
+}
+static void ingressProducer(void* arg){
+    auto& c=*static_cast<IngressTargetCase*>(arg);
+    c.coreOk=xPortGetCoreID()==0;
+    auto previous=c.base;
+    unsigned slot=0;
+    while(c.coreOk&&slot<c.rate){
+        const unsigned next=slot+1;
+        xTaskDelayUntil(&previous,ingressOffset(c.rate,next)-ingressOffset(c.rate,slot));
+        const unsigned elapsed=unsigned(xTaskGetTickCount()-c.base);
+        const unsigned due=ingressDue(c.rate,elapsed);
+        if(due<next){c.coreOk=false;break;}
+        if(due>c.rate){c.skipped+=c.rate-slot;break;}
+        c.skipped+=due-next;slot=due;
+        previous=c.base+ingressOffset(c.rate,slot);
+        const unsigned boundary=c.rate/2;
+        const uint64_t epoch=slot>=boundary?2:1;
+        const uint64_t seq=epoch==2?slot-boundary+1:slot;
+        const auto now=periodicNow();
+        const ase::CloneImuRecord v{epoch,seq,now,{0,0,1.2f},false};
+        ++c.attempts;
+        if(c.queue.send(v))++c.sent;else ++c.full;
+        periodicMax(c.maxSend,periodicNow()-now);
+    }
+    (void)xSemaphoreGive(c.done);
+    vTaskDelete(nullptr); // no later access to case; static storage never reused
+}
+static bool ingressPeriodicSmoke(IngressTargetCase& c,unsigned rate){
+    using namespace ase;
+    using H=GyroHistoryStatus;
+    if(configTICK_RATE_HZ!=1000||sizeof(TickType_t)!=4||xPortGetCoreID()!=1)return false;
+    c.rate=rate;
+    c.done=xSemaphoreCreateBinaryStatic(&c.doneStorage);
+    c.base=xTaskGetTickCount()+100;
+    const auto origin=periodicNow();
+    CloneGyroHistory history;CloneImuHistoryIngress ingress;CloneLifecycle clock;
+    if(!c.done||!ingress.reset(history,1)||!clock.reset(1))return false;
+    if(!xTaskCreateStaticPinnedToCore(ingressProducer,"imu-ingress",
+        sizeof(c.stack),&c,1,c.stack,&c.control,0))return false;
+    unsigned dequeued=0,accepted=0,epochRejected=0,seqRejected=0,sampleRejected=0,broken=0;
+    unsigned valid=0,gap=0,historyBad=0,stale=0,other=0,capHit=0,epoch=1;
+    uint64_t maxDrain=0,maxAge=0;
+    float maxError=0;
+    bool injected12=false,injected60=false,ok=true;
+    auto drain=[&](){
+        const auto begin=periodicNow();
+        const auto d=ingress.drain(c.queue,history,8);
+        periodicMax(maxDrain,periodicNow()-begin);
+        dequeued+=d.dequeued;accepted+=d.accepted;epochRejected+=d.epochRejected;
+        seqRejected+=d.sequenceRejected;sampleRejected+=d.sampleRejected;broken+=d.broken;
+        if(d.dequeued==8)++capHit; // budget hit, not necessarily backlog
+    };
+    LivePeriodicStats schedule;
+    auto previous=c.base;
+    while(periodicNext(previous,5,200,schedule)){
+        if(epoch==1&&unsigned(previous-c.base)>=500){
+            if(!ingress.reset(history,2)||!clock.reset(2)){ok=false;break;}
+            epoch=2;
+        }
+        drain();
+        uint64_t latest=0;
+        // Exact synthetic anchor: tests replay, NOT recovery of a real fused state.
+        if(history.latestTime(epoch,latest)!=H::ok||latest<=origin+15000){
+            ++historyBad;
+        }else{
+            const uint64_t anchor=latest-15000;
+            if(!clock.advance(anchor)){ok=false;break;}
+            const float a=float(anchor-origin)*.5e-6f;
+            const auto v=makeCloneLiveOutput(history,clock,{std::cos(a),0,0,std::sin(a)},
+                {0,0,.2f},schedule.calls,periodicNow(),7000,10000);
+            if(v.valid()){
+                ++valid;periodicMax(maxAge,v.ageUs);
+                const float truth=float(v.sampleUs-origin)*.5e-6f;
+                const float e=std::fabs(v.q.w-std::cos(truth))+std::fabs(v.q.z-std::sin(truth))
+                    +std::fabs(v.q.x)+std::fabs(v.q.y);
+                if(e>maxError)maxError=e;
+            }else if(v.status==CloneLiveStatus::history){
+                if(v.historyStatus==H::gap)++gap;else ++historyBad;
+            }else if(v.status==CloneLiveStatus::stale_sample)++stale;
+            else ++other;
+        }
+        if(!injected12&&schedule.calls+schedule.skipped>=40){
+            injected12=true;vTaskDelay(pdMS_TO_TICKS(12));
+        }
+        if(!injected60&&schedule.calls+schedule.skipped>=130){
+            injected60=true;vTaskDelay(pdMS_TO_TICKS(60));
+        }
+    }
+    // Completion synchronizes producer statistics. Never inspect them on timeout.
+    if(xSemaphoreTake(c.done,pdMS_TO_TICKS(2000))!=pdTRUE)return false;
+    // At most 16 residual records; producer is no longer accessing the queue.
+    drain();drain();
+    CloneImuRecord residual{};
+    const bool empty=!c.queue.receive(residual);
+    Serial.printf("owner_imu_ingress rate=%u attempts=%u skipped=%u sent=%u full=%u dequeued=%u accepted=%u epoch_reject=%u seq_reject=%u sample_reject=%u broken=%u cap_hit=%u max_send_us=%llu max_drain_us=%llu queue=%u stack=%u\n",
+        rate,c.attempts,c.skipped,c.sent,c.full,dequeued,accepted,epochRejected,seqRejected,
+        sampleRejected,broken,capHit,(unsigned long long)c.maxSend,(unsigned long long)maxDrain,
+        unsigned(sizeof(c.queue)),unsigned(sizeof(c.stack)));
+    Serial.printf("owner_imu_ingress_replay rate=%u calls=%u skipped=%u valid=%u gap=%u history=%u stale=%u other=%u max_age_us=%llu max_component_l1=%.8f\n",
+        rate,schedule.calls,schedule.skipped,valid,gap,historyBad,stale,other,
+        (unsigned long long)maxAge,double(maxError));
+    // Only structural conservation and synthetic replay correctness, no timing guarantee.
+    return ok&&empty&&c.coreOk&&c.attempts+c.skipped==rate&&c.sent+c.full==c.attempts&&
+        dequeued==c.sent&&accepted+epochRejected+seqRejected+sampleRejected==dequeued&&
+        !seqRejected&&!sampleRejected&&schedule.calls+schedule.skipped==200&&
+        valid+gap+historyBad+stale+other==schedule.calls&&valid>0&&!other&&
+        maxAge<=10000&&maxError<1e-4f&&epoch==2&&injected12&&injected60;
 }
 static bool captureSmoke(){
     ase::CloneCaptureTag t{};ase::CloneCaptureNotice n{},got{};
@@ -684,6 +813,10 @@ static void wakeSmoke(void*){
     Serial.printf("owner_live_cross_smoke %s\n",liveCross?"PASS":"FAIL");
     const bool periodic=livePeriodicSmoke();
     Serial.printf("owner_live_periodic_smoke %s\n",periodic?"PASS":"FAIL");
+    const bool ingress200=ingressPeriodicSmoke(ingressCases[0],200);
+    Serial.printf("owner_imu_ingress_200 %s\n",ingress200?"PASS":"FAIL");
+    const bool ingress400=ingressPeriodicSmoke(ingressCases[1],400);
+    Serial.printf("owner_imu_ingress_400 %s\n",ingress400?"PASS":"FAIL");
     vTaskDelete(nullptr);
 }
 void setup(){
