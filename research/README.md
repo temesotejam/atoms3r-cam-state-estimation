@@ -280,4 +280,6 @@
 
 - [140 共有frame長時間結果と同一gyro重力基準](140_clone_gravity_baselines.md): 139 CI全24成功、共有10/20Hz RMSE 1.35/2.05deg・bias NEES 0.76/0.63。実Tiltと適応PIの同一gyro比較、水平0.25g外乱を既存C++回帰へ追加（新CI未確認）。実画像/実機未検証。
 
-次回: 140 CI確認、同一gyro/accel/visionによる軽量bias補助比較、視覚観測の並進・外れ値・遅延評価、実機ログとstack余裕確認。基本方針は変更しない。
+- [141 同一合成条件と遅延付き軽量bias補助](141_clone_delayed_bias_gravity.md): 140 CI全24成功、Tilt/PI clean 5.38/3.36deg・0.25g 7.42/6.89deg。JS合成96万step・62562 checks、共有10Hz clean 2.39deg、独立20Hz 4.19deg、外乱中13.70deg。10ms遅延モデル、実画像/実C++候補/実機未検証。
+
+次回: 重力方向innovation gateと初期誤差・復旧、視覚観測の並進・外れ値、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
