@@ -276,4 +276,6 @@
 
 - [138 長時間実clone EKF回帰と参照間隔制約](138_clone_long_noise_cpp.md): 137関連CI全24成功、5Hz=200msでは140ms上限で全seed、理想位相36000 capture検査、実C++長時間8 seed×3周期回帰とCI追加（未実行）。実画像・実機未検証。
 
-次回: 138新CI確認、同一重力PI/軽量bias候補との比較、相関・遅延・並進外乱評価、実機ログとstack余裕確認。基本方針は変更しない。
+- [139 長時間clone CI結果と共有frame雑音3D回帰](139_clone_long_shared_frame_noise.md): 138 CI全24成功、10Hz RMSE 3.62deg対gyro 23.71deg、20Hz 3.65deg。共有frame雑音2条件・bias NEESを実C++回帰に追加（新CI未確認）。実画像/実機未検証。
+
+次回: 139新CI確認、同一重力PI/軽量bias候補との比較、観測遅延・並進外乱評価、実機ログとstack余裕確認。基本方針は変更しない。
