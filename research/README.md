@@ -282,4 +282,6 @@
 
 - [141 同一合成条件と遅延付き軽量bias補助](141_clone_delayed_bias_gravity.md): 140 CI全24成功、Tilt/PI clean 5.38/3.36deg・0.25g 7.42/6.89deg。JS合成96万step・62562 checks、共有10Hz clean 2.39deg、独立20Hz 4.19deg、外乱中13.70deg。10ms遅延モデル、実画像/実C++候補/実機未検証。
 
-次回: 重力方向innovation gateと初期誤差・復旧、視覚観測の並進・外れ値、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
+- [142 重力方向innovation gateと復旧・緩加速反例](142_clone_gravity_innovation.md): JS合成153.6万step・84739 checks PASS。急加速hard 2.59deg対norm 13.70deg、初期30degでは重力全棄却、緩加速は全方式同一7.87deg。soft/splitの復旧と誤重力追従のtradeoff。実画像/C++/実機未検証。
+
+次回: 重力補正から独立したgyro/visualアンカーと初期化・復旧状態分離、視覚並進・外れ値、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
