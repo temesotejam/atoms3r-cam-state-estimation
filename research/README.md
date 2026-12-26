@@ -270,4 +270,6 @@
 
 - [135 固定容量C++ IMU入口とsingle-owner履歴接続](135_clone_imu_ingress_cpp.md): 実historyと5576条件・10万send試行・ASan/UBSan PASS、欠落伝播/epoch拒否/有界drain、target lock alias・CI追加（未確認）。本番/実RTOS/実機未検証。
 
-次回: 新CI確認、独立producerと実FreeRTOS owner診断、長時間3D精度評価。基本方針は変更しない。
+- [136 独立IMU producerの実FreeRTOS周期診断](136_clone_imu_ingress_target.md): 135 CI全24成功、core0 200/400Hz→core1 200Hz replay、12/60ms停止、epoch境界、共通開始tick修正、JS 3610理想tick条件PASS。新target build/実機/本番未検証。
+
+次回: 新CI確認、長時間雑音付き3D融合対IMU単独のホスト評価、実機ログとstack余裕確認。基本方針は変更しない。
