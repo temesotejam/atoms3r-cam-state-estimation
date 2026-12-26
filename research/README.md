@@ -260,4 +260,6 @@
 
 - [130 固定容量live snapshot mailboxとreader鮮度検査](130_clone_live_snapshot_cpp.md): 129修復CI全24成功、g++/ASan/UBSan各10万書込・30万読取PASS（最小value fixture）、実ヘッダCIとIDF診断追加（未確認）。実owner/実2core/実機未検証。
 
-次回: 新CI確認、実owner公開・epoch reset連携、実2core読取診断・200Hz出力・履歴不足率・長時間3D評価。基本方針は変更しない。
+- [131 実2core live snapshotとreplay/reset診断](131_clone_live_cross_core.md): 130 CI全24成功・実host 30万読取PASS、実history/replay/mailboxをcore1→core0診断に接続、6境界＋4096 burst読書・elapsed計測を追加（未ビルド/未実行）。本番/実機未検証。
+
+次回: 新CI確認、実200Hz/1kHz周期・遅延/履歴不足率、本番owner reset/replay/publish統合、長時間3D評価。基本方針は変更しない。

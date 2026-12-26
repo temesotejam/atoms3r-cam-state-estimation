@@ -41,6 +41,138 @@ static bool liveSnapshotSmoke(){
     liveMailbox.publish(CloneLiveOutput{});
     return ok&&!liveMailbox.read(clock,5).valid();
 }
+// Cross-core live snapshot diagnostic. Synthetic gyro and logical timestamps;
+// esp_timer measures API elapsed time only, not CPU cycles or lock hold time.
+// All storage is static and never reused after a timeout or task retirement.
+static StaticTask_t liveCrossControl;
+static StackType_t liveCrossStack[4096/sizeof(StackType_t)];
+static StaticSemaphore_t liveCrossGoStorage,liveCrossDoneStorage;
+static SemaphoreHandle_t liveCrossGo=nullptr,liveCrossDone=nullptr;
+static ase::CloneLiveTargetMailbox liveCrossMailbox;
+static constexpr unsigned liveCrossCount=4096;
+static bool liveCrossTake(SemaphoreHandle_t s){
+    return xSemaphoreTake(s,pdMS_TO_TICKS(2000))==pdTRUE;
+}
+static ase::CloneLiveOutput liveCrossPattern(unsigned i){
+    ase::CloneLiveOutput v{};
+    v.epoch=3+i/64;v.revision=i;v.anchorUs=130000+i;
+    v.sampleUs=v.anchorUs+5;v.q={1,0,0,0};
+    if(i%2)v.q={0,1,0,0};
+    v.status=ase::CloneLiveStatus::ok;return v;
+}
+static bool liveCrossReject(const ase::CloneLiveRead<ase::CloneLiveOutput>& r,
+                            ase::CloneLiveReadStatus s){
+    return !r.valid()&&r.status==s&&!r.value.valid()&&!r.value.epoch&&
+        !r.value.sampleUs&&r.value.q.w==0&&r.value.q.x==0&&
+        r.value.q.y==0&&r.value.q.z==0;
+}
+static bool liveCrossCheckReplay(unsigned phase){
+    using namespace ase;
+    using R=CloneLiveReadStatus;
+    const uint64_t sample=phase<2?105000:115000;
+    const uint64_t now=sample+(phase==3?6:5);
+    const uint64_t epoch=phase<2?1:2;
+    const auto r=liveCrossMailbox.read([=](){return now;},5,phase==4?1:epoch);
+    if(phase==1||phase==5)return liveCrossReject(r,R::invalid);
+    if(phase==3)return liveCrossReject(r,R::stale);
+    if(phase==4)return liveCrossReject(r,R::epoch);
+    return r.valid()&&r.value.epoch==epoch&&r.value.revision==phase&&
+        r.value.anchorUs==sample-5000&&r.value.sampleUs==sample&&r.value.ageUs==5&&
+        std::fabs(r.value.q.w-std::cos(.0025f))<1e-6f&&
+        std::fabs(r.value.q.z-std::sin(.0025f))<1e-6f&&
+        std::fabs(r.value.q.x)<1e-6f&&std::fabs(r.value.q.y)<1e-6f;
+}
+static bool liveCrossCheckPattern(const ase::CloneLiveRead<ase::CloneLiveOutput>& r){
+    if(!r.valid())return liveCrossReject(r,ase::CloneLiveReadStatus::invalid);
+    if(r.value.revision>liveCrossCount)return false;
+    const auto v=liveCrossPattern(unsigned(r.value.revision));
+    return r.value.epoch==v.epoch&&r.value.anchorUs==v.anchorUs&&
+        r.value.sampleUs==v.sampleUs&&r.value.ageUs==200000-v.sampleUs&&
+        r.value.q.w==v.q.w&&r.value.q.x==v.q.x&&r.value.q.y==0&&r.value.q.z==0;
+}
+static void liveCrossReader(void*){
+    using namespace ase;
+    bool ok=xPortGetCoreID()==0;
+    for(unsigned phase=0;ok&&phase<6;++phase){
+        ok=liveCrossTake(liveCrossGo)&&liveCrossCheckReplay(phase);
+        if(ok)ok=xSemaphoreGive(liveCrossDone)==pdTRUE;
+    }
+    unsigned valid=0,invalid=0;
+    int64_t maxRead=0;
+    if(ok)ok=liveCrossTake(liveCrossGo);
+    for(unsigned i=0;ok&&i<liveCrossCount;++i){
+        const auto begin=esp_timer_get_time();
+        const auto r=liveCrossMailbox.read([](){return uint64_t(200000);},200000);
+        const auto elapsed=esp_timer_get_time()-begin;
+        if(elapsed>maxRead)maxRead=elapsed;
+        ok=liveCrossCheckPattern(r);
+        if(r.valid())++valid;else ++invalid;
+        // Let the idle task run on each core; no wait occurs under the mux.
+        if((i%64)==63)vTaskDelay(1);
+    }
+    if(ok)ok=xSemaphoreGive(liveCrossDone)==pdTRUE;
+    if(ok)ok=liveCrossTake(liveCrossGo);
+    if(ok){
+        const auto r=liveCrossMailbox.read([](){return uint64_t(200000);},200000);
+        ok=r.valid()&&r.value.revision==liveCrossCount&&liveCrossCheckPattern(r);
+    }
+    if(ok){
+        Serial.printf("owner_live_cross_reader valid=%u invalid=%u max_read_elapsed_us=%lld\n",
+            valid,invalid,static_cast<long long>(maxRead));
+        (void)xSemaphoreGive(liveCrossDone);
+    }
+    // No mailbox or semaphore access after the final acknowledgement.
+    vTaskDelete(nullptr);
+}
+static bool liveCrossSmoke(){
+    using namespace ase;
+    if(xPortGetCoreID()!=1)return false;
+    liveCrossGo=xSemaphoreCreateBinaryStatic(&liveCrossGoStorage);
+    liveCrossDone=xSemaphoreCreateBinaryStatic(&liveCrossDoneStorage);
+    if(!liveCrossGo||!liveCrossDone||
+       !xTaskCreateStaticPinnedToCore(liveCrossReader,"live-cross",
+          sizeof(liveCrossStack),nullptr,1,liveCrossStack,&liveCrossControl,0))return false;
+    auto step=[](){return xSemaphoreGive(liveCrossGo)==pdTRUE&&liveCrossTake(liveCrossDone);};
+    CloneGyroHistory history;
+    CloneLifecycle clock;
+    const Quat q={1,0,0,0};const Vec3 b={0,0,.2f};
+    if(!history.reset(1)||!clock.reset(1)||!clock.advance(100000)||
+       !history.push(1,100000,0,0,1.2f)||!history.push(1,105000,0,0,1.2f))return false;
+    auto publish=[&](uint64_t revision,uint64_t now){
+        const auto v=makeCloneLiveOutput(history,clock,q,b,revision,now,6000,10000);
+        liveCrossMailbox.publish(v);return v;
+    };
+    if(!publish(0,105000).valid()||!step())return false;
+    // Immediately invalidate on owner reset, before new epoch has gyro coverage.
+    liveCrossMailbox.publish(CloneLiveOutput{});
+    if(!history.reset(2)||!clock.reset(2)||!clock.advance(110000)||
+       publish(1,110000).valid()||!step())return false;
+    if(!history.push(2,110000,0,0,1.2f)||!history.push(2,115000,0,0,1.2f)||
+       !publish(2,115000).valid()||!step()||!step()||!step())return false;
+    if(!history.push(2,120000,0,0,1.2f,true))return false;
+    const auto failed=publish(5,120000);
+    if(failed.valid()||failed.historyStatus!=GyroHistoryStatus::gap||!step())return false;
+    // Independent burst exercises the real target lock on two cores. Counts
+    // are fixed, overlap/validity ratio is scheduler-dependent, not guaranteed.
+    liveCrossMailbox.publish(liveCrossPattern(0));
+    if(xSemaphoreGive(liveCrossGo)!=pdTRUE)return false;
+    int64_t maxWrite=0;
+    for(unsigned i=1;i<=liveCrossCount;++i){
+        const auto v=i%7?liveCrossPattern(i):CloneLiveOutput{};
+        const auto begin=esp_timer_get_time();
+        liveCrossMailbox.publish(v);
+        const auto elapsed=esp_timer_get_time()-begin;
+        if(elapsed>maxWrite)maxWrite=elapsed;
+        if((i%64)==0)vTaskDelay(1);
+    }
+    if(!liveCrossTake(liveCrossDone)||!step())return false;
+    Serial.printf("owner_live_cross_detail replay_cases=6 writes=%u reads=%u max_write_elapsed_us=%lld stack=%u tcb=%u sem_storage=%u mailbox=%u\n",
+        liveCrossCount,liveCrossCount,static_cast<long long>(maxWrite),
+        unsigned(sizeof(liveCrossStack)),unsigned(sizeof(liveCrossControl)),
+        unsigned(sizeof(liveCrossGoStorage)+sizeof(liveCrossDoneStorage)),
+        unsigned(sizeof(liveCrossMailbox)));
+    return true;
+}
 static bool captureSmoke(){
     ase::CloneCaptureTag t{};ase::CloneCaptureNotice n{},got{};
     return captureQueue.init()&&captureGate.readyToConfigure()&&
@@ -437,6 +569,8 @@ static void wakeSmoke(void*){
             for(;;)vTaskDelay(pdMS_TO_TICKS(1000));
         }
     }
+    const bool liveCross=liveCrossSmoke();
+    Serial.printf("owner_live_cross_smoke %s\n",liveCross?"PASS":"FAIL");
     vTaskDelete(nullptr);
 }
 void setup(){
