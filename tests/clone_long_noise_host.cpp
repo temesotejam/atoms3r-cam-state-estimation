@@ -85,11 +85,27 @@ static void residual(const CloneVisualSnapshot& pred,const CloneVisualSnapshot& 
          return z;
      }
  };
+ // 139: final bias marginal NEES (3D; no attitude gauge inversion).
+ static double biasNees(const CloneCovariance& p,const double (&e)[3]){
+     double l[3][3]={},y[3]={};
+     for(unsigned i=0;i<3;++i){
+         for(unsigned j=0;j<=i;++j){
+             double x=p.p[3+i][3+j];
+             for(unsigned k=0;k<j;++k)x-=l[i][k]*l[j][k];
+             if(i==j){assert(x>0&&std::isfinite(x));l[i][j]=std::sqrt(x);}
+             else l[i][j]=x/l[j][j];
+         }
+         double x=e[i];for(unsigned j=0;j<i;++j)x-=l[i][j]*y[j];
+         y[i]=x/l[i][i];
+     }
+     const double v=y[0]*y[0]+y[1]*y[1]+y[2]*y[2];
+     assert(std::isfinite(v));return v;
+ }
  struct Stats {
-     double sum=0,final=0,bias=0,gyro=0,gyroFinal=0,maxAngle=0;
+     double sum=0,final=0,bias=0,gyro=0,gyroFinal=0,maxAngle=0,biasNeesSum=0,biasTrace=0;
      unsigned seed=0,accept=0,skip=0,invalid=0;
  };
- static Stats run(unsigned seed,unsigned hz){
+ static Stats run(unsigned seed,unsigned hz,bool shared=false){
      constexpr uint64_t base=(uint64_t(1)<<54)+17;
      constexpr unsigned steps=12000,delay=2;
      constexpr double dt=.005,sg=.015,sb=.00031622776601683794,sv=.004363323129985824;
@@ -99,6 +115,7 @@ static void residual(const CloneVisualSnapshot& pred,const CloneVisualSnapshot& 
      CloneVisualNominal m={{1,0,0,0},{1,0,0,0},{1,0,0,0},{0,0,0}};
      Quat raw=m.current;
      DQuat truth={1,0,0,0},refTruth=truth,obsTruth=truth;
+     DQuat refNoisy=truth,obsNoisy=truth;
      CloneCovariance p{};
      for(unsigned i=0;i<3;++i)p.p[i+3][i+3]=.012f*.012f;
      CloneAtomicScratch a{};CloneUpdateScratch w{};CloneCorrection result{};
@@ -121,18 +138,29 @@ static void residual(const CloneVisualSnapshot& pred,const CloneVisualSnapshot& 
              {gf[0],gf[1],gf[2]},m.bias,float(sg*sg*dt),float(sb*sb),a));
          if(k<=steps&&k%(200/hz)==0){
              assert(!due);++frame;
+             if(shared){
+                 // One noisy orientation per frame; reuse exactly the same
+                 // frame in the next pair. Match pair marginal to first order.
+                 double v[3];for(auto& x:v)x=sv/std::sqrt(2.)*vision.normal();
+                 obsNoisy=step(truth,v[0],v[1],v[2]);
+             }
              const auto kind=clock.begin(1,frame,now,revision,1,ticket);
              assert(kind!=CloneBegin::reject);
              if(kind==CloneBegin::seed){
                  clearInactive(p,6);n=6;assert(augmentClone(p,n));n=9;
                  m.reference=m.current;refTruth=truth;
+                 if(shared)refNoisy=obsNoisy;
              }else{
                  assert(n==9&&augmentClone(p,n));n=12;m.observation=m.current;obsTruth=truth;
                  s=snapshot(ticket,m.reference,m.observation);
-                 double v[3];for(auto& x:v)x=sv*vision.normal();
-                 // Independent pair rotation error, expressed through body->camera.
-                 const auto noisy=step(obsTruth,v[0],v[1],v[2]);
-                 residual(s,snapshot(ticket,narrow(refTruth),narrow(noisy)),row);
+                 if(shared){
+                     residual(s,snapshot(ticket,narrow(refNoisy),narrow(obsNoisy)),row);
+                 }else{
+                     double v[3];for(auto& x:v)x=sv*vision.normal();
+                     // Independent pair rotation error, expressed through body->camera.
+                     const auto noisy=step(obsTruth,v[0],v[1],v[2]);
+                     residual(s,snapshot(ticket,narrow(refTruth),narrow(noisy)),row);
+                 }
                  for(auto& rr:row)for(float& x:rr)x*=float(1/(50*sv));
              }
              due=k+delay;
@@ -148,6 +176,7 @@ static void residual(const CloneVisualSnapshot& pred,const CloneVisualSnapshot& 
                  else if(status==CloneVisualCommit::invalidated)++out.invalid;
                  else assert(false);
                  assert(n==9);refTruth=obsTruth;
+                 if(shared)refNoisy=obsNoisy;
              }
              due=0;
          }
@@ -160,6 +189,9 @@ static void residual(const CloneVisualSnapshot& pred,const CloneVisualSnapshot& 
                  out.final=e*e;out.gyroFinal=er*er;
                  const double bx=m.bias.x-b[0],by=m.bias.y-b[1],bz=m.bias.z-b[2];
                  out.bias=bx*bx+by*by+bz*bz;
+                 const double be[3]={bx,by,bz};
+                 out.biasNeesSum=biasNees(p,be);
+                 for(unsigned j=3;j<6;++j)out.biasTrace+=p.p[j][j];
              }
          }
      }
@@ -172,21 +204,24 @@ static void residual(const CloneVisualSnapshot& pred,const CloneVisualSnapshot& 
  int main(){
      constexpr unsigned seeds=8,steps=12000;
      double rawReference=-1;
-     for(unsigned hz:{5u,10u,20u}){
+     for(bool shared:{false,true})for(unsigned hz:{5u,10u,20u}){
+         if(shared&&hz==5)continue; // 5Hz has no pair under current lifecycle.
          Stats all;
          for(unsigned seed=1;seed<=seeds;++seed){
-             const auto x=run(seed,hz);
+             const auto x=run(seed,hz,shared);
              all.sum+=x.sum;all.final+=x.final;all.bias+=x.bias;
              all.gyro+=x.gyro;all.gyroFinal+=x.gyroFinal;
+             all.biasNeesSum+=x.biasNeesSum;all.biasTrace+=x.biasTrace;
              all.maxAngle=std::max(all.maxAngle,x.maxAngle);
              all.seed+=x.seed;all.accept+=x.accept;all.skip+=x.skip;all.invalid+=x.invalid;
          }
          if(rawReference<0)rawReference=all.gyro;else assert(rawReference==all.gyro);
          constexpr double deg=57.29577951308232;
-         std::printf("long clone hz=%u steps=%u seed=%u accepted=%u skipped=%u invalid=%u rmse_deg=%.8g raw_rmse_deg=%.8g final_deg=%.8g raw_final_deg=%.8g bias_deg_s=%.8g max_deg=%.8g\n",
+         std::printf("long clone hz=%u steps=%u seed=%u accepted=%u skipped=%u invalid=%u rmse_deg=%.8g raw_rmse_deg=%.8g final_deg=%.8g raw_final_deg=%.8g bias_deg_s=%.8g max_deg=%.8g noise=%s bias_nees=%.8g bias_reported_norm_sd_deg_s=%.8g\n",
              hz,seeds*steps,all.seed,all.accept,all.skip,all.invalid,
              deg*std::sqrt(all.sum/(seeds*steps)),deg*std::sqrt(all.gyro/(seeds*steps)),
              deg*std::sqrt(all.final/seeds),deg*std::sqrt(all.gyroFinal/seeds),
-             deg*std::sqrt(all.bias/seeds),deg*all.maxAngle);
+             deg*std::sqrt(all.bias/seeds),deg*all.maxAngle,shared?"shared":"independent",
+             all.biasNeesSum/seeds,deg*std::sqrt(all.biasTrace/seeds));
      }
  }
