@@ -291,4 +291,6 @@
 
 - [145 回転補償視差の100/300msと再設定拒否根拠](145_clone_parallax_motion_evidence.md): V8合成6500試行・18543 checks PASS、遠距離0.25g相当の加速motion 5.8→98.8%、遠距離低速/共動全点の偽low、欠測unknown。lowを静止証明にしない。実追跡/3Dアンカー統合/C++/実機未検証。
 
-次回: 143の3Dアンカーへage/uncertainty・三値視差証拠を接続し、偽low/誤motion/欠測/初期誤差を同一条件で評価、追跡IDと独立座標履歴の契約、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
+- [146 3Dアンカーの誤差予算と三値視差veto・復旧](146_clone_anchor_budget_veto.md): V8合成307.2万step・169180 checks PASS、ramp誤再設定8/8→0/8 (motion/unknown/古いlow)、偽lowは8/8、信頼宣言で拒否、正常復旧時の誤motionで8/8拒否。予算内でも真tilt超過22.39% (clean)。実視差接続/C++/実機未検証。
+
+次回: 誤差予算の校正と独立seed coverage、複数標本再整列と再試行、145連続投影・追跡ID/epochと観測鮮度の接続、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
