@@ -262,4 +262,6 @@
 
 - [131 実2core live snapshotとreplay/reset診断](131_clone_live_cross_core.md): 130 CI全24成功・実host 30万読取PASS、実history/replay/mailboxをcore1→core0診断に接続、6境界＋4096 burst読書・elapsed計測を追加（未ビルド/未実行）。本番/実機未検証。
 
-次回: 新CI確認、実200Hz/1kHz周期・遅延/履歴不足率、本番owner reset/replay/publish統合、長時間3D評価。基本方針は変更しない。
+- [132 200Hz/1kHz周期・履歴容量と期限skip](132_clone_live_periodic_schedule.md): 131 CI全24成功、32条件・32,000読取枠のJS合成PASS、skipで公開9%削減・有効読取同数、同一sample残存と400Hz/16標本の60ms coverage不足を確認。実RTOS/本番/実機未検証。
+
+次回: 実200Hz/1kHz周期診断（tick検査、missed/鮮度/unique sample/revision/履歴不足）、本番owner統合、長時間3D評価。基本方針は変更しない。
