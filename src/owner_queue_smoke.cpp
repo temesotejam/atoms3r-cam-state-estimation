@@ -206,9 +206,18 @@ static bool periodicNext(TickType_t& previous,TickType_t period,unsigned limit,
     if(residual>s.maxLateTicks)s.maxLateTicks=residual;
     ++s.calls;return true;
 }
+// xTaskDelayUntil requires a past/current previous wake, not a future base.
+// The common start is at most 100 ticks ahead; unsigned subtraction also
+// handles a base crossing tick wrap. If already late, do not wait again.
+static void periodicWaitBase(TickType_t base){
+    auto now=xTaskGetTickCount();
+    const TickType_t ahead=base-now;
+    if(ahead&&ahead<=100)xTaskDelayUntil(&now,ahead);
+}
 static void periodicReader(void*){
     using R=ase::CloneLiveReadStatus;
     auto& s=periodicReaderStats;
+    periodicWaitBase(periodicBase);
     auto previous=periodicBase;
     if(xPortGetCoreID()==0){
         while(periodicNext(previous,pdMS_TO_TICKS(1),1000,s)){
@@ -240,6 +249,7 @@ static bool livePeriodicSmoke(){
     if(!periodicDone||!xTaskCreateStaticPinnedToCore(periodicReader,"live-periodic",
         sizeof(periodicReaderStack),nullptr,1,periodicReaderStack,&periodicReaderControl,0))return false;
     LivePeriodicStats s;
+    periodicWaitBase(periodicBase);
     auto previous=periodicBase;
     CloneGyroHistory history;CloneLifecycle clock;
     if(!history.reset(1)||!clock.reset(1))return false;
@@ -309,6 +319,7 @@ static unsigned ingressDue(unsigned rate,unsigned elapsed){
 static void ingressProducer(void* arg){
     auto& c=*static_cast<IngressTargetCase*>(arg);
     c.coreOk=xPortGetCoreID()==0;
+    periodicWaitBase(c.base);
     auto previous=c.base;
     unsigned slot=0;
     while(c.coreOk&&slot<c.rate){
@@ -358,6 +369,7 @@ static bool ingressPeriodicSmoke(IngressTargetCase& c,unsigned rate){
         if(d.dequeued==8)++capHit; // budget hit, not necessarily backlog
     };
     LivePeriodicStats schedule;
+    periodicWaitBase(c.base);
     auto previous=c.base;
     while(periodicNext(previous,5,200,schedule)){
         if(epoch==1&&unsigned(previous-c.base)>=500){
