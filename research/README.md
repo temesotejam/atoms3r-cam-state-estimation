@@ -256,4 +256,6 @@
 
 - [128 固定容量C++公開専用姿勢replay](128_clone_live_output_cpp.md): 127途中CI全24成功、実gyro履歴/nominalCandidate接続、2400条件×2 bias・欠落/鮮度/部分失敗回帰をCI追加（未実行）、snapshot64B設計。実loop/新CI/実機未検証。
 
-次回: 新CI確認、整合anchor取得・別core snapshot公開・実遅延と履歴不足率・長時間3D評価。基本方針は変更しない。
+- [129 live replay CI修復候補と別core snapshot鮮度契約](129_clone_live_snapshot_contract.md): 128 CI 23/24、host status assertion failure、anchor先行時wait分類・回復fixture追加（新CI未確認）、JS合成2772順序・208鮮度条件、期限超過150条件棄却。C++ mailbox/実loop/実機未検証。
+
+次回: 修復CI確認、固定容量snapshot mailbox・実thread回帰・読取時鮮度/epoch検査、実owner統合・履歴不足率・長時間3D評価。基本方針は変更しない。
