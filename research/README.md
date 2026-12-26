@@ -278,4 +278,6 @@
 
 - [139 長時間clone CI結果と共有frame雑音3D回帰](139_clone_long_shared_frame_noise.md): 138 CI全24成功、10Hz RMSE 3.62deg対gyro 23.71deg、20Hz 3.65deg。共有frame雑音2条件・bias NEESを実C++回帰に追加（新CI未確認）。実画像/実機未検証。
 
-次回: 139新CI確認、同一重力PI/軽量bias候補との比較、観測遅延・並進外乱評価、実機ログとstack余裕確認。基本方針は変更しない。
+- [140 共有frame長時間結果と同一gyro重力基準](140_clone_gravity_baselines.md): 139 CI全24成功、共有10/20Hz RMSE 1.35/2.05deg・bias NEES 0.76/0.63。実Tiltと適応PIの同一gyro比較、水平0.25g外乱を既存C++回帰へ追加（新CI未確認）。実画像/実機未検証。
+
+次回: 140 CI確認、同一gyro/accel/visionによる軽量bias補助比較、視覚観測の並進・外れ値・遅延評価、実機ログとstack余裕確認。基本方針は変更しない。
