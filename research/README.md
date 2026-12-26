@@ -266,4 +266,6 @@
 
 - [133 実FreeRTOS有限周期live診断](133_clone_live_periodic_target.md): g++ slot helper 240400条件PASS、実history/replay/mailboxの200Hz/1kHz別core診断、期限skip・鮮度・履歴・同一sampleの集計を追加（target未ビルド/未実行）。本番/実機未検証。
 
-次回: 133 CI確認、独立IMU acquisitionと本番owner統合、長時間3D精度評価。基本方針は変更しない。
+- [134 独立IMU acquisitionと有界入口queue](134_clone_imu_ingress.md): 133 CI全24成功、6400合成条件＋欠落2条件、400Hzの1標本欠落を連番で検出、queue容量とdrain予算の復旧比較。C++/実RTOS/実機未検証。
+
+次回: 固定容量C++ ingressとsingle owner history接続・独立取得診断、長時間3D精度評価。基本方針は変更しない。
