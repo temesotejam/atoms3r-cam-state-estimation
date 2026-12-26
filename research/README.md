@@ -284,4 +284,6 @@
 
 - [142 重力方向innovation gateと復旧・緩加速反例](142_clone_gravity_innovation.md): JS合成153.6万step・84739 checks PASS。急加速hard 2.59deg対norm 13.70deg、初期30degでは重力全棄却、緩加速は全方式同一7.87deg。soft/splitの復旧と誤重力追従のtradeoff。実画像/C++/実機未検証。
 
-次回: 重力補正から独立したgyro/visualアンカーと初期化・復旧状態分離、視覚並進・外れ値、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
+- [143 独立gyro/visual-biasアンカーと明示静止初期化](143_clone_gravity_anchor.md): JS合成172.8万step・95336 checks PASS、ramp RMSE 7.87→4.68deg、clean誤棄却7.26%、欠測時のanchor driftと初期30deg全棄却を確認。明示静止初期化で5s tilt 0.37deg。実画像/C++/実機未検証。
+
+次回: アンカーage・再設定条件と誤再設定反例、静止宣言誤り・視覚並進外れ値、軽量bias補助の同一C++比較、実機ログとstack余裕確認。基本方針は変更しない。
