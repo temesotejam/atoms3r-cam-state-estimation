@@ -9,6 +9,7 @@
 #include "clone_publisher_guard_freertos.hpp"
 #include "clone_stop_integration.hpp"
 #include "clone_live_snapshot_freertos.hpp"
+#include "clone_periodic_slot.hpp"
 #include <esp_idf_version.h>
 #include <esp_timer.h>
 #include <freertos/semphr.h>
@@ -172,6 +173,116 @@ static bool liveCrossSmoke(){
         unsigned(sizeof(liveCrossGoStorage)+sizeof(liveCrossDoneStorage)),
         unsigned(sizeof(liveCrossMailbox)));
     return true;
+}
+// Finite 1s periodic test, independent of the burst test above.
+// Synthetic gyro is sampled by the publisher itself (not an independent IMU).
+// A missed publisher slot therefore also removes a synthetic gyro sample.
+struct LivePeriodicStats {
+    unsigned calls=0,skipped=0,valid=0,stale=0,invalid=0,history=0,other=0;
+    unsigned repeated=0,newSample=0,newRevision=0,maxLateTicks=0;
+    uint64_t maxAge=0,maxElapsed=0,lastSample=0,lastRevision=0;
+};
+static ase::CloneLiveTargetMailbox periodicMailbox;
+static StaticTask_t periodicReaderControl;
+static StackType_t periodicReaderStack[4096/sizeof(StackType_t)];
+static StaticSemaphore_t periodicDoneStorage;
+static SemaphoreHandle_t periodicDone=nullptr;
+static TickType_t periodicBase=0;
+static LivePeriodicStats periodicReaderStats;
+static uint64_t periodicNow(){return uint64_t(esp_timer_get_time());}
+static void periodicMax(uint64_t& x,uint64_t y){if(y>x)x=y;}
+static bool periodicNext(TickType_t& previous,TickType_t period,unsigned limit,
+                         LivePeriodicStats& s){
+    if(s.calls+s.skipped>=limit)return false;
+    xTaskDelayUntil(&previous,period);
+    const TickType_t late=xTaskGetTickCount()-previous;
+    const auto slot=ase::clonePeriodicSlot(uint32_t(late),uint32_t(period),
+                                           limit-s.calls-s.skipped);
+    s.skipped+=slot.skipped;
+    previous+=TickType_t(slot.skipped)*period;
+    if(!slot.execute)return false;
+    const unsigned residual=unsigned(late-TickType_t(slot.skipped)*period);
+    if(residual>s.maxLateTicks)s.maxLateTicks=residual;
+    ++s.calls;return true;
+}
+static void periodicReader(void*){
+    using R=ase::CloneLiveReadStatus;
+    auto& s=periodicReaderStats;
+    auto previous=periodicBase;
+    if(xPortGetCoreID()==0){
+        while(periodicNext(previous,pdMS_TO_TICKS(1),1000,s)){
+            const auto begin=periodicNow();
+            const auto r=periodicMailbox.read(periodicNow,10000,1);
+            periodicMax(s.maxElapsed,periodicNow()-begin);
+            if(r.valid()){
+                ++s.valid;periodicMax(s.maxAge,r.value.ageUs);
+                if(s.lastSample==r.value.sampleUs)++s.repeated;else ++s.newSample;
+                if(s.lastRevision!=r.value.revision)++s.newRevision;
+                s.lastSample=r.value.sampleUs;s.lastRevision=r.value.revision;
+            }else if(r.status==R::stale)++s.stale;
+            else if(r.status==R::invalid)++s.invalid;
+            else ++s.other;
+        }
+    }
+    (void)xSemaphoreGive(periodicDone);
+    vTaskDelete(nullptr); // no further access to shared stats/storage
+}
+static bool livePeriodicSmoke(){
+    using namespace ase;
+    // This diagnostic is intentionally unsupported on coarse tick builds.
+    if(configTICK_RATE_HZ!=1000||sizeof(TickType_t)!=4||xPortGetCoreID()!=1){
+        Serial.printf("owner_live_periodic UNSUPPORTED tick_hz=%u\n",unsigned(configTICK_RATE_HZ));
+        return false;
+    }
+    periodicDone=xSemaphoreCreateBinaryStatic(&periodicDoneStorage);
+    periodicBase=xTaskGetTickCount()+pdMS_TO_TICKS(100);
+    if(!periodicDone||!xTaskCreateStaticPinnedToCore(periodicReader,"live-periodic",
+        sizeof(periodicReaderStack),nullptr,1,periodicReaderStack,&periodicReaderControl,0))return false;
+    LivePeriodicStats s;
+    auto previous=periodicBase;
+    CloneGyroHistory history;CloneLifecycle clock;
+    if(!history.reset(1)||!clock.reset(1))return false;
+    uint64_t origin=0;bool injected1=false,injected2=false;
+    while(periodicNext(previous,pdMS_TO_TICKS(5),200,s)){
+        const auto begin=periodicNow();
+        // Warm start with explicitly synthetic historical samples; thereafter
+        // sample only on actual execution. No fabricated samples after stalls.
+        if(!origin){
+            if(begin<=35000)return false;
+            origin=begin-35000;
+            for(unsigned i=0;i<7;++i)
+                if(!history.push(1,origin+5000*i,0,0,1.2f))return false;
+        }
+        if(!history.push(1,begin,0,0,1.2f)||!clock.advance(begin-35000))return false;
+        const float a=float(begin-35000-origin)*.5e-6f;
+        const Quat q={std::cos(a),0,0,std::sin(a)};
+        const Vec3 bias={0,0,.2f};
+        const auto v=makeCloneLiveOutput(history,clock,q,bias,s.calls,periodicNow(),7000,10000);
+        periodicMailbox.publish(v); // publish failures too
+        periodicMax(s.maxElapsed,periodicNow()-begin);
+        if(v.valid())++s.valid;
+        else if(v.status==CloneLiveStatus::history)++s.history;
+        else if(v.status==CloneLiveStatus::stale_sample)++s.stale;
+        else ++s.other;
+        // Inject two bounded task stalls, without busy-waiting or logging.
+        if(!injected1&&s.calls+s.skipped>=60){injected1=true;vTaskDelay(pdMS_TO_TICKS(12));}
+        if(!injected2&&s.calls+s.skipped>=120){injected2=true;vTaskDelay(pdMS_TO_TICKS(12));}
+    }
+    if(xSemaphoreTake(periodicDone,pdMS_TO_TICKS(2000))!=pdTRUE)return false;
+    const auto& r=periodicReaderStats;
+    Serial.printf("owner_live_periodic_pub tick_hz=%u calls=%u skipped=%u valid=%u history=%u stale=%u other=%u max_residual_ticks=%u max_elapsed_us=%llu\n",
+        unsigned(configTICK_RATE_HZ),s.calls,s.skipped,s.valid,s.history,s.stale,s.other,
+        s.maxLateTicks,static_cast<unsigned long long>(s.maxElapsed));
+    Serial.printf("owner_live_periodic_read calls=%u skipped=%u valid=%u stale=%u invalid=%u other=%u repeated=%u new_sample=%u new_revision=%u max_age_us=%llu max_residual_ticks=%u max_elapsed_us=%llu stack=%u\n",
+        r.calls,r.skipped,r.valid,r.stale,r.invalid,r.other,r.repeated,r.newSample,r.newRevision,
+        static_cast<unsigned long long>(r.maxAge),r.maxLateTicks,
+        static_cast<unsigned long long>(r.maxElapsed),unsigned(sizeof(periodicReaderStack)));
+    // Structural checks only: real-time rates/latency are measurements, not
+    // unconditional guarantees. Initial invalid reads are counted separately.
+    return s.calls+s.skipped==200&&r.calls+r.skipped==1000&&
+        s.valid+s.history+s.stale+s.other==s.calls&&
+        r.valid+r.stale+r.invalid+r.other==r.calls&&r.newSample+r.repeated==r.valid&&
+        s.valid>0&&r.valid>0&&r.maxAge<=10000&&r.other==0&&injected1&&injected2;
 }
 static bool captureSmoke(){
     ase::CloneCaptureTag t{};ase::CloneCaptureNotice n{},got{};
@@ -571,6 +682,8 @@ static void wakeSmoke(void*){
     }
     const bool liveCross=liveCrossSmoke();
     Serial.printf("owner_live_cross_smoke %s\n",liveCross?"PASS":"FAIL");
+    const bool periodic=livePeriodicSmoke();
+    Serial.printf("owner_live_periodic_smoke %s\n",periodic?"PASS":"FAIL");
     vTaskDelete(nullptr);
 }
 void setup(){
