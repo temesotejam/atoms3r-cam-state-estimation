@@ -25,6 +25,8 @@ static uint32_t rng=0x128cafe;
 static uint32_t rnd(){rng=rng*1664525u+1013904223u;return rng;}
 static float sym(float scale){return scale*(float(rnd()%20001)/10000.f-1.f);}
 static void invalid(const CloneLiveOutput& v,S s,H h=H::ok){
+    if(v.valid()||v.status!=s||v.historyStatus!=h)
+        std::fprintf(stderr,"live invalid expected %d/%d got %d/%d\n",int(s),int(h),int(v.status),int(v.historyStatus));
     assert(!v.valid()&&v.status==s&&v.historyStatus==h);
     assert(!v.epoch&&!v.revision&&!v.anchorUs&&!v.sampleUs&&!v.ageUs);
     assert(v.q.w==0&&v.q.x==0&&v.q.y==0&&v.q.z==0);
@@ -105,6 +107,11 @@ int main(){
     invalid(run(base+120000),S::history,H::stale);
     assert(clock.advance(base+120001));
     invalid(run(base+120001),S::history,H::wait);
+    assert(clock.time()==base+120001);
+    // A real new IMU sample closes the anchor coverage gap without a reset.
+    assert(h.push(7,base+125000,0,0,0));
+    const auto recovered=run(base+125000);
+    assert(recovered.valid()&&recovered.anchorUs==base+120001&&recovered.sampleUs==base+125000);
     assert(clock.time()==base+120001);
     std::printf("2400 replay pairs, bias change cases %u, max discrete double error %.9g rad, output %zu B\n",changed,worst,sizeof(CloneLiveOutput));
 }
