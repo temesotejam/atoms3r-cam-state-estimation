@@ -272,4 +272,6 @@
 
 - [136 独立IMU producerの実FreeRTOS周期診断](136_clone_imu_ingress_target.md): 135 CI全24成功、core0 200/400Hz→core1 200Hz replay、12/60ms停止、epoch境界、共通開始tick修正、JS 3610理想tick条件PASS。新target build/実機/本番未検証。
 
-次回: 新CI確認、長時間雑音付き3D融合対IMU単独のホスト評価、実機ログとstack余裕確認。基本方針は変更しない。
+- [137 長時間3D姿勢と軽量相対回転bias補助](137_clone_long_bias_feedback.md): 136 CI全24成功、V8合成16 seed×60s×4方式×2条件・153.6万step・7810 checks、clean 5Hz RMSE 2.34deg対IMU 4.70deg、20Hz bias悪化反例。既存clone EKF/実画像/実機未検証。
+
+次回: 実C++ clone EKFの長時間雑音付き回帰と同一IMU基準比較、bias感度・遅延・共有frame相関・並進外乱評価。実機ログとstack余裕確認。基本方針は変更しない。
