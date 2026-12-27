@@ -321,4 +321,6 @@
 
 - [160 C++温度校正rebaseの局所preflightと境界seed](160_gyro_thermal_rebase_cpp.md): 実header blob一致、g++/ASan+UBSan各3744成功・22467拒否検査PASS、最大角速度差5.96e-8rad/s、PC履歴784B維持、旧epoch/旧時刻拒否と1点seed。全owner transaction/CI/実機未検証。
 
-次回: 局所rebaseとowner/clock/ingress/mailboxの全体commit、旧ticket drain、温度/視覚同時欠測、実nominal kernel比較、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
+- [161 温度校正rebaseと実owner transactionの接続候補](161_gyro_thermal_owner_rebase.md): V8独立契約576条件/1154 checks PASS、固定history stage→owner reset→残差/revision確定、C++回帰128条件追加（未実行）、producer/ingress/公開/CI/実機未検証。
+
+次回: C++回帰実行、温度付きIMU ingress、producer停止ACKとgate再開、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
