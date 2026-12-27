@@ -323,4 +323,6 @@
 
 - [161 温度校正rebaseと実owner transactionの接続候補](161_gyro_thermal_owner_rebase.md): V8独立契約576条件/1154 checks PASS、固定history stage→owner reset→残差/revision確定、C++回帰128条件追加（未実行）、producer/ingress/公開/CI/実機未検証。
 
-次回: C++回帰実行、温度付きIMU ingress、producer停止ACKとgate再開、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [162 温度付きIMU入口とrebase後の先頭・末尾欠落](162_gyro_thermal_imu_ingress.md): 実history blob一致、g++/ASan+UBSan各768条件・3072区間PASS、先頭381/末尾384欠落条件、PC record64B・ingress16B。実FIFO/stop ACK/161回帰/CI/実機未検証。
+
+次回: 161 C++回帰実行、温度付き固定FIFO、停止ACK nonce/最終取得時刻と再開時欠落管理、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
