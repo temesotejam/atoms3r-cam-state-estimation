@@ -325,4 +325,6 @@
 
 - [162 温度付きIMU入口とrebase後の先頭・末尾欠落](162_gyro_thermal_imu_ingress.md): 実history blob一致、g++/ASan+UBSan各768条件・3072区間PASS、先頭381/末尾384欠落条件、PC record64B・ingress16B。実FIFO/stop ACK/161回帰/CI/実機未検証。
 
-次回: 161 C++回帰実行、温度付き固定FIFO、停止ACK nonce/最終取得時刻と再開時欠落管理、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [163 温度付き固定FIFOと停止ACK境界](163_gyro_thermal_stop_fifo.md): g++/ASan+UBSan各561条件・3077 checks・10万送信試行PASS（独立fixture）、PC queue1072B/fence24B/ACK32B、nonce/epoch/末尾時刻照合。実thermal ingress/161回帰/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、新FIFOの実thermal ingress接続回帰、停止ACK実同期・timeout/park/再開broken、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
