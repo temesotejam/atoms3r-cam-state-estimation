@@ -313,4 +313,6 @@
 
 - [156 温度ZOH履歴と遅延replay整合性](156_gyro_thermal_history_replay.md): V8合成2400条件・8273 checks PASS、温度段差の区間左保持と最新温度再適用・端点補間比較、epoch/rebase/staleの契約。C++/長時間同時欠測/実機未検証。
 
-次回: 実C++温度履歴adapter、fresh期限境界、校正epochのowner/worker整合、温度/視覚同時欠測、同一C++比較と実機ログ。基本方針は変更しない。
+- [157 固定容量C++温度ZOH履歴と区間鮮度preflight](157_gyro_thermal_history_cpp.md): g++/ASan+UBSan各5000積分・20000鮮度条件・15失敗位置PASS、PC sizeof 784B、厳格拒否/許容継続と温度/gyro欠落分離。独立候補、実owner/CI/実機未検証。
+
+次回: 実live/atomic/ingressとの同一C++比較、校正epoch/rebase/旧ticket、温度/視覚同時欠測、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
