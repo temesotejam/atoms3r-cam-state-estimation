@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include <cstdint>
+#include <limits>
 namespace ase {
 // Independent candidate; single owner, rad/s, monotonic microseconds.
 // observed==0 means no temperature yet: correction must be zero.
@@ -68,6 +69,35 @@ public:
         if(!epoch_||epoch!=epoch_)return S::epoch;
         if(count_<2)return S::count;
         stamp=at(count_-1).t;return S::ok;
+    }
+    // Owner-only local commit: caller has quiesced producers/visual dispatch,
+    // drained old tickets and committed q/P to exactly boundary in old epoch.
+    // New correction must be evaluated at the SAME physical temperature read.
+    // No q/P/quality changes here; global owner transaction is separate.
+    bool rebaseAtLatest(uint64_t oldEpoch,uint64_t newEpoch,uint64_t boundary,
+                       uint64_t maxAge,ThermalBiasSample replacement,
+                       float (&residual)[3],float maxRateJump){
+        if(!oldEpoch||oldEpoch!=epoch_||newEpoch<=oldEpoch||count_<2||
+           !maxAge||!std::isfinite(maxRateJump)||maxRateJump<0.f)return false;
+        Sample seed=at(count_-1);
+        if(seed.t!=boundary||seed.broken||!seed.thermal.observed||
+           boundary-seed.thermal.observed>maxAge||replacement.observed!=seed.thermal.observed)return false;
+        float next[3];
+        for(unsigned j=0;j<3;++j){
+            if(!std::isfinite(residual[j])||!std::isfinite(replacement.b[j]))return false;
+            const double r=double(residual[j])+double(seed.thermal.b[j])-double(replacement.b[j]);
+            if(!std::isfinite(r)||std::fabs(r)>double(std::numeric_limits<float>::max()))return false;
+            next[j]=float(r);
+            const float before=(seed.w[j]-seed.thermal.b[j])-residual[j];
+            const float after=(seed.w[j]-replacement.b[j])-next[j];
+            if(!std::isfinite(before)||!std::isfinite(after)||
+               std::fabs(double(before)-double(after))>maxRateJump)return false;
+        }
+        // All rejection paths above; no callback or fallible operation below.
+        // Same raw gyro/time and temperature observation, new model and epoch.
+        seed.thermal=replacement;data_[0]=seed;epoch_=newEpoch;head_=0;count_=1;
+        for(unsigned j=0;j<3;++j)residual[j]=next[j];
+        return true;
     }
     // Strict mode rejects any stale/missing interval before callbacks. Permissive
     // mode continues with held/zero correction and reports worst requested quality.
