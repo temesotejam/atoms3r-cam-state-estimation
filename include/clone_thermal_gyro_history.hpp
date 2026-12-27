@@ -64,6 +64,11 @@ public:
         if(count_==16)head_=(head_+1)%16;else ++count_;
         return true;
     }
+    ThermalHistoryStatus latestTime(uint64_t epoch,uint64_t& stamp) const {
+        if(!epoch_||epoch!=epoch_)return S::epoch;
+        if(count_<2)return S::count;
+        stamp=at(count_-1).t;return S::ok;
+    }
     // Strict mode rejects any stale/missing interval before callbacks. Permissive
     // mode continues with held/zero correction and reports worst requested quality.
     // Zero length is a no-op with quality none, not a fresh observation.
