@@ -327,4 +327,6 @@
 
 - [163 温度付き固定FIFOと停止ACK境界](163_gyro_thermal_stop_fifo.md): g++/ASan+UBSan各561条件・3077 checks・10万送信試行PASS（独立fixture）、PC queue1072B/fence24B/ACK32B、nonce/epoch/末尾時刻照合。実thermal ingress/161回帰/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、新FIFOの実thermal ingress接続回帰、停止ACK実同期・timeout/park/再開broken、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [164 実thermal FIFO/ingress/history接続と再開gap反例](164_gyro_thermal_stop_ingress.md): 既存3 header blob一致、g++/ASan+UBSan各4608条件・16440区間・再開120条件PASS、ready1920中gap1914、brokenなし51/60誤受理・明示broken60/60棄却。161/実RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、停止ACK実同期・timeout/park、再開brokenと公開品質sticky管理、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
