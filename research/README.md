@@ -317,4 +317,6 @@
 
 - [158 温度履歴の公開replayとanchor品質継承](158_gyro_thermal_live_output.md): 実history/tilt＋独立指数step、g++/ASan+UBSan各1792条件と境界/失敗PASS、単軸解析差3.30e-9rad、PC出力72B・履歴784B、欠測anchorをfreshで上書きしない。実nominal/atomic/ingress/CI/実機未検証。
 
-次回: 実nominal kernelとbaselineの同一C++比較、atomic/ingress/mailboxとの接続、校正epoch/rebase/旧ticket、温度/視覚同時欠測、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
+- [159 温度校正変更の残差bias rebaseとepoch境界](159_gyro_thermal_epoch_rebase.md): V8合成2688条件・13449 checks PASS、200Hz/2deg/s混在旧履歴最大0.14deg、正しい分割1e-10deg以内、傾き変化の60s反例6deg。旧ticket drain/境界seed契約。実C++/実機未検証。
+
+次回: 実nominal kernelとbaselineの同一C++比較、校正rebase preflightとepoch/旧ticket drainのC++接続、温度/視覚同時欠測、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
