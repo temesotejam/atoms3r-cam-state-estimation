@@ -309,4 +309,6 @@
 
 - [154 BMI270温度取得経路と温度係数の独立評価](154_gyro_temperature_calibration.md): 固定M5Unified無効値未検査、V8合成448試行・5376000評価標本、20K終端RMSE 16.137→0.561deg、校正汚染/欠測/非線形反例。固定軸モデル、3D/C++/実機未検証。
 
-次回: 温度取得single owner/epoch/鮮度、残差biasと3D長時間温度補正の統合、視覚欠測、窓欠測/epoch/retry、同一C++比較、実機ログ。基本方針は変更しない。
+- [155 温度補正と視覚残差biasの3D統合](155_gyro_thermal_residual_fusion.md): V8合成320走行・384万step・19847 checks PASS、通常SO3 RMSE 視覚1.315→残差統合.398deg、二重補正3.189deg、欠測/係数変化/温度一定対照。C++/実機未検証。
+
+次回: 温度補正済みgyro履歴と遅延replay、校正epoch切替、温度/視覚同時欠測、窓欠測/再試行、同一C++比較と実機ログ。基本方針は変更しない。
