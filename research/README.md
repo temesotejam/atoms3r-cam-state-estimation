@@ -311,4 +311,6 @@
 
 - [155 温度補正と視覚残差biasの3D統合](155_gyro_thermal_residual_fusion.md): V8合成320走行・384万step・19847 checks PASS、通常SO3 RMSE 視覚1.315→残差統合.398deg、二重補正3.189deg、欠測/係数変化/温度一定対照。C++/実機未検証。
 
-次回: 温度補正済みgyro履歴と遅延replay、校正epoch切替、温度/視覚同時欠測、窓欠測/再試行、同一C++比較と実機ログ。基本方針は変更しない。
+- [156 温度ZOH履歴と遅延replay整合性](156_gyro_thermal_history_replay.md): V8合成2400条件・8273 checks PASS、温度段差の区間左保持と最新温度再適用・端点補間比較、epoch/rebase/staleの契約。C++/長時間同時欠測/実機未検証。
+
+次回: 実C++温度履歴adapter、fresh期限境界、校正epochのowner/worker整合、温度/視覚同時欠測、同一C++比較と実機ログ。基本方針は変更しない。
