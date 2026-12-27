@@ -319,4 +319,6 @@
 
 - [159 温度校正変更の残差bias rebaseとepoch境界](159_gyro_thermal_epoch_rebase.md): V8合成2688条件・13449 checks PASS、200Hz/2deg/s混在旧履歴最大0.14deg、正しい分割1e-10deg以内、傾き変化の60s反例6deg。旧ticket drain/境界seed契約。実C++/実機未検証。
 
-次回: 実nominal kernelとbaselineの同一C++比較、校正rebase preflightとepoch/旧ticket drainのC++接続、温度/視覚同時欠測、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
+- [160 C++温度校正rebaseの局所preflightと境界seed](160_gyro_thermal_rebase_cpp.md): 実header blob一致、g++/ASan+UBSan各3744成功・22467拒否検査PASS、最大角速度差5.96e-8rad/s、PC履歴784B維持、旧epoch/旧時刻拒否と1点seed。全owner transaction/CI/実機未検証。
+
+次回: 局所rebaseとowner/clock/ingress/mailboxの全体commit、旧ticket drain、温度/視覚同時欠測、実nominal kernel比較、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
