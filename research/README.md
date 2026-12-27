@@ -315,4 +315,6 @@
 
 - [157 固定容量C++温度ZOH履歴と区間鮮度preflight](157_gyro_thermal_history_cpp.md): g++/ASan+UBSan各5000積分・20000鮮度条件・15失敗位置PASS、PC sizeof 784B、厳格拒否/許容継続と温度/gyro欠落分離。独立候補、実owner/CI/実機未検証。
 
-次回: 実live/atomic/ingressとの同一C++比較、校正epoch/rebase/旧ticket、温度/視覚同時欠測、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
+- [158 温度履歴の公開replayとanchor品質継承](158_gyro_thermal_live_output.md): 実history/tilt＋独立指数step、g++/ASan+UBSan各1792条件と境界/失敗PASS、単軸解析差3.30e-9rad、PC出力72B・履歴784B、欠測anchorをfreshで上書きしない。実nominal/atomic/ingress/CI/実機未検証。
+
+次回: 実nominal kernelとbaselineの同一C++比較、atomic/ingress/mailboxとの接続、校正epoch/rebase/旧ticket、温度/視覚同時欠測、CI/ESP32ビルドと実機ログ。基本方針は変更しない。
