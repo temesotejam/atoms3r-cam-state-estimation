@@ -335,4 +335,6 @@
 
 - [167 通常advance間の有効姿勢保持と鮮度・失効境界](167_gyro_thermal_publish_availability.md): V8合成1920条件・192000 reader slots・472140 checks PASS、400Hz/1.5msで現行40%→保持100%（10ms期限）、D>=Tの全棄却反例、gap/strict/failure失効。C++/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、保持候補の別APIと実ThermalQuality/owner/payload接続、失効/旧copy競合、期限skip、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [168 独立完了snapshotと有界coalescing](168_gyro_thermal_publish_coalescing.md): V8合成3600条件・144万読取・1575488 checks PASS、400Hz/C2.6ms/P5msで最新0→完了100%・200Hz公開・片core52%仮定、gap/rebase旧世代拒否。canonical全標本処理を前提、C++/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、167保持APIと実ThermalQuality/owner/payload接続、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
