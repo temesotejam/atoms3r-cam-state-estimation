@@ -345,4 +345,6 @@
 
 - [172 温度補正済み端点角速度の実history accessor](172_gyro_thermal_endpoint_rate_cpp.md): 元header blob一致、g++/ASan+UBSan各480条件PASS、10成功/470拒否でout不変、温度境界/zero-length/rebase/1点seed、PC endpoint40B/history784B不変。実snapshot/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、167保持APIと実ThermalQuality/owner/payload接続、172端点accessorと同時刻補正角速度immutable snapshotと170候補接続・温度境界回帰・cycle測定・B/A実同定、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [173 同時刻pose/rate snapshotと利用時検証C++](173_gyro_thermal_pose_snapshot_cpp.md): 実5依存blob一致、g++/ASan+UBSan各336条件PASS、4採用/332拒否、温度期限境界と旧ticket拒否、PC snapshot96B/prediction72B。exact-ticketのみ、保持/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、173 gyro期限単独・partial axis・同一ticket payload所有権、167保持APIと実ThermalQuality/owner/payload接続（失敗barrier）、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
