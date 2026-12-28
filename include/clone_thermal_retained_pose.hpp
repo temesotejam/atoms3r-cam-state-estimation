@@ -17,6 +17,19 @@ RetainedPublish buildAndPublishRetainedThermalPose(ThermalPoseSlot& slot,
             anchorQuality,now,maxGap,maxGyroAge,maxThermalAge,step,s);
     });
 }
+// Clock-injected variant: clock() returns signed int64_t monotonic us.
+// Retains the synchronous owner contract; no independent late-completion path.
+template<class Clock,class Step>
+RetainedPublish buildAndPublishTimedRetainedThermalPose(ThermalPoseSlot& slot,
+    const CloneThermalGyroHistory& history,PoseQualityTicket ticket,
+    uint64_t anchorUs,Quat anchor,Vec3 residual,ThermalQuality anchorQuality,
+    uint64_t maxGap,uint64_t maxGyroAge,uint64_t maxThermalAge,Clock clock,Step step){
+    return slot.buildAndPublishTimed(ticket,clock,[&](const CloneThermalQualityLatch& exact,
+        uint64_t begin,ThermalPoseSnapshot& s){
+        return buildThermalPoseSnapshot(history,exact,ticket,anchorUs,anchor,residual,
+            anchorQuality,begin,maxGap,maxGyroAge,maxThermalAge,step,s);
+    });
+}
 // A serialized convenience function, NOT an atomic actuator commitment.
 // Retained authorization comes from the private slot, not the exact-current
 // latch (which rejects the older sample after a normal advance).
