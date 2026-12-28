@@ -361,4 +361,6 @@
 
 - [180 owner寿命nonce・時計domain・旧producer隔離](180_gyro_thermal_owner_lifetime.md): V8合成810 envelope＋128停止条件・2622 checks PASS、同一boot再構築旧ID誤受理45→0、別boot owner ID再利用45件はdomain追加で0、再stamp反例・退役証明分離。C++/RTOS/CI/実機未検証。
 
-次回: 固定容量owner lifetime envelope/allocatorと実record/ACK/snapshot preflight、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [181 同一bootのowner寿命handle・固定容量envelope C++](181_gyro_thermal_owner_lifetime_cpp.md): g++/ASan+UBSan各1734 fixture条件・65025狭幅counter照合PASS、旧ID callback拒否1638/1638、PC envelope +8B/counter8B、実型mode未ビルド・再stamp/counter再構築反例。実ingress/fence/slot・RTOS/CI/実機未検証。
+
+次回: 実型envelopeビルドと実record/ACK/gap/snapshot preflight状態不変回帰、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
