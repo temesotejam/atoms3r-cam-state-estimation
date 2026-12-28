@@ -353,4 +353,6 @@
 
 - [176 実snapshot builder・保持slot・外挿の接続](176_gyro_thermal_retained_pose_integration.md): 実依存8 blob一致、g++/ASan+UBSan各2400条件PASS、360予測成功（advance/旧ticket後168）、予算拒否96で元pose保持、PC実slot144B。実nominal/RTOS/CI/実機未検証。
 
-次回: owner寿命nonce/旧producer隔離、実完了時刻で再検査・duplicate preflight、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [177 実完了時計の鮮度再検査とduplicate preflight](177_gyro_thermal_completion_clock.md): V8合成12096条件・72576 checks PASS、完了不適合586→0、builder 10584→3024、時計逆行432/432失効。C++/RTOS/CI/実機未検証。
+
+次回: 177 clock注入C++ adapter・preflightと176回帰、owner寿命nonce/旧producer隔離、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
