@@ -349,4 +349,6 @@
 
 - [174 完了姿勢保持認可と計算失敗barrier C++](174_gyro_thermal_retained_latch_cpp.md): 実latch blob一致、g++/ASan+UBSan各3360条件PASS、98採用・単純世代判定の再認可5条件全拒否、PC latch40→48B。payload/RTOS/CI/実機未検証。
 
-次回: 174保持認可と173の不変payload不可分publish・gyro期限単独・partial axis・同一ticket異payload・owner再生成/旧copy隔離、161 C++回帰実行、168独立snapshotの不変性・コピー負荷、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [175 完了姿勢payloadの私有slotと独立期限C++](175_gyro_thermal_retained_slot_cpp.md): 実166/174 blob一致、g++/ASan+UBSan各1296条件PASS、216採用・duplicate108/108拒否・copy改変隔離、PC fixture96B/slot144B。実173型builder/owner寿命/RTOS/CI/実機未検証。
+
+次回: 175実173型・builder/外挿接続、温度観測時刻のずれ、owner寿命nonce/旧producer隔離、161 C++回帰実行、168独立snapshotのcoalescing・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
