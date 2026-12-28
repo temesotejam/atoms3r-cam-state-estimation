@@ -369,4 +369,6 @@
 
 - [184 旧ownerの完了・独立gapと現行保持姿勢の隔離](184_gyro_thermal_owner_pose_slot.md): 実4 header blob一致、g++/ASan+UBSan各432条件PASS、裸旧event432誤受理→旧完了576/旧gap288全拒否、現行288保存/144期限失効、PC fixture snapshot96→104B。実snapshot型/RTOS/CI/実機未検証。
 
-次回: 181 real modeおよび184実snapshot型ビルド、実prediction copyの使用時認可/失効競合、183のpark証明・旧queue退役と再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [185 保持予測コピーの利用時認可と遅延誤差予算](185_gyro_thermal_prediction_use.md): V8合成3840条件・3120発行・12480単軸真値比較、ownerのみ誤受理2216→ticket/期限/遅延予算で0、採用512・正常advance256、check後gap反例512。実C++/RTOS/CI/実機未検証。
+
+次回: 181 real modeおよび184実snapshot型ビルド、185利用時認可C++とcommit線形化、183のpark証明・旧queue退役と再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
