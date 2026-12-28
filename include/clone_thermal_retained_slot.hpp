@@ -45,6 +45,17 @@ public:
         slot_=*candidate;
         return RetainedPublish::stored;
     }
+    // Synchronous trusted builder: uses this slot's exact latch, not a second
+    // mirrored latch. No reentry/mutation by callback; no reference may escape.
+    // Rejected old tickets do not run the builder. Current failures consume
+    // the completion through publish(), including freshness/quality checks.
+    template<class Build>
+    RetainedPublish buildAndPublish(PoseQualityTicket t,uint64_t now,Build build){
+        if(!same(t,ticket()))return RetainedPublish::rejected;
+        Snapshot candidate{};
+        const bool ok=build(latch_.exact(),candidate);
+        return publish(t,ok?&candidate:nullptr,now);
+    }
     // Copy only this owner's retained bytes. Output unchanged on failure.
     // Valid at now only, not a revocable lease or an actuator commit guarantee.
     bool read(uint64_t now,Snapshot& out) const {
