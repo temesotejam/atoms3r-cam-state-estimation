@@ -371,4 +371,6 @@
 
 - [185 保持予測コピーの利用時認可と遅延誤差予算](185_gyro_thermal_prediction_use.md): V8合成3840条件・3120発行・12480単軸真値比較、ownerのみ誤受理2216→ticket/期限/遅延予算で0、採用512・正常advance256、check後gap反例512。実C++/RTOS/CI/実機未検証。
 
-次回: 181 real modeおよび184実snapshot型ビルド、185利用時認可C++とcommit線形化、183のpark証明・旧queue退役と再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [186 誤差予算変更をまたぐ保持予測の利用時C++数値ゲート](186_gyro_thermal_use_budget_cpp.md): 実外挿/tilt blob一致、g++/ASan+UBSan各7776条件・31104解析比較PASS、採用4729、元区間過小評価の対照誤受理332→0、PC budget24B。固定軸、実slot/RTOS/CI/実機未検証。
+
+次回: 186発行budgetの信頼済みenvelope化と実retained slot/ticket/owner利用認可、181 real modeおよび184実snapshot型ビルド、185 commit線形化、183 park証明・旧queue退役と再開契約、161 C++回帰、168 coalescing・copy負荷、停止ACK同期、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
