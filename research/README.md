@@ -329,4 +329,6 @@
 
 - [164 実thermal FIFO/ingress/history接続と再開gap反例](164_gyro_thermal_stop_ingress.md): 既存3 header blob一致、g++/ASan+UBSan各4608条件・16440区間・再開120条件PASS、ready1920中gap1914、brokenなし51/60誤受理・明示broken60/60棄却。161/実RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、停止ACK実同期・timeout/park、再開brokenと公開品質sticky管理、旧snapshot無効化、同時欠測、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [165 再開gap後の公開品質latchと旧snapshot隔離](165_gyro_thermal_quality_latch.md): V8合成3456条件・53857 checks PASS、局所正常の誤公開反例1080→0、tilt/full復旧の分離、旧token/期限棄却。C++/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、公開品質latch C++化、停止ACK実同期・timeout/park・旧copy競合、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
