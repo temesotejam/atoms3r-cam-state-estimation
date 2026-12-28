@@ -359,4 +359,6 @@
 
 - [179 実history・timed adapter統合回帰](179_gyro_thermal_timed_pose_regression.md): 実9 header/176 test blob一致、g++/ASan+UBSan各1440新規＋2400既存条件PASS、84保存/1356失効、期限またぎ41・時計逆行25棄却、duplicate/旧ticket2880試行で時計・step 0。PC slot144B/history784B。実nominal/RTOS/CI/実機未検証。
 
-次回: owner寿命nonce/旧producer隔離、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [180 owner寿命nonce・時計domain・旧producer隔離](180_gyro_thermal_owner_lifetime.md): V8合成810 envelope＋128停止条件・2622 checks PASS、同一boot再構築旧ID誤受理45→0、別boot owner ID再利用45件はdomain追加で0、再stamp反例・退役証明分離。C++/RTOS/CI/実機未検証。
+
+次回: 固定容量owner lifetime envelope/allocatorと実record/ACK/snapshot preflight、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
