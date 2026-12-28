@@ -339,4 +339,6 @@
 
 - [169 保持姿勢の短時間外挿と誤差予算](169_gyro_thermal_publish_prediction.md): V8合成720条件・3296 checks PASS、7.5ms指数外挿RMS 0.2964deg対保持4.2194deg、上限仮定違反・静止偽rate反例。C++/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、167保持APIと実ThermalQuality/owner/payload接続、同時刻補正角速度snapshot・外挿予算・cycle測定、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [170 三角関数なしC++姿勢外挿と保守的L1予算](170_gyro_thermal_pose_extrapolation_cpp.md): 実tilt blob一致、g++/ASan+UBSan各720条件・1548 checks PASS、採用408/720・最大0.20084deg、PC budget24B/output40B、同時刻/鮮度/軸mask検査。実snapshot/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、167保持APIと実ThermalQuality/owner/payload接続、同時刻補正角速度immutable snapshotと170候補接続・cycle測定・B/A実同定、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
