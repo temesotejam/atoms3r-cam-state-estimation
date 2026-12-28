@@ -365,4 +365,6 @@
 
 - [182 実thermal ingress/FIFO/stop ACKのowner寿命回帰](182_gyro_thermal_owner_ingress_regression.md): 実4 header blob一致、g++/ASan+UBSan各576条件PASS、裸record/ACK各576誤受理→旧record1440/旧ACK576全拒否、満杯144条件で現行send失敗、PC 16件FIFO+128B。実snapshot/RTOS/CI/実機未検証。
 
-次回: 実snapshot/prediction型の181 real modeビルド、実retained slot/独立gap/completion preflight、旧queue退役・再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [183 owner再構築前の有界FIFO排出と再開容量](183_gyro_thermal_owner_queue_restart.md): 実寿命envelope/FIFO 2 blob一致、g++/ASan+UBSan各576条件PASS、旧3780 packet排出・24対照全てpark前空確認後の旧sendで新burst容量1減、16件/4件drain/200Hzで20ms枠試算。fixture/直列park仮定、実snapshot/RTOS/CI/実機未検証。
+
+次回: 実snapshot/prediction型の181 real modeビルド、実retained slot/独立gap/completion前置照合、183のpark証明・旧queue退役と再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
