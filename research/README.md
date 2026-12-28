@@ -341,4 +341,6 @@
 
 - [170 三角関数なしC++姿勢外挿と保守的L1予算](170_gyro_thermal_pose_extrapolation_cpp.md): 実tilt blob一致、g++/ASan+UBSan各720条件・1548 checks PASS、採用408/720・最大0.20084deg、PC budget24B/output40B、同時刻/鮮度/軸mask検査。実snapshot/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、167保持APIと実ThermalQuality/owner/payload接続、同時刻補正角速度immutable snapshotと170候補接続・cycle測定・B/A実同定、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [171 同時刻温度補正済み端点角速度とsnapshot契約](171_gyro_thermal_endpoint_rate.md): V8単軸合成1080運動・11520 gate条件・18003 checks PASS、7.5ms RMSE 区間平均0.281→端点0.181deg、端点鮮度/累積品質分離、72B概算。実accessor/C++/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、167保持APIと実ThermalQuality/owner/payload接続、171実history末尾accessor・同時刻補正角速度immutable snapshotと170候補接続・温度境界回帰・cycle測定・B/A実同定、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
