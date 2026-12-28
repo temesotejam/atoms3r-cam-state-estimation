@@ -331,4 +331,6 @@
 
 - [165 再開gap後の公開品質latchと旧snapshot隔離](165_gyro_thermal_quality_latch.md): V8合成3456条件・53857 checks PASS、局所正常の誤公開反例1080→0、tilt/full復旧の分離、旧token/期限棄却。C++/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、公開品質latch C++化、停止ACK実同期・timeout/park・旧copy競合、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
+- [166 固定容量C++公開品質latchと標本ticket](166_gyro_thermal_quality_latch_cpp.md): g++/ASan+UBSan各3456条件・98720 checks PASS、旧標本/世代/duplicate拒否、PC latch40B/ticket32B。実owner/RTOS/CI/実機未検証。
+
+次回: 161 C++回帰実行、latchと実ThermalQuality/owner/payload接続、advance-publish間の可用率、停止ACK実同期・timeout/park・旧copy競合、同時欠測、センサFIFO連続性証明、実nominal kernel比較、CI/ESP32ビルド。基本方針は変更しない。
