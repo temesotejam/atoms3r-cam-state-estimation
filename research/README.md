@@ -357,4 +357,6 @@
 
 - [178 実完了時計注入C++・duplicate preflight](178_gyro_thermal_completion_clock_cpp.md): 実latch/slot blob一致、g++/ASan+UBSan各13,500条件とINT64_MAX境界PASS、177保存/5223失効/8100事前拒否（時計・builderなし）、PC slot144B維持。実adapter追加・未ビルド、176回帰/RTOS/CI/実機未検証。
 
-次回: 178実history/snapshot adapterのinstantiationと176回帰、owner寿命nonce/旧producer隔離、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [179 実history・timed adapter統合回帰](179_gyro_thermal_timed_pose_regression.md): 実9 header/176 test blob一致、g++/ASan+UBSan各1440新規＋2400既存条件PASS、84保存/1356失効、期限またぎ41・時計逆行25棄却、duplicate/旧ticket2880試行で時計・step 0。PC slot144B/history784B。実nominal/RTOS/CI/実機未検証。
+
+次回: owner寿命nonce/旧producer隔離、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
