@@ -363,4 +363,6 @@
 
 - [181 同一bootのowner寿命handle・固定容量envelope C++](181_gyro_thermal_owner_lifetime_cpp.md): g++/ASan+UBSan各1734 fixture条件・65025狭幅counter照合PASS、旧ID callback拒否1638/1638、PC envelope +8B/counter8B、実型mode未ビルド・再stamp/counter再構築反例。実ingress/fence/slot・RTOS/CI/実機未検証。
 
-次回: 実型envelopeビルドと実record/ACK/gap/snapshot preflight状態不変回帰、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [182 実thermal ingress/FIFO/stop ACKのowner寿命回帰](182_gyro_thermal_owner_ingress_regression.md): 実4 header blob一致、g++/ASan+UBSan各576条件PASS、裸record/ACK各576誤受理→旧record1440/旧ACK576全拒否、満杯144条件で現行send失敗、PC 16件FIFO+128B。実snapshot/RTOS/CI/実機未検証。
+
+次回: 実snapshot/prediction型の181 real modeビルド、実retained slot/独立gap/completion preflight、旧queue退役・再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
