@@ -54,8 +54,9 @@ public:
     PoseThermalProvenance quality() const {return quality_;}
     // One result per state/sample ticket. Failed local output replaces success;
     // caller must attach this ticket to the actual computed payload, not restamp it.
+    bool canPublish(PoseQualityTicket t) const {return open_&&match(t)&&!consumed_;}
     bool publish(PoseQualityTicket t,bool nominalValid){
-        if(!open_||!match(t)||consumed_)return false;
+        if(!canPublish(t))return false;
         consumed_=true;published_=nominalValid?axes_:0;return true;
     }
     // Returns valid-axis mask for the tagged value, checked by serialized owner.
