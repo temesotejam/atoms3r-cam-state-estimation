@@ -51,10 +51,26 @@ public:
     // the completion through publish(), including freshness/quality checks.
     template<class Build>
     RetainedPublish buildAndPublish(PoseQualityTicket t,uint64_t now,Build build){
-        if(!same(t,ticket()))return RetainedPublish::rejected;
+        if(!latch_.exact().canPublish(t))return RetainedPublish::rejected;
         Snapshot candidate{};
         const bool ok=build(latch_.exact(),candidate);
         return publish(t,ok?&candidate:nullptr,now);
+    }
+    // Clock returns signed int64_t microseconds in the history clock domain.
+    // Serialized, non-reentrant callbacks; no lock or independent producer.
+    // Completion time is sampled after build, not a hardware commit timestamp.
+    template<class Clock,class Build>
+    RetainedPublish buildAndPublishTimed(PoseQualityTicket t,Clock clock,Build build){
+        if(!latch_.exact().canPublish(t))return RetainedPublish::rejected;
+        const int64_t begin=clock();
+        if(begin<0||uint64_t(begin)<t.sampleUs)return publish(t,nullptr,0);
+        Snapshot candidate{};
+        const bool ok=build(latch_.exact(),uint64_t(begin),candidate);
+        const int64_t end=clock();
+        if(!ok||end<begin||!same(t,candidate.ticket)||candidate.builtUs!=uint64_t(begin))
+            return publish(t,nullptr,0);
+        candidate.builtUs=uint64_t(end);
+        return publish(t,&candidate,uint64_t(end));
     }
     // Copy only this owner's retained bytes. Output unchanged on failure.
     // Valid at now only, not a revocable lease or an actuator commit guarantee.
