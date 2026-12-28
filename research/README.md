@@ -347,4 +347,6 @@
 
 - [173 同時刻pose/rate snapshotと利用時検証C++](173_gyro_thermal_pose_snapshot_cpp.md): 実5依存blob一致、g++/ASan+UBSan各336条件PASS、4採用/332拒否、温度期限境界と旧ticket拒否、PC snapshot96B/prediction72B。exact-ticketのみ、保持/RTOS/CI/実機未検証。
 
-次回: 161 C++回帰実行、173 gyro期限単独・partial axis・同一ticket payload所有権、167保持APIと実ThermalQuality/owner/payload接続（失敗barrier）、独立snapshotの不変性・コピー負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [174 完了姿勢保持認可と計算失敗barrier C++](174_gyro_thermal_retained_latch_cpp.md): 実latch blob一致、g++/ASan+UBSan各3360条件PASS、98採用・単純世代判定の再認可5条件全拒否、PC latch40→48B。payload/RTOS/CI/実機未検証。
+
+次回: 174保持認可と173の不変payload不可分publish・gyro期限単独・partial axis・同一ticket異payload・owner再生成/旧copy隔離、161 C++回帰実行、168独立snapshotの不変性・コピー負荷、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
