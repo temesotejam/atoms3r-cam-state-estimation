@@ -6,6 +6,8 @@ namespace ase {
 // Independent candidate; single owner, rad/s, monotonic microseconds.
 // observed==0 means no temperature yet: correction must be zero.
 struct ThermalBiasSample { uint64_t observed; float b[3]; };
+// Point measurement only: not evidence of continuous or valid pose.
+struct ThermalEndpointRate { uint64_t epoch, sampleUs, observedUs; float rate[3]; };
 enum class ThermalQuality { none, fresh, stale, missing };
 enum class ThermalHistoryStatus { ok, epoch, time, count, stale, wait, gap, sample, apply_failed, temperature };
 struct ThermalHistoryResult { ThermalHistoryStatus status; uint64_t reached; ThermalQuality quality; };
@@ -69,6 +71,28 @@ public:
         if(!epoch_||epoch!=epoch_)return S::epoch;
         if(count_<2)return S::count;
         stamp=at(count_-1).t;return S::ok;
+    }
+    // Single owner only. Exact latest sample, strict temperature freshness at use.
+    // Caller must validate pose epoch/revision/generation/axes and gyro age.
+    // A single rebase seed is allowed; this does not certify any interval.
+    // Output unchanged on rejection. Residual must belong to the same pose.
+    ThermalHistoryStatus endpointRate(uint64_t epoch,uint64_t sampleUs,uint64_t now,
+                                      uint64_t maxAge,const float (&residual)[3],
+                                      ThermalEndpointRate& out) const {
+        if(!epoch_||epoch!=epoch_)return S::epoch;
+        if(!sampleUs||now<sampleUs||!maxAge)return S::time;
+        if(!count_)return S::count;
+        const auto& s=at(count_-1);
+        if(sampleUs<s.t)return S::stale;
+        if(sampleUs>s.t)return S::wait;
+        if(s.broken)return S::gap;
+        if(!s.thermal.observed||now-s.thermal.observed>maxAge)return S::temperature;
+        ThermalEndpointRate next={epoch,s.t,s.thermal.observed,{}};
+        for(unsigned j=0;j<3;++j){
+            next.rate[j]=(s.w[j]-s.thermal.b[j])-residual[j];
+            if(!std::isfinite(next.rate[j]))return S::sample;
+        }
+        out=next;return S::ok;
     }
     // Owner-only local commit: caller has quiesced producers/visual dispatch,
     // drained old tickets and committed q/P to exactly boundary in old epoch.
