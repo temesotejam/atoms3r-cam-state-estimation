@@ -375,4 +375,6 @@
 
 - [187 期限付きprepare/commitと発行budget一体化](187_gyro_thermal_prepare_commit.md): V8合成43200条件・14784固定軸真値比較PASS、prepare 36000・commit 3696・通常advance 1848、commit契約違反0。policy revision/期限/owner/ticket省略反例あり。実C++/RTOS/CI/実機未検証。
 
-次回: 187発行budget付き実envelope・実retained slot/ticket/owner・policy revisionと期限付きcommitのC++回帰、181 real modeおよび184実snapshot型、183 park証明・旧queue退役と再開契約、161 C++回帰、168 coalescing・copy負荷、停止ACK同期、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [188 非再利用policy revisionの固定容量C++](188_gyro_thermal_policy_revision_cpp.md): 実4依存blob一致、g++/ASan+UBSan各32640照合・旧32385全拒否、無効設定510、枯渇後255拒否、実外挿/数値ゲート45条件中旧policy36全拒否、PC snapshot32B/policy40B。実slot/期限付きcommit/RTOS/CI/実機未検証。
+
+次回: 188 policy snapshotと187の実retained slot/ticket/owner付き発行envelope・期限付きcommitのC++接続、181 real modeおよび184実snapshot型、183 park証明・旧queue退役と再開契約、161 C++回帰、168 coalescing・copy負荷、停止ACK同期、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
