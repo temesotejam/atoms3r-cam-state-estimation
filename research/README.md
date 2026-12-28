@@ -367,4 +367,6 @@
 
 - [183 owner再構築前の有界FIFO排出と再開容量](183_gyro_thermal_owner_queue_restart.md): 実寿命envelope/FIFO 2 blob一致、g++/ASan+UBSan各576条件PASS、旧3780 packet排出・24対照全てpark前空確認後の旧sendで新burst容量1減、16件/4件drain/200Hzで20ms枠試算。fixture/直列park仮定、実snapshot/RTOS/CI/実機未検証。
 
-次回: 実snapshot/prediction型の181 real modeビルド、実retained slot/独立gap/completion前置照合、183のpark証明・旧queue退役と再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、失効/旧copy競合、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [184 旧ownerの完了・独立gapと現行保持姿勢の隔離](184_gyro_thermal_owner_pose_slot.md): 実4 header blob一致、g++/ASan+UBSan各432条件PASS、裸旧event432誤受理→旧完了576/旧gap288全拒否、現行288保存/144期限失効、PC fixture snapshot96→104B。実snapshot型/RTOS/CI/実機未検証。
+
+次回: 181 real modeおよび184実snapshot型ビルド、実prediction copyの使用時認可/失効競合、183のpark証明・旧queue退役と再開契約、161 C++回帰実行、168独立snapshot coalescing・copy負荷、停止ACK実同期・timeout/park、同時欠測、センサFIFO連続性証明、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
