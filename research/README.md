@@ -408,3 +408,7 @@
 - [202 画像処理admissionと遅延feedback負荷制御](202_pose_camera_admission.md): #201 CI success・取得30jobs成功、V8合成100025検査/条件PASS、固定負荷比較・見積超過/外乱反例。C++/CI/実機未検証。
 
 次回: #202 窓ID付き姿勢telemetry・chunk/lease契約・最低観測頻度と劣化通知、#201実機比較。基本方針は変更しない。
+
+- [203 窓ID付き姿勢feedbackと過剰抑制反例](203_pose_window_feedback.md): C++11通常/ASan+UBSan各2187条件・200000並行query PASS、PC24B、host blob一致、CI登録。正当な論理棄却と期限違反の混同で復帰不能の反例。target/実機未検証。
+
+次回: timing/availability分離・#195固定位相の回帰・target atomic lock-free確認・既存比較を残すtelemetry-only接続、最低視覚観測頻度/lease境界。基本方針は変更しない。
