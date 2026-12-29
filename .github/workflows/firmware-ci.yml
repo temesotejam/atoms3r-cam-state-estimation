@@ -222,6 +222,10 @@ jobs:
           timeout 30 /tmp/pose-window-split-san
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude src/pose_window_atomic_probe.cpp -o /tmp/pose-atomic-probe
           /tmp/pose-atomic-probe
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/pose_probe_telemetry_host.cpp -o /tmp/pose-probe-telemetry
+          timeout 30 /tmp/pose-probe-telemetry
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_probe_telemetry_host.cpp -o /tmp/pose-probe-telemetry-san
+          timeout 30 /tmp/pose-probe-telemetry-san
 
   firmware:
     runs-on: ubuntu-24.04
@@ -262,7 +266,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual, imu-camera-y8-robust-map-image-probe, imu-camera-y8-visual-qr, imu-camera-y8-owner-timing, owner-queue-smoke, pose-use-smoke, pose-use-cross-core, pose-use-cross-core-camera, pose-use-cross-core-camera-scan, pose-use-cross-core-camera-scan-core0, pose-use-cross-core-camera-scan-core1, pose-window-atomic-probe]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual, imu-camera-y8-robust-map-image-probe, imu-camera-y8-visual-qr, imu-camera-y8-owner-timing, owner-queue-smoke, pose-use-smoke, pose-use-cross-core, pose-use-cross-core-camera, pose-use-cross-core-camera-scan, pose-use-cross-core-camera-scan-core0, pose-use-cross-core-camera-scan-core1, pose-window-atomic-probe, pose-use-cross-core-telemetry, pose-use-cross-core-camera-scan-core1-telemetry]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
