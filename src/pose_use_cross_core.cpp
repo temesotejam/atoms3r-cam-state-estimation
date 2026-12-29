@@ -3,6 +3,7 @@
 #include "clone_thermal_pose_snapshot.hpp"
 #include "pose_latency_histogram.hpp"
 #include "pose_probe_completion.hpp"
+#include "pose_probe_phase.hpp"
 using namespace ase;
 namespace {
 using Slot=CloneThermalRetainedSlot<ThermalPoseSnapshot>;
@@ -42,13 +43,25 @@ public:
     const LockStats& forCore(unsigned core)const{return stats_[core];}
 };
 static TimedLock mux;
-static PoseUseBootClock clockUs;
+// Only the producer mutates these under mux; the consumer clock reads
+// them under the same mux. No extra time read or new lock per transaction.
+static uint64_t publishedSample=0,publishedSerial=0;
+struct ProbeClock {
+    PoseProbeStamp last{};
+    int64_t operator()(){
+        const int64_t t=esp_timer_get_time();
+        last={t>=0?uint64_t(t):0,publishedSample,publishedSerial};
+        return t;
+    }
+};
+static ProbeClock clockUs;
+static PoseProbePhase phase;
 static OwnerLifetimeCounter<> counter;
 static OwnerLifetimeHandle owner;
 static PoseUsePolicy<> policy(counter);
 static Slot slot;
 static Tx::Mailbox box;
-using Api=PoseUseSerialized<ThermalPoseSnapshot,TimedLock,PoseUseBootClock>;
+using Api=PoseUseSerialized<ThermalPoseSnapshot,TimedLock,ProbeClock>;
 static Api api(mux,clockUs,slot,owner,policy,box);
 static uint64_t firstUs;
 constexpr uint64_t duration=5000000;
@@ -64,7 +77,7 @@ struct WorkerReport {
     int code=0,core=-1;
     unsigned stackHwmBytes=0;
     uint64_t slots=0,skipped=0,claimed=0,done=0,late=0,rejects[4]={},maxResponse=0;
-    uint64_t notices=0,coalesced=0,timeouts=0,finishUs=0;
+    uint64_t notices=0,coalesced=0,timeouts=0,finishUs=0,timerBefore=0,timerAfter=0;
     PoseLatencyHistogram startHist,responseHist;
 };
 static WorkerReport reports[2];
@@ -85,6 +98,7 @@ bool publish(){
     // Synthetic stationary pose, not a sensor measurement.
     const ThermalPoseSnapshot s={ticket,{1,0,0,0},{0,0,0},t,t,20000,20000};
     ok=ok&&slot.publish(ticket,&s,t)==RetainedPublish::stored;
+    if(ok){publishedSample=t;++publishedSerial;}
     mux.unlock();
     return ok;
 }
@@ -106,7 +120,9 @@ void worker(void* arg){
     args.skip_unhandled_events=true;
     const auto create=esp_timer_create(&args,&timer);
     if(create!=ESP_OK){completeFailure(i,"timer-create",int(create));park();return;}
+    r.timerBefore=nowUs();
     const auto start=esp_timer_start_periodic(timer,w.period);
+    r.timerAfter=nowUs();
     if(start!=ESP_OK){completeFailure(i,"timer-start",int(start));park();return;}
     const uint64_t end=firstUs+duration, slots=duration/w.period;
     r.slots=slots;
@@ -131,10 +147,21 @@ void worker(void* arg){
         else{
             Tx::Capture c;Tx::Prepared p;PoseUseCommit out{};
             if(!api.capture(c))++rejects[0];
-            else if(!Tx::prepare(c,nowUs(),deadline,p))++rejects[1];
-            else if(!api.commit(p))++rejects[2];
-            else if(!api.consume(0,out))++rejects[3]; // logical only
-            else ok=true;
+            else{
+                const auto captured=clockUs.last;
+                // Take the existing prepare clock before any histogram work.
+                const bool prepared=Tx::prepare(c,nowUs(),deadline,p);
+                if(!prepared)++rejects[1];
+                else{
+                    const bool committed=api.commit(p);
+                    const auto commitStamp=clockUs.last;
+                    if(!committed)++rejects[2];
+                    else if(!api.consume(0,out))++rejects[3]; // logical only
+                    else ok=true;
+                    phase.commit(captured,commitStamp,committed);
+                }
+                phase.capture(captured); // outside lock and after authorization
+            }
         }
         const auto finish=nowUs();
         maxTo(maxResponse,finish-release);
@@ -169,6 +196,22 @@ void printReport(const Worker& w){
     printHist(w.name,"slot-response-us",r.responseHist);
     printHist(w.name,"lock-wait-us",s.waitHist);
     printHist(w.name,"lock-hold-us",s.holdHist);
+    Serial.printf("%s timerStartBeforeUs=%llu timerStartAfterUs=%llu periodUs=%llu\n",
+      w.name,ull(r.timerBefore),ull(r.timerAfter),ull(w.period));
+    if(!w.producer){
+        const auto attempts=PoseProbePhase::sum(phase.attempts);
+        const bool phaseOk=phase.invalid==0&&phase.advancedAccepted==0&&
+          phase.age.count()==r.claimed-r.rejects[0]&&
+          phase.interval.count()==attempts&&attempts==r.claimed-r.rejects[0]-r.rejects[1]&&
+          PoseProbePhase::sum(phase.rejected)==r.rejects[2];
+        Serial.printf("%s phaseOk=%d phaseBytes=%u invalid=%u advancedAccepted=%u\n",
+          w.name,int(phaseOk),unsigned(sizeof(phase)),unsigned(phase.invalid),unsigned(phase.advancedAccepted));
+        printHist(w.name,"capture-sample-age-us",phase.age);
+        printHist(w.name,"capture-commit-clock-us",phase.interval);
+        for(unsigned b=0;b<6;++b)
+            Serial.printf("%s ageBand=%u attempts=%u advanced=%u commitReject=%u\n",w.name,b,
+              unsigned(phase.attempts[b]),unsigned(phase.advanced[b]),unsigned(phase.rejected[b]));
+    }
 }
 }
 void setup(){

@@ -201,6 +201,10 @@ jobs:
           timeout 30 /tmp/pose-completion
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_probe_completion_host.cpp -o /tmp/pose-completion-san
           timeout 30 /tmp/pose-completion-san
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/pose_probe_phase_host.cpp -o /tmp/pose-phase
+          /tmp/pose-phase
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_probe_phase_host.cpp -o /tmp/pose-phase-san
+          /tmp/pose-phase-san
 
   firmware:
     runs-on: ubuntu-24.04
