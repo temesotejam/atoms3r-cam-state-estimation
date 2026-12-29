@@ -77,5 +77,37 @@ public:
         mailbox={v.ticket_,v.prediction_,now,v.deadlineUs_,v.bound_};
         return true;
     }
+    // Trusted logical mailbox. Private tags and payload bind authorization
+    // to the original commit; no public API can retag a copied PoseUseCommit.
+    // Whole mailbox copies remain historical, not revocable leases.
+    class Mailbox {
+        friend class PoseUseTransaction<Snapshot,Counter>;
+        OwnerLifetimeHandle owner_;
+        PosePolicySnapshot policy_;
+        PoseUseCommit value_{};
+    public:
+        Mailbox()=default;
+    };
+    // Same serialized domain as commit(). Failed commit leaves the previous
+    // mailbox intact; false does not authorize the previous value anew.
+    static bool commitMailbox(const Slot& slot,OwnerLifetimeHandle currentOwner,
+        const Policy& policy,const Prepared& v,uint64_t now,Mailbox& mailbox){
+        Mailbox next;
+        if(!commit(slot,currentOwner,policy,v,now,next.value_))return false;
+        next.owner_=v.owner_;next.policy_=v.policy_;mailbox=next;return true;
+    }
+    // Serialized logical consumption, not physical effect or exactly-once.
+    // effectUpperUs must be a proven upper bound from this clock sample to
+    // effect; caller owns that contract. An unknown bound cannot be zero.
+    // All failures leave out unchanged. Do not use old out on false.
+    static bool consumeMailbox(const Slot& slot,OwnerLifetimeHandle currentOwner,
+        const Policy& policy,const Mailbox& mailbox,uint64_t now,
+        uint64_t effectUpperUs,PoseUseCommit& out){
+        const auto& v=mailbox.value_;
+        if(!sameOwner(mailbox.owner_,currentOwner)||!policy.isCurrent(mailbox.policy_)||
+           now<v.useUs||now>v.deadlineUs||effectUpperUs>v.deadlineUs-now||
+           !slot.matchesRetained(v.ticket,now))return false;
+        out=v;return true;
+    }
 };
 } // namespace ase
