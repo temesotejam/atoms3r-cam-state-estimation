@@ -20,3 +20,6 @@ adapterは6参照、32bit pointerと仮定して24B（ABI/sizeof未測定）、�
 次: 新CI確認、実2タスクと同一lockへのproducer統合、wait/hold個別計測、カメラ併用時の期限達成率。基準実装・方針は変更なし。実機・実画像・制御ドライバ未接続。
 
 Smoke source review: quality latch initialize() is one-shot (generation must be zero). Each synthetic trial now creates fresh local slot/policy/mailbox/adapter, retaining the boot-wide counter and mux; no outstanding work survives a trial. This is not the real owner-retirement protocol. Stack usage remains to be measured.
+
+## Host CI追記
+run 52455021758 / job 162270002151、checkout c54505b6b2e1039b8aa1390a44f31979ac6f98a0 のログを確認。g++ 13.3.0、通常・ASan+UBSanとも `adapter cases=648 accepted=108 negative-clock=108 clockReads=1693 hostAdapterBytes=48`。期待一致、既存回帰を含むjob成功。後続8e8fd39374d005111da243f84ef1e6f0e0ef5c76はsmoke/reportのみ変更、最終target buildは未確認。host sizeofはESP ABI値ではない。
