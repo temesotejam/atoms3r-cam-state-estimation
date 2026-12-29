@@ -420,3 +420,7 @@
 - [205 期限・品質分離の固定容量C++11](205_pose_window_split_cpp.md): g++通常/ASan+UBSan各1512列挙・48混合・204700 record・200000並行query PASS、PC32B/worker、blob一致、CI登録。target/RTOS/実機未検証。
 
 次回: #205 target atomic確認・telemetry-only診断・共通slot/clock、長時間epochと最低視覚観測/lease境界。基本方針は変更しない。
+
+- [206 実PoseWindowSplitのtarget ABI・命令列診断](206_pose_window_atomic_probe.md): #205実C++の2 CI run成功、独立atomic probe・host通常/ASan+UBSan各4950 record・50窓PASS、PC32B/align4/lock-free、wrapper命令列を新target CIで収集（未確認）。実機未検証。
+
+次回: #206 target CI/ABI/逆アセンブル確認、既存比較を保持した共通slot/clock telemetry-only接続、論理棄却とlateの独立分類、synthetic freshness区別、長時間epoch/最低視覚観測/lease境界。基本方針は変更しない。
