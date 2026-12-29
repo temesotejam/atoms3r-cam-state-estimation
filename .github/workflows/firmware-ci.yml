@@ -215,6 +215,7 @@ jobs:
           timeout 30 /tmp/pose-window-feedback
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_window_feedback_host.cpp -o /tmp/pose-window-feedback-san
           timeout 30 /tmp/pose-window-feedback-san
+          node tests/pose_window_split_model.js
 
   firmware:
     runs-on: ubuntu-24.04
