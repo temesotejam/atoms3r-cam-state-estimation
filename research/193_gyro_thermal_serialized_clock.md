@@ -24,3 +24,6 @@ ESP-IDF v4.4.7のSMP資料ではコア単独の割込禁止はコア間排他に
 - https://github.com/temesotejam/atoms3r-cam-state-estimation/actions/runs/52446974079
 
 次回: 新CIログの540条件確定、ESP専用短区間adapter/独立smoke、実測lock wait/hold分布とカメラ併用の期限達成率。今回の2スレッド回帰は事象順序を固定した候補試験で、ランダム競合、実RTOS task、実機計測、物理出力同期は未検証。
+
+## 追記: 新規ホストCI実行結果
+run 52446974079 / job 162243472883 の実ログ・checkout SHA 5baf64961e3d207c1fed5943f2d94cbc639c8114を確認。g++ 13.3.0、通常とASan+UBSan双方で `serialized cases=540 accepted=108 staleAccepted=180 staleWrong=72 mutexBytes=40`、既存mailbox 972条件もPASS。期待値と一致。40BはUbuntuホストstd::mutexのsizeofでESP spinlockの容量ではない。確認時点ではhostおよび専用job成功、他23 jobs実行中。条件変数で順序を固定するため無作為競合やThreadSanitizerの検証ではない。
