@@ -379,4 +379,6 @@
 
 - [189 保持姿勢のコピーなしretained ticket再検査](189_gyro_thermal_retained_match_cpp.md): 実3 header blob一致、g++/ASan+UBSan各270条件・20790照合PASS、read+ticket照合との不一致0、正常advance旧保持87許可、PC fixture snapshot96B/slot144B、追加永続RAM0B。実型/統合commit/RTOS/CI/実機未検証。
 
-次回: 189 matchesRetainedと188 policy snapshot・187のowner付き発行budget envelope・期限付きcommitのC++接続、181 real modeおよび184/189実snapshot型、183 park証明・旧queue退役と再開契約、161 C++回帰、168 coalescing・copy負荷、停止ACK同期、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [190 保持姿勢・設定・期限を一体化したC++利用transaction候補](190_gyro_thermal_use_transaction.md): V8独立整数モデル3888条件・222採用・違反0、実型C++候補/回帰追加（未ビルド）、mailbox退役/RTOS/CI/実機未検証。
+
+次回: 190実型C++ビルド・回帰、mailbox消費時再検査・物理効果までの時間余裕、owner/slot結合、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、CI/ESP32ビルド/実機計測。基本方針は変更しない。
