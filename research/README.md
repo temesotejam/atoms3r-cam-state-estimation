@@ -385,6 +385,6 @@
 
 - [192 実姿勢型mailboxのowner/policy束縛と効果期限ゲート](192_gyro_thermal_mailbox_cpp.md): #191 CI全25成功・実型3888条件通常/ASan+UBSan PASS、PC capture144B/prepared128B/旧box96B。private mailbox実装・実型972条件追加（run 52440176921通常/ASan+UBSan各972条件PASS、99採用、正常advance33、失敗commit旧box33）。新box136B PC実測、RTOS/driver/実機未検証。
 
-- [193 2スレッド同一直列化と時計取得位置の回帰](193_gyro_thermal_serialized_clock.md): #192 CI全25成功、実型2スレッド540条件を追加・CI登録、独立組合せ計算期待値fresh108採用/cached180採用/誤採用72、新run 52446974079 queued。1kHz+400Hz仮定で2us保持ならdual合計0.34%、RTOS/実測未検証。
+- [193 2スレッド同一直列化と時計取得位置の回帰](193_gyro_thermal_serialized_clock.md): #192 CI全25成功、実型2スレッド540条件通常/ASan+UBSan PASS（run 52446974079）、fresh108採用/cached180採用/誤採用72、PC mutex40B。1kHz+400Hz仮定で2us保持ならdual合計0.34%、RTOS/実測未検証。
 
-次回: #193 CI結果、ESP専用短区間adapter/独立smoke、lock wait/hold測定、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+次回: #193全CI確認、ESP専用短区間adapter/独立smoke、lock wait/hold測定、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
