@@ -428,3 +428,7 @@
 - [207 共通時計の期限・品質telemetry-only接続](207_pose_probe_telemetry.md): #206 CI取得30jobs成功、Xtensa record/read命令列確認（read memset call、memwあり）、g++通常/ASan+UBSan各390625条件PASS、lateReject625000・未公開窓156250合成通算、PC64B/worker。独立2env追加、実機/新CI未検証。
 
 次回: #207 CI・同条件telemetry比較、末尾欠落窓の明示close、camera reader接続・最低観測頻度・lease・長時間epoch。基本方針は変更しない。
+
+- [208 末尾・完全欠落窓の明示closeと有界catch-up](208_pose_window_close.md): #207 CI取得30jobs成功、V8合成6480条件・130474 checks PASS、末尾欠落未公開1080→0（close後）、49窓jumpで1公開・4898欠落集計。C++/RTOS/実機未検証。
+
+次回: #208 C++互換close、in-flight/退役ACKとreader時計、長時間epoch/counter、#207 telemetry比較・最低観測頻度/lease。基本方針は変更しない。
