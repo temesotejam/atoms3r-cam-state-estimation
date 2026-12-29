@@ -7,11 +7,7 @@ using Tx=PoseUseTransaction<ThermalPoseSnapshot>;
 static CloneCaptureTagSpinLock mux;
 static PoseUseBootClock clockUs;
 static OwnerLifetimeCounter<> counter;
-static OwnerLifetimeHandle owner;
-static PoseUsePolicy<> policy(counter);
-static Slot slot;
-static Tx::Mailbox box;
-static PoseUseTargetSerialized<ThermalPoseSnapshot> api(mux,clockUs,slot,owner,policy,box);
+using Api=PoseUseTargetSerialized<ThermalPoseSnapshot>;
 // Synthetic pose only. No camera/IMU/actuator or second task.
 // Real clock, so a deadline miss is measured rather than hidden by fake time.
 static unsigned ready=0,accepted=0,rejectedAfterGap=0,unexpected=0;
@@ -22,6 +18,13 @@ static void updateMax(int64_t& maxValue,int64_t start){
 }
 static void trial(unsigned i){
     const PoseExtrapolationBudget b={.1f,2.f,.1f,1e-6f,20000};
+    // initialize() is one-shot; fresh trial storage, persistent boot counter.
+    // No outstanding work, references, or mailbox copies survive this call.
+    OwnerLifetimeHandle owner;
+    PoseUsePolicy<> policy(counter);
+    Slot slot;
+    Tx::Mailbox box;
+    Api api(mux,clockUs,slot,owner,policy,box);
     mux.lock();
     owner=counter.issue();
     const uint64_t t=uint64_t(esp_timer_get_time());
@@ -54,7 +57,7 @@ void setup(){
         if(i%32==0)delay(1);
     }
     Serial.printf("pose-use-smoke ready=%u accepted=%u rejectedAfterGap=%u unexpected=%u adapterBytes=%u muxBytes=%u captureElapsedMaxUs=%lld commitElapsedMaxUs=%lld consumeElapsedMaxUs=%lld\n",
-        ready,accepted,rejectedAfterGap,unexpected,unsigned(sizeof(api)),unsigned(sizeof(mux)),
+        ready,accepted,rejectedAfterGap,unexpected,unsigned(sizeof(Api)),unsigned(sizeof(mux)),
         (long long)captureMax,(long long)commitMax,(long long)consumeMax);
 }
 void loop(){delay(1000);}

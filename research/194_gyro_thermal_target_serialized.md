@@ -18,3 +18,5 @@ adapterは6参照、32bit pointerと仮定して24B（ABI/sizeof未測定）、�
 - https://github.com/temesotejam/atoms3r-cam-state-estimation/actions/runs/52446974079
  
 次: 新CI確認、実2タスクと同一lockへのproducer統合、wait/hold個別計測、カメラ併用時の期限達成率。基準実装・方針は変更なし。実機・実画像・制御ドライバ未接続。
+
+Smoke source review: quality latch initialize() is one-shot (generation must be zero). Each synthetic trial now creates fresh local slot/policy/mailbox/adapter, retaining the boot-wide counter and mux; no outstanding work survives a trial. This is not the real owner-retirement protocol. Stack usage remains to be measured.
