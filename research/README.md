@@ -444,3 +444,7 @@
 - [211 固定容量C++11鮮度・停止要求・退役ACK](211_pose_window_retire_cpp.md): 実close/split blob一致、g++通常/ASan+UBSan各2764条件・2000実2thread試行PASS、PC56B/worker（+8B）、RMW追加負荷仮定0.0292〜0.1167%、CI登録。RTOS/target/実機未検証。
 
 次回: #211 RMW target確認と低頻度停止確認比較、elapsed horizon時計束縛・reader退役・長時間epoch、#207 telemetry比較、最低視覚観測頻度/chunk lease、実機。基本方針は変更しない。
+
+- [212 停止確認の低頻度化と単一owner load案](212_pose_stop_poll.md): V8合成4760条件・追加予約3640条件・blackout反例24件PASS、K=4最大3追加/worker・10/4ms検出（理想条件）、厳格なK=1 load案を優先。C++/Node/CI/target/実機未検証。
+
+次回: #211 RMWとK=1 load候補のtarget命令列・C++並行回帰、時計束縛・reader退役・長時間epoch、#207 telemetry比較・最低視覚観測頻度/chunk lease、実機。基本方針は変更しない。
