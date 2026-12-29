@@ -2,6 +2,7 @@
 #include "clone_pose_use_freertos.hpp"
 #include "clone_thermal_pose_snapshot.hpp"
 #include "pose_latency_histogram.hpp"
+#include "pose_probe_completion.hpp"
 using namespace ase;
 namespace {
 using Slot=CloneThermalRetainedSlot<ThermalPoseSnapshot>;
@@ -37,7 +38,8 @@ public:
         // Single pinned writer per core; bin updates outside shared lock.
         s.waitHist.record(w);s.holdHist.record(h);
     }
-    const LockStats& own()const{return stats_[xPortGetCoreID()];}
+    // Supervisor only, after acquiring both completion bits.
+    const LockStats& forCore(unsigned core)const{return stats_[core];}
 };
 static TimedLock mux;
 static PoseUseBootClock clockUs;
@@ -57,6 +59,22 @@ struct Worker {
     bool producer;
 };
 static Worker prod={"pose-prod",2500,true},cons={"pose-cons",1000,false};
+struct WorkerReport {
+    const char* errorStage=nullptr;
+    int code=0,core=-1;
+    unsigned stackHwmBytes=0;
+    uint64_t slots=0,skipped=0,claimed=0,done=0,late=0,rejects[4]={},maxResponse=0;
+    uint64_t notices=0,coalesced=0,timeouts=0,finishUs=0;
+    PoseLatencyHistogram startHist,responseHist;
+};
+static WorkerReport reports[2];
+static PoseProbeCompletion completion;
+static bool runStarted=false,printed=false;
+unsigned indexOf(const Worker& w){return w.producer?0u:1u;}
+void completeFailure(unsigned i,const char* stage,int code){
+    auto& r=reports[i];r.errorStage=stage;r.code=code;r.finishUs=nowUs();
+    completion.mark(i);
+}
 void wake(void* arg){xTaskNotifyGive(static_cast<TaskHandle_t>(arg));}
 void park(){for(;;)vTaskSuspend(nullptr);}
 bool publish(){
@@ -79,19 +97,24 @@ void printHist(const char* workerName,const char* metric,const PoseLatencyHistog
 }
 void worker(void* arg){
     const Worker& w=*static_cast<Worker*>(arg);
+    const unsigned i=indexOf(w);
+    auto& r=reports[i];r.core=xPortGetCoreID();
     esp_timer_handle_t timer=nullptr;
     esp_timer_create_args_t args={};
     args.callback=wake;args.arg=xTaskGetCurrentTaskHandle();
     args.dispatch_method=ESP_TIMER_TASK;args.name=w.name;
     args.skip_unhandled_events=true;
     const auto create=esp_timer_create(&args,&timer);
-    if(create!=ESP_OK){Serial.printf("%s invalid create=%d\n",w.name,int(create));park();}
+    if(create!=ESP_OK){completeFailure(i,"timer-create",int(create));park();return;}
     const auto start=esp_timer_start_periodic(timer,w.period);
-    if(start!=ESP_OK){Serial.printf("%s invalid start=%d\n",w.name,int(start));park();}
+    if(start!=ESP_OK){completeFailure(i,"timer-start",int(start));park();return;}
     const uint64_t end=firstUs+duration, slots=duration/w.period;
-    uint64_t next=0, skipped=0, claimed=0, done=0, late=0, rejects[4]={}, maxResponse=0;
-    uint64_t notices=0, coalesced=0, timeouts=0;
-    PoseLatencyHistogram startHist,responseHist;
+    r.slots=slots;
+    uint64_t next=0;
+    auto& skipped=r.skipped;auto& claimed=r.claimed;auto& done=r.done;
+    auto& late=r.late;auto& rejects=r.rejects;auto& maxResponse=r.maxResponse;
+    auto& notices=r.notices;auto& coalesced=r.coalesced;auto& timeouts=r.timeouts;
+    auto& startHist=r.startHist;auto& responseHist=r.responseHist;
     while(nowUs()<end){
         const uint32_t n=ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(20));
         if(!n){++timeouts;continue;}
@@ -121,18 +144,31 @@ void worker(void* arg){
     skipped+=slots-next;
     const auto stop=esp_timer_stop(timer);
     // No deletion: callback may still reference task; one run per boot.
-    // The other core writes only its own LockStats, not this one.
-    const auto& s=mux.own();
-    Serial.printf("%s core=%d slots=%llu claimed=%llu skip=%llu ontime=%llu late=%llu r0=%llu r1=%llu r2=%llu r3=%llu responseMaxUs=%llu notices=%llu coalesced=%llu timeouts=%llu locks=%llu waitSumUs=%llu waitMaxUs=%llu holdSumUs=%llu holdMaxUs=%llu stackHwmBytes=%u stop=%d\n",
-      w.name,int(xPortGetCoreID()),ull(slots),ull(claimed),ull(skipped),ull(done),ull(late),
-      ull(rejects[0]),ull(rejects[1]),ull(rejects[2]),ull(rejects[3]),ull(maxResponse),ull(notices),ull(coalesced),ull(timeouts),
+    r.code=int(stop);r.stackHwmBytes=unsigned(uxTaskGetStackHighWaterMark(nullptr));
+    r.finishUs=nowUs();
+    completion.mark(i); // Last report/statistics write; callbacks only notify.
+    park();
+}
+void printReport(const Worker& w){
+    const auto& r=reports[indexOf(w)];
+    if(r.errorStage){
+        Serial.printf("%s invalid stage=%s code=%d finishUs=%llu\n",
+          w.name,r.errorStage,r.code,ull(r.finishUs));return;
+    }
+    const auto& s=mux.forCore(indexOf(w));
+    const bool counts=r.claimed+r.skipped==r.slots &&
+      r.done+r.late+r.rejects[0]+r.rejects[1]+r.rejects[2]+r.rejects[3]==r.claimed &&
+      r.startHist.count()==r.claimed && r.responseHist.count()==r.claimed &&
+      s.waitHist.count()==s.count && s.holdHist.count()==s.count;
+    Serial.printf("%s core=%d slots=%llu claimed=%llu skip=%llu ontime=%llu late=%llu r0=%llu r1=%llu r2=%llu r3=%llu responseMaxUs=%llu notices=%llu coalesced=%llu timeouts=%llu locks=%llu waitSumUs=%llu waitMaxUs=%llu holdSumUs=%llu holdMaxUs=%llu stackHwmBytes=%u stop=%d finishUs=%llu countsOk=%d\n",
+      w.name,r.core,ull(r.slots),ull(r.claimed),ull(r.skipped),ull(r.done),ull(r.late),
+      ull(r.rejects[0]),ull(r.rejects[1]),ull(r.rejects[2]),ull(r.rejects[3]),ull(r.maxResponse),ull(r.notices),ull(r.coalesced),ull(r.timeouts),
       ull(s.count),ull(s.waitSum),ull(s.waitMax),ull(s.holdSum),ull(s.holdMax),
-      unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(stop));
-    printHist(w.name,"slot-start-us",startHist);
-    printHist(w.name,"slot-response-us",responseHist);
+      r.stackHwmBytes,r.code,ull(r.finishUs),int(counts));
+    printHist(w.name,"slot-start-us",r.startHist);
+    printHist(w.name,"slot-response-us",r.responseHist);
     printHist(w.name,"lock-wait-us",s.waitHist);
     printHist(w.name,"lock-hold-us",s.holdHist);
-    park();
 }
 }
 void setup(){
@@ -147,7 +183,22 @@ void setup(){
     firstUs=nowUs()+500000;
     const bool a=xTaskCreatePinnedToCore(worker,prod.name,stackBytes,&prod,1,nullptr,0)==pdPASS;
     const bool bOk=xTaskCreatePinnedToCore(worker,cons.name,stackBytes,&cons,1,nullptr,1)==pdPASS;
-    Serial.printf("pose-cross-core created=%d,%d lockBytes=%u statsBytes=%u tickHz=%u firstUs=%llu\n",
-      int(a),int(bOk),unsigned(sizeof(mux)),unsigned(sizeof(LockStats)),unsigned(configTICK_RATE_HZ),ull(firstUs));
+    if(!a)completeFailure(0,"task-create",0);
+    if(!bOk)completeFailure(1,"task-create",0);
+    runStarted=true;
 }
-void loop(){delay(1000);}
+void loop(){
+    // No application Serial writes until both workers have finished
+    // their measurements (or failed to start). Only loop prints.
+    if(runStarted&&!printed&&completion.ready()){
+        printed=true;
+        const auto outputUs=nowUs();
+        const bool workersOk=!reports[0].errorStage&&!reports[1].errorStage&&
+          reports[0].code==ESP_OK&&reports[1].code==ESP_OK;
+        Serial.printf("pose-cross-core workersOk=%d lockBytes=%u statsBytes=%u reportBytes=%u gateBytes=%u tickHz=%u firstUs=%llu outputUs=%llu\n",
+          int(workersOk),unsigned(sizeof(mux)),unsigned(sizeof(LockStats)),
+          unsigned(sizeof(reports)),unsigned(sizeof(completion)),unsigned(configTICK_RATE_HZ),ull(firstUs),ull(outputUs));
+        printReport(prod);printReport(cons);
+    }
+    delay(1000);
+}

@@ -197,6 +197,10 @@ jobs:
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_latency_histogram_host.cpp -o /tmp/pose-hist-san
           /tmp/pose-hist-san
           node tests/pose_use_camera_blackout_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_probe_completion_host.cpp -o /tmp/pose-completion
+          timeout 30 /tmp/pose-completion
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_probe_completion_host.cpp -o /tmp/pose-completion-san
+          timeout 30 /tmp/pose-completion-san
 
   firmware:
     runs-on: ubuntu-24.04

@@ -395,4 +395,6 @@
 
 - [197 固定容量の遅延ヒストグラムと2core診断](197_gyro_thermal_latency_histogram.md): #196 CI全27成功（cross-core build含む）、実g++/ASan+UBSan各20002分類＋飽和＋1000件fixture PASS、4 metrics×2 cores 512B、診断接続/CI登録、実機未検証。
 
-次回: #197 CI確認、両worker出力前終了同期、phase/capture→commit計測とcamera併用比較env、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [198 両worker終了後の単一ログ出力と測定完全性](198_gyro_thermal_probe_completion.md): #197 CI全27成功、C++ completion gate 2000順序＋4生成組合せ・通常/ASan+UBSan PASS、PC gate4B、2 report静的約512B、終了後の単一出力とcount検査を診断へ接続。新target/CI/実機未検証。
+
+次回: #198 CI確認、phase/capture→commit計測とcamera併用比較env、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
