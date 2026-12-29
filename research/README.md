@@ -412,3 +412,7 @@
 - [203 窓ID付き姿勢feedbackと過剰抑制反例](203_pose_window_feedback.md): C++11通常/ASan+UBSan各2187条件・200000並行query PASS、PC24B、host blob一致、CI登録。正当な論理棄却と期限違反の混同で復帰不能の反例。target/実機未検証。
 
 次回: timing/availability分離・#195固定位相の回帰・target atomic lock-free確認・既存比較を残すtelemetry-only接続、最低視覚観測頻度/lease境界。基本方針は変更しない。
+
+- [204 期限・認可・鮮度の分離](204_pose_window_split.md): V8 1512状態条件・48混合・250000位相slot PASS、旧500/2500固定位相不健全→timing0、論理棄却10000は維持、2word/worker案、64B理論、実C++/CI/実機未検証。
+
+次回: #204 C++11型・並行回帰・target atomic確認・telemetry-only診断、長時間epoch/最低視覚観測/lease境界。基本方針は変更しない。
