@@ -72,6 +72,15 @@ public:
         candidate.builtUs=uint64_t(end);
         return publish(t,&candidate,uint64_t(end));
     }
+    // Metadata-only revalidation of an already captured retained ticket.
+    // Unlike ticket(), this checks the retained sample after normal advance.
+    // Caller must check owner identity, policy revision and use deadline in
+    // the SAME serialization domain as any logical output commitment.
+    // Does not authenticate arbitrary payloads or revoke previously copied data.
+    bool matchesRetained(PoseQualityTicket expected,uint64_t now) const {
+        return same(expected,slot_.ticket)&&fresh(slot_,now)&&
+            latch_.read(slot_.ticket,now,slot_.maxGyroAgeUs);
+    }
     // Copy only this owner's retained bytes. Output unchanged on failure.
     // Valid at now only, not a revocable lease or an actuator commit guarantee.
     bool read(uint64_t now,Snapshot& out) const {
