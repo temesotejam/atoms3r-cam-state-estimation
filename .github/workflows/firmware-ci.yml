@@ -192,6 +192,11 @@ jobs:
           /tmp/pose-adapter
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/clone_pose_use_adapter_host.cpp -o /tmp/pose-adapter-san
           /tmp/pose-adapter-san
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/pose_latency_histogram_host.cpp -o /tmp/pose-hist
+          /tmp/pose-hist
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_latency_histogram_host.cpp -o /tmp/pose-hist-san
+          /tmp/pose-hist-san
+          node tests/pose_use_camera_blackout_model.js
 
   firmware:
     runs-on: ubuntu-24.04

@@ -393,4 +393,6 @@
 
 - [196 camera等のバースト負荷と姿勢利用の比較モデル](196_gyro_thermal_camera_blackout.md): #195 CI run未登録（確認時点）、整数usモデル1000位相条件・100万consumer枠、同じ2%片core負荷の集中/分散とcore配置を比較。実camera/RTOS/精度/CI未検証。
 
-次回: #195 CI再確認、phase/遅延分布計測とcamera併用比較env、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [197 固定容量の遅延ヒストグラムと2core診断](197_gyro_thermal_latency_histogram.md): #196 CI全27成功（cross-core build含む）、実g++/ASan+UBSan各20002分類＋飽和＋1000件fixture PASS、4 metrics×2 cores 512B、診断接続/CI登録、実機未検証。
+
+次回: #197 CI確認、両worker出力前終了同期、phase/capture→commit計測とcamera併用比較env、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。

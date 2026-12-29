@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "clone_pose_use_freertos.hpp"
 #include "clone_thermal_pose_snapshot.hpp"
+#include "pose_latency_histogram.hpp"
 using namespace ase;
 namespace {
 using Slot=CloneThermalRetainedSlot<ThermalPoseSnapshot>;
@@ -13,6 +14,7 @@ void maxTo(uint64_t& x,uint64_t y){if(y>x)x=y;}
 // and the last statistics updates. Diagnostic overhead is not subtracted.
 struct LockStats {
     uint64_t acquired=0, before=0, count=0, waitSum=0, waitMax=0, holdSum=0, holdMax=0;
+    PoseLatencyHistogram waitHist,holdHist;
 };
 class TimedLock {
     CloneCaptureTagSpinLock raw_;
@@ -30,7 +32,10 @@ public:
         auto& s=stats_[xPortGetCoreID()];
         const auto h=nowUs()-s.acquired;
         s.holdSum+=h;maxTo(s.holdMax,h);
+        const auto w=s.acquired-s.before;
         raw_.unlock();
+        // Single pinned writer per core; bin updates outside shared lock.
+        s.waitHist.record(w);s.holdHist.record(h);
     }
     const LockStats& own()const{return stats_[xPortGetCoreID()];}
 };
@@ -65,6 +70,13 @@ bool publish(){
     mux.unlock();
     return ok;
 }
+void printHist(const char* workerName,const char* metric,const PoseLatencyHistogram& h){
+    const auto& b=h.bins;
+    Serial.printf("%s hist=%s count=%llu bins=%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u,%u\n",
+      workerName,metric,ull(h.count()),unsigned(b[0]),unsigned(b[1]),unsigned(b[2]),unsigned(b[3]),
+      unsigned(b[4]),unsigned(b[5]),unsigned(b[6]),unsigned(b[7]),unsigned(b[8]),unsigned(b[9]),
+      unsigned(b[10]),unsigned(b[11]),unsigned(b[12]),unsigned(b[13]),unsigned(b[14]),unsigned(b[15]));
+}
 void worker(void* arg){
     const Worker& w=*static_cast<Worker*>(arg);
     esp_timer_handle_t timer=nullptr;
@@ -79,6 +91,7 @@ void worker(void* arg){
     const uint64_t end=firstUs+duration, slots=duration/w.period;
     uint64_t next=0, skipped=0, claimed=0, done=0, late=0, rejects[4]={}, maxResponse=0;
     uint64_t notices=0, coalesced=0, timeouts=0;
+    PoseLatencyHistogram startHist,responseHist;
     while(nowUs()<end){
         const uint32_t n=ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(20));
         if(!n){++timeouts;continue;}
@@ -102,18 +115,23 @@ void worker(void* arg){
         }
         const auto finish=nowUs();
         maxTo(maxResponse,finish-release);
+        startHist.record(t-release);responseHist.record(finish-release);
         if(ok){if(finish<=deadline)++done;else ++late;}
     }
     skipped+=slots-next;
     const auto stop=esp_timer_stop(timer);
     // No deletion: callback may still reference task; one run per boot.
     // The other core writes only its own LockStats, not this one.
-    const auto s=mux.own();
+    const auto& s=mux.own();
     Serial.printf("%s core=%d slots=%llu claimed=%llu skip=%llu ontime=%llu late=%llu r0=%llu r1=%llu r2=%llu r3=%llu responseMaxUs=%llu notices=%llu coalesced=%llu timeouts=%llu locks=%llu waitSumUs=%llu waitMaxUs=%llu holdSumUs=%llu holdMaxUs=%llu stackHwmBytes=%u stop=%d\n",
       w.name,int(xPortGetCoreID()),ull(slots),ull(claimed),ull(skipped),ull(done),ull(late),
       ull(rejects[0]),ull(rejects[1]),ull(rejects[2]),ull(rejects[3]),ull(maxResponse),ull(notices),ull(coalesced),ull(timeouts),
       ull(s.count),ull(s.waitSum),ull(s.waitMax),ull(s.holdSum),ull(s.holdMax),
       unsigned(uxTaskGetStackHighWaterMark(nullptr)),int(stop));
+    printHist(w.name,"slot-start-us",startHist);
+    printHist(w.name,"slot-response-us",responseHist);
+    printHist(w.name,"lock-wait-us",s.waitHist);
+    printHist(w.name,"lock-hold-us",s.holdHist);
     park();
 }
 }
