@@ -168,6 +168,23 @@ jobs:
           /tmp/clone_publisher_guard_host
           g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/clone_stop_integration_host.cpp -o /tmp/clone_stop_integration_host
           /tmp/clone_stop_integration_host
+
+  pose-use-transaction:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Actual pose transaction type regression
+        run: |
+          g++ --version
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude tests/clone_pose_use_transaction_host.cpp -o /tmp/pose-use
+          /tmp/pose-use
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/clone_pose_use_transaction_host.cpp -o /tmp/pose-use-san
+          /tmp/pose-use-san
+          node tests/clone_pose_mailbox_effect_model.js
+
   firmware:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
