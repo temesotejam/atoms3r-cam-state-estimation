@@ -402,3 +402,5 @@
 - [200 同一5秒姿勢診断のcamera取得/共有走査比較](200_pose_camera_load.md): #199 CI全27成功、独立2 camera env・共通100ms×50枠、g++/ASan+UBSan各535077 poll比較PASS、slot8B、追加pool 76800B PSRAM理論。新CI/実機未検証。
 
 次回: #200 CI確認、実camera比較の計測手順・独立scan task/core配置、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+
+- [201 独立共有画像走査タスクのcore配置比較](201_pose_camera_scan_dispatch.md): #200 CI全29成功、mode3/4で独立scan core0/1比較・最新lease/期限/終了同期・2hist、整数モデル5600条件+pool100組合せPASS、新規CI/実機未検証。

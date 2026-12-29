@@ -10,15 +10,15 @@
 #include "camera_frame.hpp"
 #include "pose_camera_slots.hpp"
 #include "pose_latency_histogram.hpp"
-#if ASE_POSE_CAMERA_MODE==2
+#if ASE_POSE_CAMERA_MODE>=2
 #include "locked_camera_pool.hpp"
 #include "image_probe.hpp"
 #endif
 namespace ase {
 class PoseCameraLoad {
-    static_assert(ASE_POSE_CAMERA_MODE==1||ASE_POSE_CAMERA_MODE==2,"camera mode");
+    static_assert(ASE_POSE_CAMERA_MODE>=1&&ASE_POSE_CAMERA_MODE<=4,"camera mode");
     static constexpr size_t bytes=cameraBytes(false);
-#if ASE_POSE_CAMERA_MODE==2
+#if ASE_POSE_CAMERA_MODE>=2
     struct PoolLock {
         portMUX_TYPE mux=portMUX_INITIALIZER_UNLOCKED;
         void lock(){portENTER_CRITICAL(&mux);}
@@ -29,6 +29,58 @@ class PoseCameraLoad {
     volatile uint32_t sink_=0; // Prevent elimination; never print image-derived data.
 #endif
     std::atomic<bool> done_{false};
+#if ASE_POSE_CAMERA_MODE>=3
+    std::atomic<bool> scanDone_{false};
+    TaskHandle_t scanTask_=nullptr;
+    bool scanCreated_=false;
+    uint64_t lastSequence_=0;
+    uint32_t scanAttempts_=0,scanExpired_=0,scanDuplicate_=0,scanEmpty_=0;
+    uint32_t scanFailed_=0,scanOnTime_=0,scanLate_=0,scanCoalesced_=0;
+    unsigned scanStackHwm_=0;
+    PoseLatencyHistogram scanAge_,scanWork_;
+    static constexpr int scanCore=ASE_POSE_CAMERA_MODE==3?0:1;
+    static void scanEntry(void* self){static_cast<PoseCameraLoad*>(self)->scanRun();}
+    void scanRun(){
+        for(;;){
+            const auto notices=ulTaskNotifyTake(pdTRUE,pdMS_TO_TICKS(20));
+            // Acquire producer completion before deciding to do the final attempt.
+            const bool finished=done_.load(std::memory_order_acquire);
+            if(notices||finished){
+                if(notices>1)scanCoalesced_+=notices-1;
+                ++scanAttempts_;
+                bool started=false,success=false;
+                uint32_t slot=0;
+                uint64_t begin=0;
+                const bool leased=pool_.read(1,[&](const uint8_t* data,size_t n,const Pool::Frame& f){
+                    if(f.sequence<=lastSequence_){++scanDuplicate_;return;}
+                    lastSequence_=f.sequence;
+                    begin=now();
+                    if(f.received_us<first_||begin<f.received_us){++scanExpired_;return;}
+                    const auto k=(f.received_us-first_)/PoseCameraSlots::period;
+                    if(k>=PoseCameraSlots::count||!PoseCameraSlots::onTime(first_,uint32_t(k),begin)){
+                        ++scanExpired_;return;
+                    }
+                    slot=uint32_t(k);started=true;
+                    scanAge_.record(begin-f.received_us);
+                    ImageProbeStats stats{};
+                    success=imageProbeScan(data,n,stats);
+                    if(success)sink_=stats.sum^stats.horizontal;
+                });
+                if(!leased)++scanEmpty_;
+                if(started){
+                    const auto finish=now(); // includes lease release
+                    scanWork_.record(finish-begin);
+                    if(!success)++scanFailed_;
+                    else{++scanned_;if(PoseCameraSlots::onTime(first_,slot,finish))++scanOnTime_;else ++scanLate_;}
+                }
+            }
+            if(finished)break;
+        }
+        scanStackHwm_=unsigned(uxTaskGetStackHighWaterMark(nullptr));
+        scanDone_.store(true,std::memory_order_release);
+        for(;;)vTaskSuspend(nullptr);
+    }
+#endif
     uint64_t first_=0;
     PoseCameraSlots slots_;
     PoseLatencyHistogram wait_,work_;
@@ -53,7 +105,7 @@ class PoseCameraLoad {
                 if(cameraFrameOK(fb->buf,fb->width,fb->height,fb->len,
                                  fb->format==PIXFORMAT_GRAYSCALE,false)){
                     ++valid_;
-#if ASE_POSE_CAMERA_MODE==2
+#if ASE_POSE_CAMERA_MODE>=2
                     // Driver timestamp unused by this load-only diagnostic.
                     // Do not start extra image work after the slot expires.
                     if(PoseCameraSlots::onTime(first_,k,received)){
@@ -65,7 +117,12 @@ class PoseCameraLoad {
 #endif
                 }else ++invalid_;
                 esp_camera_fb_return(fb); // Always return before shared read.
-#if ASE_POSE_CAMERA_MODE==2
+#if ASE_POSE_CAMERA_MODE>=3
+                // The notification is only a wake hint, not frame ownership.
+                // Driver buffer has already been returned.
+                if(published)xTaskNotifyGive(scanTask_);
+                success=published;
+#elif ASE_POSE_CAMERA_MODE==2
                 if(published&&PoseCameraSlots::onTime(first_,k,now())){
                     bool scanned=false;
                     const bool leased=pool_.read(1,[&](const uint8_t* data,size_t n,const Pool::Frame&){
@@ -87,6 +144,9 @@ class PoseCameraLoad {
         }
         stackHwm_=unsigned(uxTaskGetStackHighWaterMark(nullptr));
         done_.store(true,std::memory_order_release); // final report write
+#if ASE_POSE_CAMERA_MODE>=3
+        xTaskNotifyGive(scanTask_); // wake final drain; task is never deleted
+#endif
         for(;;)vTaskSuspend(nullptr); // no deletion or driver teardown during probe
     }
 public:
@@ -116,7 +176,7 @@ public:
         if(!sensor||sensor->id.PID!=GC0308_PID){
             Serial.println("pose-camera unexpected sensor");return false;
         }
-#if ASE_POSE_CAMERA_MODE==2
+#if ASE_POSE_CAMERA_MODE>=2
         auto* storage=static_cast<uint8_t*>(heap_caps_malloc(4*bytes,MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT));
         if(!storage||!pool_.bind(storage,bytes,4*bytes)){
             if(storage)heap_caps_free(storage);
@@ -127,12 +187,31 @@ public:
     }
     bool start(uint64_t first){
         first_=first;
+#if ASE_POSE_CAMERA_MODE>=3
+        scanCreated_=xTaskCreatePinnedToCore(scanEntry,"pose-scan",4096,this,1,&scanTask_,scanCore)==pdPASS;
+        if(!scanCreated_){
+            scanDone_.store(true,std::memory_order_release);
+            done_.store(true,std::memory_order_release);
+            return false;
+        }
+#endif
         // Set before task launch; no worker reads it.
         created_=xTaskCreatePinnedToCore(entry,"pose-camera",4096,this,1,nullptr,0)==pdPASS;
-        if(!created_)done_.store(true,std::memory_order_release);
+        if(!created_){
+            done_.store(true,std::memory_order_release);
+#if ASE_POSE_CAMERA_MODE>=3
+            xTaskNotifyGive(scanTask_);
+#endif
+        }
         return created_;
     }
-    bool ready()const{return done_.load(std::memory_order_acquire);}
+    bool ready()const{
+        return done_.load(std::memory_order_acquire)
+#if ASE_POSE_CAMERA_MODE>=3
+            &&scanDone_.load(std::memory_order_acquire)
+#endif
+            ;
+    }
     void report()const{
         const bool counts=slots_.claimed+slots_.missed()==PoseCameraSlots::count&&
           slots_.claimed==missing_+invalid_+valid_&&wait_.count()==slots_.claimed&&
@@ -149,6 +228,21 @@ public:
             for(unsigned j=0;j<16;++j)Serial.printf("%s%u",j?",":"",unsigned(h.bins[j]));
             Serial.println();
         }
+#if ASE_POSE_CAMERA_MODE>=3
+        const bool scanCounts=scanAttempts_==scanExpired_+scanDuplicate_+scanEmpty_+scanFailed_+scanned_&&
+          scanOnTime_+scanLate_==scanned_&&scanAge_.count()==scanFailed_+scanned_&&
+          scanWork_.count()==scanAge_.count()&&scanned_<=published_;
+        Serial.printf("pose-scan created=%d core=%d countsOk=%d attempts=%u expired=%u duplicate=%u empty=%u failed=%u ontime=%u late=%u coalesced=%u stackHwmBytes=%u\\n",
+          int(scanCreated_),scanCore,int(scanCounts),unsigned(scanAttempts_),unsigned(scanExpired_),
+          unsigned(scanDuplicate_),unsigned(scanEmpty_),unsigned(scanFailed_),unsigned(scanOnTime_),
+          unsigned(scanLate_),unsigned(scanCoalesced_),scanStackHwm_);
+        for(unsigned metric=0;metric<2;++metric){
+            const auto& h=metric?scanWork_:scanAge_;
+            Serial.printf("pose-scan hist=%s bins=",metric?"scan-wall-us":"receive-to-start-us");
+            for(unsigned j=0;j<16;++j)Serial.printf("%s%u",j?",":"",unsigned(h.bins[j]));
+            Serial.println();
+        }
+#endif
         Serial.printf("pose-camera internalMin=%u psramMin=%u\n",
           unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL|MALLOC_CAP_8BIT)),
           unsigned(heap_caps_get_minimum_free_size(MALLOC_CAP_SPIRAM|MALLOC_CAP_8BIT)));
