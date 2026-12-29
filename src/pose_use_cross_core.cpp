@@ -4,6 +4,12 @@
 #include "pose_latency_histogram.hpp"
 #include "pose_probe_completion.hpp"
 #include "pose_probe_phase.hpp"
+#ifndef ASE_POSE_CAMERA_MODE
+#define ASE_POSE_CAMERA_MODE 0
+#endif
+#if ASE_POSE_CAMERA_MODE
+#include "pose_camera_load.hpp"
+#endif
 using namespace ase;
 namespace {
 using Slot=CloneThermalRetainedSlot<ThermalPoseSnapshot>;
@@ -82,6 +88,9 @@ struct WorkerReport {
 };
 static WorkerReport reports[2];
 static PoseProbeCompletion completion;
+#if ASE_POSE_CAMERA_MODE
+static PoseCameraLoad cameraLoad;
+#endif
 static bool runStarted=false,printed=false;
 unsigned indexOf(const Worker& w){return w.producer?0u:1u;}
 void completeFailure(unsigned i,const char* stage,int code){
@@ -223,7 +232,13 @@ void setup(){
     if(!owner.valid()||!policy.replace(b)||!slot.initialize(1,1,nowUs(),true)){
         Serial.println("pose-cross-core invalid initialization");return;
     }
+    #if ASE_POSE_CAMERA_MODE
+    if(!cameraLoad.init()){Serial.println("pose-cross-core camera init failed; no comparison; reboot");return;}
+    #endif
     firstUs=nowUs()+500000;
+    #if ASE_POSE_CAMERA_MODE
+    cameraLoad.start(firstUs); // failure is recorded, not a valid camera comparison
+    #endif
     const bool a=xTaskCreatePinnedToCore(worker,prod.name,stackBytes,&prod,1,nullptr,0)==pdPASS;
     const bool bOk=xTaskCreatePinnedToCore(worker,cons.name,stackBytes,&cons,1,nullptr,1)==pdPASS;
     if(!a)completeFailure(0,"task-create",0);
@@ -233,7 +248,11 @@ void setup(){
 void loop(){
     // No application Serial writes until both workers have finished
     // their measurements (or failed to start). Only loop prints.
-    if(runStarted&&!printed&&completion.ready()){
+    if(runStarted&&!printed&&completion.ready()
+#if ASE_POSE_CAMERA_MODE
+       &&cameraLoad.ready()
+#endif
+       ){
         printed=true;
         const auto outputUs=nowUs();
         const bool workersOk=!reports[0].errorStage&&!reports[1].errorStage&&
@@ -242,6 +261,9 @@ void loop(){
           int(workersOk),unsigned(sizeof(mux)),unsigned(sizeof(LockStats)),
           unsigned(sizeof(reports)),unsigned(sizeof(completion)),unsigned(configTICK_RATE_HZ),ull(firstUs),ull(outputUs));
         printReport(prod);printReport(cons);
+#if ASE_POSE_CAMERA_MODE
+        cameraLoad.report();
+#endif
     }
     delay(1000);
 }

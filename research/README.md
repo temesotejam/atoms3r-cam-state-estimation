@@ -399,4 +399,6 @@
 
 - [199 capture→commit実時計と発行重複の層別計測](199_gyro_thermal_probe_phase.md): #198 CI全27成功、V8整数15000条件/1650重複、実時計stamp・6 age帯・2 histogram 208Bの診断追加、C++回帰/CI登録（未実行）、実機未検証。
 
-次回: #199 CI確認、camera取得のみ/共有Y8走査の比較env、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [200 同一5秒姿勢診断のcamera取得/共有走査比較](200_pose_camera_load.md): #199 CI全27成功、独立2 camera env・共通100ms×50枠、g++/ASan+UBSan各535077 poll比較PASS、slot8B、追加pool 76800B PSRAM理論。新CI/実機未検証。
+
+次回: #200 CI確認、実camera比較の計測手順・独立scan task/core配置、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
