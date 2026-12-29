@@ -210,6 +210,11 @@ jobs:
           /tmp/pose-camera-slots
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_camera_slots_host.cpp -o /tmp/pose-camera-slots-san
           /tmp/pose-camera-slots-san
+          node tests/pose_camera_admission_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_window_feedback_host.cpp -o /tmp/pose-window-feedback
+          timeout 30 /tmp/pose-window-feedback
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_window_feedback_host.cpp -o /tmp/pose-window-feedback-san
+          timeout 30 /tmp/pose-window-feedback-san
 
   firmware:
     runs-on: ubuntu-24.04
