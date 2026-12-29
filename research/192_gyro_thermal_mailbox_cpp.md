@@ -22,3 +22,6 @@ include/clone_pose_use_transaction.hpp にprivate nested Mailbox、commitMailbox
 - https://docs.espressif.com/projects/esp-idf/en/stable/esp32s3/api-reference/system/freertos.html （SMP、固定SDKとの差は別途確認）
 
 次回: 新規CI実行結果とsizeof確認、実owner/slotと同一直列化領域でのmailbox消費、driverの効果上限/退役を検討。実並行処理・ESP32-S3新規API組込み・実機計測は未実施。
+
+## 追記: 今回の実C++ CI確定
+run 52440176921 / job 162221031024 のcheckout SHA 41d1e8868508390792307a3b8c89a763c7b0adb9 と実ログを確認。通常g++とASan+UBSan双方で `mailbox cases=972 accepted=99 advance=33 failedCommitOld=33 bytes=136`、既存3888条件もPASS。新box 136B は今回PC実測で確定（+40B）。他23 jobsは確認時実行中、2 jobs success。物理実機やESP上の新API実行ではない。
