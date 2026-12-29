@@ -391,4 +391,6 @@
 
 - [195 400Hz producer / 1kHz consumer別core計測](195_gyro_thermal_cross_core_probe.md): #194 CI全26成功、smoke静的RAM18904B/Flash270701B。独立5秒2core診断とwait/hold別集計・CI追加（新target未確認）。JS位相各12500条件、D=100us平均4%・固定位相0/20%棄却。実RTOS/実camera/実機未検証。
 
-次回: #195 CI確認、phase sweep・計測分布、camera負荷併用比較、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [196 camera等のバースト負荷と姿勢利用の比較モデル](196_gyro_thermal_camera_blackout.md): #195 CI run未登録（確認時点）、整数usモデル1000位相条件・100万consumer枠、同じ2%片core負荷の集中/分散とcore配置を比較。実camera/RTOS/精度/CI未検証。
+
+次回: #195 CI再確認、phase/遅延分布計測とcamera併用比較env、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
