@@ -436,3 +436,7 @@
 - [209 固定容量C++の明示closeと欠落累積](209_pose_window_close_cpp.md): 実split blob一致、g++通常/ASan+UBSan各6480条件、旧未公開1080→close後0、49窓jump4898欠落/1公開、200000自由query＋2047同期query PASS、PC48B/worker（+16B）、CI登録。RTOS/新CI/実機未検証。
 
 次回: #209 in-flight/退役ACK・reader時計鮮度、#207 telemetry-only接続とオン/オフ比較、長時間epoch・最低視覚観測頻度/lease。基本方針は変更しない。
+
+- [210 reader時計鮮度と単一owner退役契約](210_pose_window_reader_retire.md): V8合成14336条件・21許可・healthyのみ7147誤許可、退役189条件・早期close49（late45）→契約違反0（構成上）。最大age99999us、C++/RTOS/lease/実機未検証。
+
+次回: #210 実close C++ reader/owner/ACK・放棄・epoch回帰、#207 telemetry-only比較、最低視覚観測頻度とchunk lease、実機。基本方針は変更しない。
