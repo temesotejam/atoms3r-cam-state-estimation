@@ -424,3 +424,7 @@
 - [206 実PoseWindowSplitのtarget ABI・命令列診断](206_pose_window_atomic_probe.md): #205実C++の2 CI run成功、独立atomic probe・host通常/ASan+UBSan各4950 record・50窓PASS、PC32B/align4/lock-free、wrapper命令列を新target CIで収集（未確認）。実機未検証。
 
 次回: #206 target CI/ABI/逆アセンブル確認、既存比較を保持した共通slot/clock telemetry-only接続、論理棄却とlateの独立分類、synthetic freshness区別、長時間epoch/最低視覚観測/lease境界。基本方針は変更しない。
+
+- [207 共通時計の期限・品質telemetry-only接続](207_pose_probe_telemetry.md): #206 CI取得30jobs成功、Xtensa record/read命令列確認（read memset call、memwあり）、g++通常/ASan+UBSan各390625条件PASS、lateReject625000・未公開窓156250合成通算、PC64B/worker。独立2env追加、実機/新CI未検証。
+
+次回: #207 CI・同条件telemetry比較、末尾欠落窓の明示close、camera reader接続・最低観測頻度・lease・長時間epoch。基本方針は変更しない。
