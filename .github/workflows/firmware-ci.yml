@@ -226,6 +226,11 @@ jobs:
           timeout 30 /tmp/pose-probe-telemetry
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_probe_telemetry_host.cpp -o /tmp/pose-probe-telemetry-san
           timeout 30 /tmp/pose-probe-telemetry-san
+          node tests/pose_window_close_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_window_close_host.cpp -o /tmp/pose-window-close
+          timeout 30 /tmp/pose-window-close
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_close_host.cpp -o /tmp/pose-window-close-san
+          timeout 30 /tmp/pose-window-close-san
 
   firmware:
     runs-on: ubuntu-24.04
