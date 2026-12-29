@@ -432,3 +432,7 @@
 - [208 末尾・完全欠落窓の明示closeと有界catch-up](208_pose_window_close.md): #207 CI取得30jobs成功、V8合成6480条件・130474 checks PASS、末尾欠落未公開1080→0（close後）、49窓jumpで1公開・4898欠落集計。C++/RTOS/実機未検証。
 
 次回: #208 C++互換close、in-flight/退役ACKとreader時計、長時間epoch/counter、#207 telemetry比較・最低観測頻度/lease。基本方針は変更しない。
+
+- [209 固定容量C++の明示closeと欠落累積](209_pose_window_close_cpp.md): 実split blob一致、g++通常/ASan+UBSan各6480条件、旧未公開1080→close後0、49窓jump4898欠落/1公開、200000自由query＋2047同期query PASS、PC48B/worker（+16B）、CI登録。RTOS/新CI/実機未検証。
+
+次回: #209 in-flight/退役ACK・reader時計鮮度、#207 telemetry-only接続とオン/オフ比較、長時間epoch・最低視覚観測頻度/lease。基本方針は変更しない。
