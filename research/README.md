@@ -404,3 +404,7 @@
 次回: #200 CI確認、実camera比較の計測手順・独立scan task/core配置、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
 
 - [201 独立共有画像走査タスクのcore配置比較](201_pose_camera_scan_dispatch.md): #200 CI全29成功、mode3/4で独立scan core0/1比較・最新lease/期限/終了同期・2hist、整数モデル5600条件+pool100組合せPASS、新規CI/実機未検証。
+
+- [202 画像処理admissionと遅延feedback負荷制御](202_pose_camera_admission.md): #201 CI success・取得30jobs成功、V8合成100025検査/条件PASS、固定負荷比較・見積超過/外乱反例。C++/CI/実機未検証。
+
+次回: #202 窓ID付き姿勢telemetry・chunk/lease契約・最低観測頻度と劣化通知、#201実機比較。基本方針は変更しない。
