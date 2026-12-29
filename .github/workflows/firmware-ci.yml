@@ -216,6 +216,10 @@ jobs:
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_window_feedback_host.cpp -o /tmp/pose-window-feedback-san
           timeout 30 /tmp/pose-window-feedback-san
           node tests/pose_window_split_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_window_split_host.cpp -o /tmp/pose-window-split
+          timeout 30 /tmp/pose-window-split
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_window_split_host.cpp -o /tmp/pose-window-split-san
+          timeout 30 /tmp/pose-window-split-san
 
   firmware:
     runs-on: ubuntu-24.04
