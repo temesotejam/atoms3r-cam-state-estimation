@@ -440,3 +440,7 @@
 - [210 reader時計鮮度と単一owner退役契約](210_pose_window_reader_retire.md): V8合成14336条件・21許可・healthyのみ7147誤許可、退役189条件・早期close49（late45）→契約違反0（構成上）。最大age99999us、C++/RTOS/lease/実機未検証。
 
 次回: #210 実close C++ reader/owner/ACK・放棄・epoch回帰、#207 telemetry-only比較、最低視覚観測頻度とchunk lease、実機。基本方針は変更しない。
+
+- [211 固定容量C++11鮮度・停止要求・退役ACK](211_pose_window_retire_cpp.md): 実close/split blob一致、g++通常/ASan+UBSan各2764条件・2000実2thread試行PASS、PC56B/worker（+8B）、RMW追加負荷仮定0.0292〜0.1167%、CI登録。RTOS/target/実機未検証。
+
+次回: #211 RMW target確認と低頻度停止確認比較、elapsed horizon時計束縛・reader退役・長時間epoch、#207 telemetry比較、最低視覚観測頻度/chunk lease、実機。基本方針は変更しない。
