@@ -231,6 +231,11 @@ jobs:
           timeout 30 /tmp/pose-window-close
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_close_host.cpp -o /tmp/pose-window-close-san
           timeout 30 /tmp/pose-window-close-san
+          node tests/pose_window_retire_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_window_retire_host.cpp -o /tmp/pose-window-retire
+          timeout 30 /tmp/pose-window-retire
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_retire_host.cpp -o /tmp/pose-window-retire-san
+          timeout 30 /tmp/pose-window-retire-san
 
   firmware:
     runs-on: ubuntu-24.04
