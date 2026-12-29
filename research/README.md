@@ -387,6 +387,8 @@
 
 - [193 2スレッド同一直列化と時計取得位置の回帰](193_gyro_thermal_serialized_clock.md): #192 CI全25成功、実型2スレッド540条件通常/ASan+UBSan PASS（run 52446974079）、fresh108採用/cached180採用/誤採用72、PC mutex40B。1kHz+400Hz仮定で2us保持ならdual合計0.34%、RTOS/実測未検証。
 
-- [194 ESP task-context spinlock adapter と独立smoke](194_gyro_thermal_target_serialized.md): #193全25 CI成功、取得後clock/RAII adapter、実型648条件＋負clock capture通常/ASan+UBSan PASS（run 52455021758、108採用/負clock108全拒否、host48B）、独立512 trial target smokeとCI登録（最終ビルド未確認・未実行）。24B参照理論、画像0B。実RTOS競合/実機未検証。
+- [194 ESP task-context spinlock adapter と独立smoke](194_gyro_thermal_target_serialized.md): #193全25 CI成功、取得後clock/RAII adapter、実型648条件＋負clock capture通常/ASan+UBSan PASS（run 52455021758、108採用/負clock108全拒否、host48B）、独立512 trial target smoke（#195でCI全26成功確認・未実行）。24B参照理論、画像0B。実RTOS競合/実機未検証。
 
-次回: #194 CI確認、2 task/producer同一lock統合、wait/hold別計測、カメラ併用期限達成率、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [195 400Hz producer / 1kHz consumer別core計測](195_gyro_thermal_cross_core_probe.md): #194 CI全26成功、smoke静的RAM18904B/Flash270701B。独立5秒2core診断とwait/hold別集計・CI追加（新target未確認）。JS位相各12500条件、D=100us平均4%・固定位相0/20%棄却。実RTOS/実camera/実機未検証。
+
+次回: #195 CI確認、phase sweep・計測分布、camera負荷併用比較、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
