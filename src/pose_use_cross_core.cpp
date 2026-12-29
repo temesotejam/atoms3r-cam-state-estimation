@@ -4,6 +4,12 @@
 #include "pose_latency_histogram.hpp"
 #include "pose_probe_completion.hpp"
 #include "pose_probe_phase.hpp"
+#ifndef ASE_POSE_WINDOW_TELEMETRY
+#define ASE_POSE_WINDOW_TELEMETRY 0
+#endif
+#if ASE_POSE_WINDOW_TELEMETRY
+#include "pose_probe_telemetry.hpp"
+#endif
 #ifndef ASE_POSE_CAMERA_MODE
 #define ASE_POSE_CAMERA_MODE 0
 #endif
@@ -88,6 +94,19 @@ struct WorkerReport {
 };
 static WorkerReport reports[2];
 static PoseProbeCompletion completion;
+#if ASE_POSE_WINDOW_TELEMETRY
+// Both use the common firstUs and slot clock: 40/100 slots per 100ms.
+static PoseProbeTelemetry<40> prodTelemetry;
+static PoseProbeTelemetry<100> consTelemetry;
+template<class T> void printTelemetry(const char* name,const T& t,const WorkerReport& r){
+    const auto rejects=r.rejects[0]+r.rejects[1]+r.rejects[2]+r.rejects[3];
+    Serial.printf("%s telemetry bytes=%u seen=%u lateAll=%u lateReject=%u timelyReject=%u timelySyntheticUnknown=%u reported=%u healthy=%u unreported=%u errors=%u matches=%d\n",
+      name,unsigned(sizeof(t)),unsigned(t.seen),unsigned(t.late),unsigned(t.lateReject),
+      unsigned(t.timelyReject),unsigned(t.timelyUnknown),unsigned(t.reported),
+      unsigned(t.healthy),unsigned(t.unreported()),unsigned(t.errors),
+      int(t.matches(r.claimed,r.late,r.done,rejects)));
+}
+#endif
 #if ASE_POSE_CAMERA_MODE
 static PoseCameraLoad cameraLoad;
 #endif
@@ -176,6 +195,11 @@ void worker(void* arg){
         maxTo(maxResponse,finish-release);
         startHist.record(t-release);responseHist.record(finish-release);
         if(ok){if(finish<=deadline)++done;else ++late;}
+#if ASE_POSE_WINDOW_TELEMETRY
+        // Same finish timestamp, including rejected paths. No extra clock read.
+        if(w.producer)prodTelemetry.observe(uint32_t(k),finish<=deadline,ok);
+        else consTelemetry.observe(uint32_t(k),finish<=deadline,ok);
+#endif
     }
     skipped+=slots-next;
     const auto stop=esp_timer_stop(timer);
@@ -201,6 +225,10 @@ void printReport(const Worker& w){
       ull(r.rejects[0]),ull(r.rejects[1]),ull(r.rejects[2]),ull(r.rejects[3]),ull(r.maxResponse),ull(r.notices),ull(r.coalesced),ull(r.timeouts),
       ull(s.count),ull(s.waitSum),ull(s.waitMax),ull(s.holdSum),ull(s.holdMax),
       r.stackHwmBytes,r.code,ull(r.finishUs),int(counts));
+#if ASE_POSE_WINDOW_TELEMETRY
+    if(w.producer)printTelemetry(w.name,prodTelemetry,r);
+    else printTelemetry(w.name,consTelemetry,r);
+#endif
     printHist(w.name,"slot-start-us",r.startHist);
     printHist(w.name,"slot-response-us",r.responseHist);
     printHist(w.name,"lock-wait-us",s.waitHist);
