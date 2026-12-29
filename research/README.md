@@ -416,3 +416,7 @@
 - [204 期限・認可・鮮度の分離](204_pose_window_split.md): V8 1512状態条件・48混合・250000位相slot PASS、旧500/2500固定位相不健全→timing0、論理棄却10000は維持、2word/worker案、64B理論、実C++/CI/実機未検証。
 
 次回: #204 C++11型・並行回帰・target atomic確認・telemetry-only診断、長時間epoch/最低視覚観測/lease境界。基本方針は変更しない。
+
+- [205 期限・品質分離の固定容量C++11](205_pose_window_split_cpp.md): g++通常/ASan+UBSan各1512列挙・48混合・204700 record・200000並行query PASS、PC32B/worker、blob一致、CI登録。target/RTOS/実機未検証。
+
+次回: #205 target atomic確認・telemetry-only診断・共通slot/clock、長時間epochと最低視覚観測/lease境界。基本方針は変更しない。
