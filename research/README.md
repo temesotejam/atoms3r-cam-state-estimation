@@ -377,4 +377,6 @@
 
 - [188 非再利用policy revisionの固定容量C++](188_gyro_thermal_policy_revision_cpp.md): 実4依存blob一致、g++/ASan+UBSan各32640照合・旧32385全拒否、無効設定510、枯渇後255拒否、実外挿/数値ゲート45条件中旧policy36全拒否、PC snapshot32B/policy40B。実slot/期限付きcommit/RTOS/CI/実機未検証。
 
-次回: 188 policy snapshotと187の実retained slot/ticket/owner付き発行envelope・期限付きcommitのC++接続、181 real modeおよび184実snapshot型、183 park証明・旧queue退役と再開契約、161 C++回帰、168 coalescing・copy負荷、停止ACK同期、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
+- [189 保持姿勢のコピーなしretained ticket再検査](189_gyro_thermal_retained_match_cpp.md): 実3 header blob一致、g++/ASan+UBSan各270条件・20790照合PASS、read+ticket照合との不一致0、正常advance旧保持87許可、PC fixture snapshot96B/slot144B、追加永続RAM0B。実型/統合commit/RTOS/CI/実機未検証。
+
+次回: 189 matchesRetainedと188 policy snapshot・187のowner付き発行budget envelope・期限付きcommitのC++接続、181 real modeおよび184/189実snapshot型、183 park証明・旧queue退役と再開契約、161 C++回帰、168 coalescing・copy負荷、停止ACK同期、実nominal kernel比較、cycle測定・B/A実同定、CI/ESP32ビルド。基本方針は変更しない。
