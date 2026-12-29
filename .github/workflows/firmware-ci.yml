@@ -184,6 +184,10 @@ jobs:
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/clone_pose_use_transaction_host.cpp -o /tmp/pose-use-san
           /tmp/pose-use-san
           node tests/clone_pose_mailbox_effect_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/clone_pose_use_serialized_host.cpp -o /tmp/pose-serialized
+          /tmp/pose-serialized
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/clone_pose_use_serialized_host.cpp -o /tmp/pose-serialized-san
+          /tmp/pose-serialized-san
 
   firmware:
     runs-on: ubuntu-24.04
