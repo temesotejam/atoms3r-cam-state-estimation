@@ -220,6 +220,8 @@ jobs:
           timeout 30 /tmp/pose-window-split
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -Iinclude tests/pose_window_split_host.cpp -o /tmp/pose-window-split-san
           timeout 30 /tmp/pose-window-split-san
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -Iinclude src/pose_window_atomic_probe.cpp -o /tmp/pose-atomic-probe
+          /tmp/pose-atomic-probe
 
   firmware:
     runs-on: ubuntu-24.04
@@ -260,7 +262,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual, imu-camera-y8-robust-map-image-probe, imu-camera-y8-visual-qr, imu-camera-y8-owner-timing, owner-queue-smoke, pose-use-smoke, pose-use-cross-core, pose-use-cross-core-camera, pose-use-cross-core-camera-scan, pose-use-cross-core-camera-scan-core0, pose-use-cross-core-camera-scan-core1]
+        env: [camera-y8, camera-yuv, camera-y8-port0, camera-y8-shared, imu-camera-y8-shared, imu-camera-y8-queued-log, imu-camera-y8-pose-history, imu-camera-y8-pair-diagnostic, imu-camera-y8-patch-task, imu-camera-y8-grid-patch-task, imu-camera-y8-rotation-map, imu-camera-y8-robust-map, imu-cpu-probe, imu-camera-y8-robust-map-probe, imu-control-probe, imu-camera-y8-robust-map-control-probe, imu-control-probe-manual, imu-camera-y8-robust-map-control-probe-manual, imu-camera-y8-robust-map-image-probe, imu-camera-y8-visual-qr, imu-camera-y8-owner-timing, owner-queue-smoke, pose-use-smoke, pose-use-cross-core, pose-use-cross-core-camera, pose-use-cross-core-camera-scan, pose-use-cross-core-camera-scan-core0, pose-use-cross-core-camera-scan-core1, pose-window-atomic-probe]
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -270,6 +272,20 @@ jobs:
           python-version: '3.11'
       - run: python -m pip install platformio==6.1.18
       - run: pio run -e ${{ matrix.env }}
+      - name: Inspect actual ESP32-S3 ledger code generation (not runtime proof)
+        if: matrix.env == 'pose-window-atomic-probe'
+        run: |
+          set -eu
+          tool="$(find "$HOME/.platformio/packages" -type f -name xtensa-esp32s3-elf-objdump -print -quit)"
+          test -n "$tool"
+          "$tool" --version
+          elf=.pio/build/pose-window-atomic-probe/firmware.elf
+          for symbol in ase_probe_record ase_probe_read; do
+            "$tool" -d -C --disassemble="$symbol" "$elf" > "/tmp/$symbol.txt"
+            cat "/tmp/$symbol.txt"
+            grep -q "<$symbol>:" "/tmp/$symbol.txt"
+          done
+          "$tool" -drC .pio/build/pose-window-atomic-probe/src/pose_window_atomic_probe.cpp.o
       - name: Record resolved packages
         if: always()
         run: pio pkg list -e ${{ matrix.env }}
