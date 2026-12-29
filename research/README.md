@@ -387,4 +387,6 @@
 
 - [193 2スレッド同一直列化と時計取得位置の回帰](193_gyro_thermal_serialized_clock.md): #192 CI全25成功、実型2スレッド540条件通常/ASan+UBSan PASS（run 52446974079）、fresh108採用/cached180採用/誤採用72、PC mutex40B。1kHz+400Hz仮定で2us保持ならdual合計0.34%、RTOS/実測未検証。
 
-次回: #193全CI確認、ESP専用短区間adapter/独立smoke、lock wait/hold測定、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [194 ESP task-context spinlock adapter と独立smoke](194_gyro_thermal_target_serialized.md): #193全25 CI成功、取得後clock/RAII adapter、実型648条件＋負clock capture回帰追加（未実行）、独立512 trial target smokeとCI登録（未ビルド・未実行）。24B参照理論、画像0B。実RTOS競合/実機未検証。
+
+次回: #194 CI確認、2 task/producer同一lock統合、wait/hold別計測、カメラ併用期限達成率、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
