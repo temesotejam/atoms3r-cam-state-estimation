@@ -383,4 +383,6 @@
 
 - [191 mailbox消費時の再認可と物理効果期限余裕](191_gyro_thermal_mailbox_effect_deadline.md): V8整数モデル5880条件、採用648、oracle不一致0、owner/policy省略432・効果上限省略522誤採用。#190既存CI 24 jobs成功だが実型テスト未登録、専用CI追加・結果未確認。実mailbox/RTOS/実機未検証。
 
-次回: #190専用CI結果確認・修正、191実型mailbox/consumer gate、物理効果上限・退役、owner/slot結合、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
+- [192 実姿勢型mailboxのowner/policy束縛と効果期限ゲート](192_gyro_thermal_mailbox_cpp.md): #191 CI全25成功・実型3888条件通常/ASan+UBSan PASS、PC capture144B/prepared128B/旧box96B。private mailbox実装・実型972条件追加（独立BigInt期待99採用、C++新規未実行）。新box136B推計、RTOS/driver/実機未検証。
+
+次回: #192新規CI確認・sizeof実測、実owner/slot直列化とmailbox消費、物理効果上限・退役、181 real mode、183 park/queue退役、161回帰、168 coalescing、実nominal、ESP32/実機計測。基本方針は変更しない。
