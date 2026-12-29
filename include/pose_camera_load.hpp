@@ -232,7 +232,7 @@ public:
         const bool scanCounts=scanAttempts_==scanExpired_+scanDuplicate_+scanEmpty_+scanFailed_+scanned_&&
           scanOnTime_+scanLate_==scanned_&&scanAge_.count()==scanFailed_+scanned_&&
           scanWork_.count()==scanAge_.count()&&scanned_<=published_;
-        Serial.printf("pose-scan created=%d core=%d countsOk=%d attempts=%u expired=%u duplicate=%u empty=%u failed=%u ontime=%u late=%u coalesced=%u stackHwmBytes=%u\\n",
+        Serial.printf("pose-scan created=%d core=%d countsOk=%d attempts=%u expired=%u duplicate=%u empty=%u failed=%u ontime=%u late=%u coalesced=%u stackHwmBytes=%u\n",
           int(scanCreated_),scanCore,int(scanCounts),unsigned(scanAttempts_),unsigned(scanExpired_),
           unsigned(scanDuplicate_),unsigned(scanEmpty_),unsigned(scanFailed_),unsigned(scanOnTime_),
           unsigned(scanLate_),unsigned(scanCoalesced_),scanStackHwm_);
