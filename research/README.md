@@ -484,3 +484,7 @@
 - [221 実LockedCameraPoolと共通視覚結果の並行回帰](221_pose_visual_group_pool.md): 実3header blob一致、g++通常/ASan+UBSan各240 fixture・8160 publish（保持中7680）・同frame40採用/異frame40拒否/stop等160棄却 PASS、exact missと旧pair残存反例。PC248B/group、追加画像0B。CI/RTOS/実機未検証。
 
 次回: #221 窓ID/要求frame束縛の消費、片側失敗/期限・再取得、CI登録、#216予約/#217carry/#207 telemetry、実機。基本方針は変更しない。
+
+- [222 観測窓・要求frame束縛と有界再試行](222_pose_visual_window_request.md): V8合成24576条件・49152 oracle比較・16境界fixture PASS、旧窓/要求誤帰属998→0、同frame回復132/新frame回復128、64B増分理論。#220/#221および#222をCI登録（新CI未確認）。C++/実機未検証。
+
+次回: #222 C++11要求束縛と既存pool接続、片側失敗再試行・低FPS/旧未消費frameの別計上・世代/期限、CI結果、#216予約/#217carry/#207 telemetry統合、実機。基本方針は変更しない。
