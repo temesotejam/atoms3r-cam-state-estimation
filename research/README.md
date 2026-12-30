@@ -500,3 +500,7 @@
 - [225 窓横断試行台帳と適用ACK C++11](225_pose_visual_retry_ledger_cpp.md): g++通常/ASan+UBSan各216条件＋境界assert PASS、PC64B ledger/24B ticket、開始2/channel/frame・適用確定watermark・曖昧ACK隔離。#224/#225 CI登録、実pool/実姿勢owner/実機未検証。
 
 次回: #225 実pool/#223接続・実適用とACKの線形化・unknown timeout回復、#216予約/#217carry/#207 telemetry統合、CI/実機。基本方針は変更しない。
+
+- [226 姿勢ownerの補正適用とwatermark一体化](226_pose_visual_owner_commit.md): V8合成840順序・各15120条件・oracle30240比較PASS、再検査＋split最終不一致630→owner一体化0、stage-only不正7044、revision厳密一致は200Hz/d4msで20%理論。実C++/history/RTOS/CI/実機未検証。
+
+次回: #226 history再伝播とrevision棄却率・owner確定snapshot/#225/#223の一意予算・実pool、#216予約/#217carry/#207 telemetry統合、CI/実機。基本方針は変更しない。
