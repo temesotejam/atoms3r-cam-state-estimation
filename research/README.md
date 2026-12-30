@@ -472,3 +472,7 @@
 - [218 解放後の視覚結果commitと停止・世代同期 C++11](218_pose_visual_commit_cpp.md): g++通常/ASan+UBSan各1536条件（release由来late42）・200停止2thread・実pool100fixture/1700publish PASS、PC96B/gate、実pool/新規コードblob一致、CI登録。target/自由競合/実機未検証。
 
 次回: #218共通世代/複数chunk停止ACKと消費側再検査、#216予約/#217carry接続、実pool並行producer、#207 telemetry比較、clock domain/長時間epoch/実機。基本方針は変更しない。
+
+- [219 共通停止境界と複数視覚結果の消費時再認可](219_pose_visual_group_stop.md): V8 739200順序・3方式2217600 runs、独立stop後publish88200→0、共通stopのみ不正use280→再検査0、正当use40、ACK oracle不一致0、epoch静的216条件。C++/RTOS/実機未検証。
+
+次回: #219共通owner C++11・複数channelの停止/世代/ACK・同一frame部分失敗・消費時commit、実pool並行producer、#216予約/#217carry/#207 telemetry、時計domain/実機。基本方針は変更しない。
