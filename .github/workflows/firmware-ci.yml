@@ -241,6 +241,12 @@ jobs:
           timeout 30 /tmp/pose-window-stop-load
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_stop_load_host.cpp -o /tmp/pose-window-stop-load-san
           timeout 30 /tmp/pose-window-stop-load-san
+          for opt in Os O2; do
+            g++ -std=c++11 -"$opt" -Wall -Wextra -Werror -DASE_CODEGEN_HOST_SMOKE -Iinclude tests/pose_stop_codegen.cpp -o "/tmp/pose-stop-$opt"
+            "/tmp/pose-stop-$opt"
+          done
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -DASE_CODEGEN_HOST_SMOKE -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_stop_codegen.cpp -o /tmp/pose-stop-codegen-san
+          /tmp/pose-stop-codegen-san
 
   firmware:
     runs-on: ubuntu-24.04
@@ -305,6 +311,27 @@ jobs:
             grep -q "<$symbol>:" "/tmp/$symbol.txt"
           done
           "$tool" -drC .pio/build/pose-window-atomic-probe/src/pose_window_atomic_probe.cpp.o
+      - name: Compare stop RMW and load code generation (object-only, no runtime)
+        if: matrix.env == 'pose-window-atomic-probe'
+        run: |
+          set -eu
+          tool="$(find "$HOME/.platformio/packages" -type f -name xtensa-esp32s3-elf-objdump -print -quit)"
+          test -n "$tool"
+          cxx="${tool%objdump}g++"
+          nm="${tool%objdump}nm"
+          "$cxx" --version
+          for opt in Os O2; do
+            obj="/tmp/pose-stop-$opt.o"
+            "$cxx" -std=c++11 -"$opt" -Wall -Wextra -Werror -ffunction-sections -mlongcalls -mfix-esp32-psram-cache-issue -Iinclude -c tests/pose_stop_codegen.cpp -o "$obj"
+            "$tool" -drC "$obj" > "/tmp/pose-stop-$opt.txt"
+            "$nm" -S --size-sort "$obj"
+            for prefix in ase_old40 ase_old100 ase_new40 ase_new100; do
+              for op in begin complete stop retire ack size; do
+                grep -q "<${prefix}_${op}>:" "/tmp/pose-stop-$opt.txt"
+              done
+            done
+            cat "/tmp/pose-stop-$opt.txt"
+          done
       - name: Record resolved packages
         if: always()
         run: pio pkg list -e ${{ matrix.env }}
