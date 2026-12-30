@@ -492,3 +492,7 @@
 - [223 観測窓要求 C++11・既存画像プールへの接続](223_pose_visual_window_request_cpp.md): g++通常/ASan+UBSan各4608条件・9216比較、実pool40 fixture/560 publish/20 exact miss/80停止・late棄却 PASS。owner240B、試行2/channel/窓、追加画像0B。CI登録、実機未検証。
 
 次回: #223 低FPS未消費frame再利用と新規観測計上の分離、#216予約/#217carry/#207 telemetry統合、CI・実機。基本方針は変更しない。
+
+- [224 低FPS未消費frame再試行と新規観測の分離](224_pose_visual_low_fps_retry.md): #223 CI全30成功、V8合成375条件/1125 runs/112500窓、strict→bounded確定採用4600→6072、blind重複2184→0、4fps transient 40回復、追加40B理論。C++/実適用境界/RTOS/実機未検証。
+
+次回: #224 C++11候補・適用watermark/窓横断channel試行残数/曖昧ACK・実pool、#216予約/#217carry/#207 telemetry統合、実機。基本方針は変更しない。
