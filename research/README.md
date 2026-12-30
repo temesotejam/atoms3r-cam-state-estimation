@@ -460,3 +460,7 @@
 - [215 Xtensa停止管理の実codegen確認と計測優先度](215_pose_stop_xtensa_result.md): #214 CI取得30jobs全成功、GCC8.4.0 Xtensa独立objectで通常CAS位置2→0、begin memw1→5、target sizeof56→64B、25仮定条件感度で新有利14/不利11。実時間未確定、計測手順と画像負荷優先を整理。実機/RTOS/精度未検証。
 
 次回: #207 telemetry-onlyオン/オフ・同条件比較、#202任意chunkと必須視覚観測の分離・最低頻度と劣化通知、chunk lease、時計束縛と長時間epoch。#215実機計測は実機利用時。基本方針は変更しない。
+
+- [216 必須視覚観測の予約と任意chunk分離](216_pose_visual_reservation.md): V8合成8条件×3方式×100窓・境界3456比較PASS、late採用90→100/任意400→390、soft採用90→100、hard/無模様/古い/重複は90のまま、overrun10反例、24B理論。実C++/lease/RTOS/実機未検証。
+
+次回: #216 有界lease付きC++候補・完了時計/ticket/鮮度・停止解放・overrun繰越、#207同条件telemetry比較、時計束縛・長時間epoch。基本方針は変更しない。
