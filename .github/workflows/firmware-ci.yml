@@ -236,6 +236,11 @@ jobs:
           timeout 30 /tmp/pose-window-retire
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_retire_host.cpp -o /tmp/pose-window-retire-san
           timeout 30 /tmp/pose-window-retire-san
+          node tests/pose_stop_poll_model.js
+          g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude tests/pose_window_stop_load_host.cpp -o /tmp/pose-window-stop-load
+          timeout 30 /tmp/pose-window-stop-load
+          g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_stop_load_host.cpp -o /tmp/pose-window-stop-load-san
+          timeout 30 /tmp/pose-window-stop-load-san
 
   firmware:
     runs-on: ubuntu-24.04
