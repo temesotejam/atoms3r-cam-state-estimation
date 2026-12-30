@@ -504,3 +504,7 @@
 - [226 姿勢ownerの補正適用とwatermark一体化](226_pose_visual_owner_commit.md): V8合成840順序・各15120条件・oracle30240比較PASS、再検査＋split最終不一致630→owner一体化0、stage-only不正7044、revision厳密一致は200Hz/d4msで20%理論。実C++/history/RTOS/CI/実機未検証。
 
 次回: #226 history再伝播とrevision棄却率・owner確定snapshot/#225/#223の一意予算・実pool、#216予約/#217carry/#207 telemetry統合、CI/実機。基本方針は変更しない。
+
+- [227 遅延視覚補正のowner再伝播予算](227_pose_visual_replay_admission.md): V8合成25920条件×3方式・208800 checks PASS、即時/有界/1tick延期採用14138/8728/10656、tick越え10548/270/340（見積過小含む）、完了再検査は遅延を取り消せない。C++/RTOS/実機未検証。
+
+次回: #227 実historyの区間数preflight・完了時計C++候補、IMU ingress backlogとWCET、epoch/gap・延期取消、#225/#223/#216/#217/#207統合、CI/実機。基本方針は変更しない。
