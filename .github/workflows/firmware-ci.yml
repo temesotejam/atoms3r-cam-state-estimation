@@ -241,6 +241,12 @@ jobs:
           timeout 30 /tmp/pose-window-stop-load
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_stop_load_host.cpp -o /tmp/pose-window-stop-load-san
           timeout 30 /tmp/pose-window-stop-load-san
+          for test in pose_visual_commit_host pose_visual_commit_pool_host; do
+            g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude "tests/$test.cpp" -o "/tmp/$test"
+            timeout 30 "/tmp/$test"
+            g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude "tests/$test.cpp" -o "/tmp/$test-san"
+            timeout 30 "/tmp/$test-san"
+          done
           for opt in Os O2; do
             g++ -std=c++11 -"$opt" -Wall -Wextra -Werror -DASE_CODEGEN_HOST_SMOKE -Iinclude tests/pose_stop_codegen.cpp -o "/tmp/pose-stop-$opt"
             "/tmp/pose-stop-$opt"
