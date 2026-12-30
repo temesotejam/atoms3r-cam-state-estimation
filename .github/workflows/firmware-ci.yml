@@ -242,7 +242,8 @@ jobs:
           g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude tests/pose_window_stop_load_host.cpp -o /tmp/pose-window-stop-load-san
           timeout 30 /tmp/pose-window-stop-load-san
           node tests/pose_visual_window_request_model.js
-          for test in pose_visual_commit_host pose_visual_commit_pool_host pose_visual_group_host pose_visual_group_pool_host pose_visual_window_request_host pose_visual_window_request_pool_host; do
+          node tests/pose_visual_low_fps_retry_model.js
+          for test in pose_visual_commit_host pose_visual_commit_pool_host pose_visual_group_host pose_visual_group_pool_host pose_visual_window_request_host pose_visual_window_request_pool_host pose_visual_retry_ledger_host; do
             g++ -std=c++11 -O2 -Wall -Wextra -Werror -pthread -Iinclude "tests/$test.cpp" -o "/tmp/$test"
             timeout 30 "/tmp/$test"
             g++ -std=c++11 -O1 -g -Wall -Wextra -Werror -pthread -fsanitize=address,undefined -fno-omit-frame-pointer -no-pie -Iinclude "tests/$test.cpp" -o "/tmp/$test-san"
