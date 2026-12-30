@@ -512,3 +512,7 @@
 - [228 実gyro履歴の再伝播予算・候補確定](228_pose_visual_replay_budget_host.md): 実header blob一致、g++/ASan+UBSan各2048条件PASS、6採用/2042棄却live不変、4走査最大60区間訪問。合成時計・scalarのみ、CI/RTOS/実機未検証。
 
 次回: #228 専用count/preflight APIで走査削減、実温度history・ownerの候補確定・backlogと最小観測頻度・延期取消、#225/#223/#216/#217/#207統合、CI/実機。基本方針は変更しない。
+
+- [229 実gyro履歴の1走査preflight API](229_clone_gyro_preflight.md): g++通常/ASan+UBSan各591680条件、独立oracle/advance一致、7370許可/584310拒否、上書き/epoch/途中失敗PASS、最大60→45区間訪問（理論）、PC400B維持。実owner呼出し未移行、温度/CI/target/実機未検証。
+
+次回: #229 温度品質付きpreflight、#228候補との比較・CI・target cycle、owner確定・backlogと最低観測頻度・延期取消、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
