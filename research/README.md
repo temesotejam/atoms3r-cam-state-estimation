@@ -508,3 +508,7 @@
 - [227 遅延視覚補正のowner再伝播予算](227_pose_visual_replay_admission.md): V8合成25920条件×3方式・208800 checks PASS、即時/有界/1tick延期採用14138/8728/10656、tick越え10548/270/340（見積過小含む）、完了再検査は遅延を取り消せない。C++/RTOS/実機未検証。
 
 次回: #227 実historyの区間数preflight・完了時計C++候補、IMU ingress backlogとWCET、epoch/gap・延期取消、#225/#223/#216/#217/#207統合、CI/実機。基本方針は変更しない。
+
+- [228 実gyro履歴の再伝播予算・候補確定](228_pose_visual_replay_budget_host.md): 実header blob一致、g++/ASan+UBSan各2048条件PASS、6採用/2042棄却live不変、4走査最大60区間訪問。合成時計・scalarのみ、CI/RTOS/実機未検証。
+
+次回: #228 専用count/preflight APIで走査削減、実温度history・ownerの候補確定・backlogと最小観測頻度・延期取消、#225/#223/#216/#217/#207統合、CI/実機。基本方針は変更しない。
