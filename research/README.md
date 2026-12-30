@@ -540,3 +540,7 @@
 - [235 FP32右Jacobianの小角係数安定化](235_gyro_jr_fp32.md): x86_64 g++通常/ASan+UBSan各200025評価PASS、級数閾値0.001→0.2radで係数起因Jr最大Frobenius誤差4.127e-5→2.086e-7、永続RAM/画像追加0B理論。全bridge/実history/CI/target/実機未検証。
 
 次回: #235級数候補を純FP32 C++ bridge全体へ、実history preflight・D再利用/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [236 純FP32 prefix/bridge核のC++標本端点検証](236_gyro_bridge_fp32.md): g++通常/ASan+UBSan各575370正常query（境界117750）、最大一次補正数値差5.163e-5deg、変更bias直接積分との差最大0.01381deg、PC ring1084B、維持費損益分岐。部分端点・実history/温度/epoch/CI/target/実機未検証。
+
+次回: 同一物理遅延の履歴容量・演算予算、D共有とJ維持費/target cycle、実history preflight・部分端点・gap/epoch/温度・共分散、owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
