@@ -532,3 +532,7 @@
 - [233 FP32 prefix長時間差分・ring wrapと再基準化](233_gyro_prefix_fp32.md): V8格納FP32モデル432万静止tick・30843 3D比較PASS、200Hz/1h/15区間/db0.5数値誤差0.05036deg、B256の60s J最大誤差1.956e-5→5.401e-7s (200Hz)、境界fallback3.39/3.07%、純FP32/C++/CI/実機未検証。
 
 次回: #233 旧block終端bridgeで境界fallback削減、部分端点/epoch/ring wrap、D再利用/純FP32/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [234 旧block終端bridgeによる境界再積分削減](234_gyro_prefix_bridge.md): V8格納FP32合成32901正常query（境界22062）、134403 checks PASS、境界最大15→2個別指数（共通bias補正除外、raw再計算対照）、52B payload追加、gap/tag/上書き負例。純FP32/C++/CI/実機未検証。
+
+次回: #234 純FP32 C++・実history preflight・D再利用/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
