@@ -476,3 +476,7 @@
 - [219 共通停止境界と複数視覚結果の消費時再認可](219_pose_visual_group_stop.md): V8 739200順序・3方式2217600 runs、独立stop後publish88200→0、共通stopのみ不正use280→再検査0、正当use40、ACK oracle不一致0、epoch静的216条件。C++/RTOS/実機未検証。
 
 次回: #219共通owner C++11・複数channelの停止/世代/ACK・同一frame部分失敗・消費時commit、実pool並行producer、#216予約/#217carry/#207 telemetry、時計domain/実機。基本方針は変更しない。
+
+- [220 共通owner C++11と同一frame結果の一回消費](220_pose_visual_group_cpp.md): g++通常/ASan+UBSan各2880条件・49採用・200停止先行2worker試行PASS、旧ticket/世代/重複拒否、PC248B/group・Pair104B、実pool未接続、CI/target/実機未検証。
+
+次回: #220 実LockedCameraPool RAII接続・別thread producer/2reader、exact missと部分失敗/窓ID、消費と姿勢owner、#216予約/#217carry/#207 telemetry、CI/実機。基本方針は変更しない。
