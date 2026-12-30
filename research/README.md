@@ -452,3 +452,7 @@
 - [213 単一ownerの毎周期stop loadと退役ACK C++11](213_pose_window_stop_load_cpp.md): 実close/split blob一致、g++通常/ASan+UBSan各2112条件（旧/新）・600実2thread試行PASS、PC64B/worker（旧56B）、通常周期RMW 2800/s→0・load1400/s、CI登録。target/RTOS/実機未検証。
 
 次回: #213 旧RMW/新loadのtarget命令列・stop/ACK latency、時計束縛・reader退役・長時間epoch、#207 telemetry比較・最低観測頻度/chunk lease、実機。基本方針は変更しない。
+
+- [214 停止管理RMW/loadの同条件codegenプローブ](214_pose_stop_codegen.md): 実4header blob一致、g++14.2 -Os/-O2/ASan+UBSan各13800 record・200窓PASS、x86通常RMW除去/stop SC storeはxchg、wrapperサイズ削減保証なし。既存target CIに24 symbolの独立object比較追加、Xtensa/新CI/実機未検証。
+
+次回: #214 target CIログ・s32c1i/memw/call、stop/ACK latencyと実機cycle測定手順。効果が小さければ#207 telemetry比較・最低視覚観測頻度/chunk lease、時計束縛・長時間epochを優先。基本方針は変更しない。
