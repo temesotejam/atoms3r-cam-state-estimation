@@ -516,3 +516,7 @@
 - [229 実gyro履歴の1走査preflight API](229_clone_gyro_preflight.md): g++通常/ASan+UBSan各591680条件、独立oracle/advance一致、7370許可/584310拒否、上書き/epoch/途中失敗PASS、最大60→45区間訪問（理論）、PC400B維持。実owner呼出し未移行、温度/CI/target/実機未検証。
 
 次回: #229 温度品質付きpreflight、#228候補との比較・CI・target cycle、owner確定・backlogと最低観測頻度・延期取消、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [230 温度品質付きgyro履歴の1走査preflight](230_clone_thermal_gyro_preflight.md): g++通常/ASan+UBSan各14200320合成条件、独立oracle一致、88186許可/14112134拒否（strict温度44474）、overflow/gap/epoch/全区間品質維持、PC784B維持、最大60→45訪問（理論）。#228-230 CI登録、新CI/実owner/target/実機未検証。
+
+次回: #228の候補を新温度・非温度preflightへ移行して同条件比較、target cycle/WCET、owner確定・backlogと最低観測頻度、IMU事前積分、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
