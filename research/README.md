@@ -468,3 +468,7 @@
 - [217 視覚lease解放境界・overrun繰越](217_pose_visual_lease_carry.md): V8 432条件・43200窓PASS、4slot drop0、通常最大lease32.2→12.2ms、15ms gapでexact失敗99、190ms過走でlate5+欠落5、release期限違反10反例。C++/RTOS/実機未検証。
 
 次回: #217/#216 実LockedCameraPoolとC++候補、解放後の時計・ticket・停止同期、exact失敗/予算とoverrun回帰、#207 telemetry比較、長時間epoch。基本方針は変更しない。
+
+- [218 解放後の視覚結果commitと停止・世代同期 C++11](218_pose_visual_commit_cpp.md): g++通常/ASan+UBSan各1536条件（release由来late42）・200停止2thread・実pool100fixture/1700publish PASS、PC96B/gate、実pool/新規コードblob一致、CI登録。target/自由競合/実機未検証。
+
+次回: #218共通世代/複数chunk停止ACKと消費側再検査、#216予約/#217carry接続、実pool並行producer、#207 telemetry比較、clock domain/長時間epoch/実機。基本方針は変更しない。
