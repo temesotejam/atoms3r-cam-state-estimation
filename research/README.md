@@ -464,3 +464,7 @@
 - [216 必須視覚観測の予約と任意chunk分離](216_pose_visual_reservation.md): V8合成8条件×3方式×100窓・境界3456比較PASS、late採用90→100/任意400→390、soft採用90→100、hard/無模様/古い/重複は90のまま、overrun10反例、24B理論。実C++/lease/RTOS/実機未検証。
 
 次回: #216 有界lease付きC++候補・完了時計/ticket/鮮度・停止解放・overrun繰越、#207同条件telemetry比較、時計束縛・長時間epoch。基本方針は変更しない。
+
+- [217 視覚lease解放境界・overrun繰越](217_pose_visual_lease_carry.md): V8 432条件・43200窓PASS、4slot drop0、通常最大lease32.2→12.2ms、15ms gapでexact失敗99、190ms過走でlate5+欠落5、release期限違反10反例。C++/RTOS/実機未検証。
+
+次回: #217/#216 実LockedCameraPoolとC++候補、解放後の時計・ticket・停止同期、exact失敗/予算とoverrun回帰、#207 telemetry比較、長時間epoch。基本方針は変更しない。
