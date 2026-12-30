@@ -11,6 +11,7 @@ struct ThermalEndpointRate { uint64_t epoch, sampleUs, observedUs; float rate[3]
 enum class ThermalQuality { none, fresh, stale, missing };
 enum class ThermalHistoryStatus { ok, epoch, time, count, stale, wait, gap, sample, apply_failed, temperature };
 struct ThermalHistoryResult { ThermalHistoryStatus status; uint64_t reached; ThermalQuality quality; };
+struct ThermalHistoryPreflight { ThermalHistoryStatus status; unsigned intervals; ThermalQuality quality; };
 class CloneThermalGyroHistory {
     using S=ThermalHistoryStatus;
     using Q=ThermalQuality;
@@ -123,6 +124,23 @@ public:
         for(unsigned j=0;j<3;++j)residual[j]=next[j];
         return true;
     }
+    // Exact callback count and whole-range quality in one walk. Failure count
+    // is zero; quality is none except strict temperature rejection. No ticket:
+    // the single owner must revalidate after history/epoch changes.
+    ThermalHistoryPreflight preflight(uint64_t epoch,uint64_t start,uint64_t end,uint64_t maxGap,
+                                      uint64_t maxAge,bool requireFresh) const {
+        if(!epoch_||epoch!=epoch_)return {S::epoch,0,Q::none};
+        if(!start||end<start||!maxGap||maxGap>20000||!maxAge)return {S::time,0,Q::none};
+        if(count_<2)return {S::count,0,Q::none};
+        if(start<at(0).t)return {S::stale,0,Q::none};
+        if(end>at(count_-1).t)return {S::wait,0,Q::none};
+        unsigned n=0;
+        auto count=[&](uint64_t,uint64_t,const float (&)[3]){++n;return true;};
+        const auto pre=walk(start,end,maxGap,maxAge,count);
+        if(pre.status!=S::ok)return {pre.status,0,Q::none};
+        if(requireFresh&&(pre.quality==Q::stale||pre.quality==Q::missing))return {S::temperature,0,pre.quality};
+        return {S::ok,n,pre.quality};
+    }
     // Strict mode rejects any stale/missing interval before callbacks. Permissive
     // mode continues with held/zero correction and reports worst requested quality.
     // Zero length is a no-op with quality none, not a fresh observation.
@@ -131,15 +149,8 @@ public:
     template<class Apply>
     ThermalHistoryResult advance(uint64_t epoch,uint64_t start,uint64_t end,uint64_t maxGap,
                                   uint64_t maxAge,bool requireFresh,Apply apply) const {
-        if(!epoch_||epoch!=epoch_)return {S::epoch,start,Q::none};
-        if(!start||end<start||!maxGap||maxGap>20000||!maxAge)return {S::time,start,Q::none};
-        if(count_<2)return {S::count,start,Q::none};
-        if(start<at(0).t)return {S::stale,start,Q::none};
-        if(end>at(count_-1).t)return {S::wait,start,Q::none};
-        auto noop=[](uint64_t,uint64_t,const float (&)[3]){return true;};
-        const auto pre=walk(start,end,maxGap,maxAge,noop);
-        if(pre.status!=S::ok)return {pre.status,start,Q::none};
-        if(requireFresh&&(pre.quality==Q::stale||pre.quality==Q::missing))return {S::temperature,start,pre.quality};
+        const auto pre=preflight(epoch,start,end,maxGap,maxAge,requireFresh);
+        if(pre.status!=S::ok)return {pre.status,start,pre.quality};
         auto result=walk(start,end,maxGap,maxAge,apply);
         result.quality=pre.quality;
         return result;
