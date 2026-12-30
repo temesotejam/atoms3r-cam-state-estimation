@@ -7,6 +7,7 @@ namespace ase {
 // Producer must mark FIFO losses or reset epoch on unknown discontinuities.
 enum class GyroHistoryStatus { ok, epoch, time, count, stale, wait, gap, sample, apply_failed };
 struct GyroHistoryResult { GyroHistoryStatus status; uint64_t reached; };
+struct GyroHistoryPreflight { GyroHistoryStatus status; unsigned intervals; };
 class CloneGyroHistory {
     struct Sample { uint64_t t; float w[3]; bool broken; };
     Sample data_[16]{};
@@ -33,6 +34,15 @@ class CloneGyroHistory {
         }
         return {reached==end?GyroHistoryStatus::ok:GyroHistoryStatus::gap,reached};
     }
+    GyroHistoryStatus rangeStatus(uint64_t epoch,uint64_t start,uint64_t end,uint64_t maxGap) const {
+        using S=GyroHistoryStatus;
+        if(!epoch_||epoch!=epoch_)return S::epoch;
+        if(!start||end<start||!maxGap||maxGap>20000)return S::time;
+        if(count_<2)return S::count;
+        if(start<at(0).t)return S::stale;
+        if(end>at(count_-1).t)return S::wait;
+        return S::ok;
+    }
 public:
     bool reset(uint64_t epoch){
         if(!epoch||epoch<=epoch_)return false;
@@ -54,17 +64,26 @@ public:
         stamp=at(count_-1).t;
         return GyroHistoryStatus::ok;
     }
+    // Exact callback count for a successful replay, including partial intervals.
+    // One walk, same numeric/coverage checks as advance(). Failure returns zero.
+    // Not a reservation or reusable authorization: same owner must revalidate.
+    GyroHistoryPreflight preflight(uint64_t epoch,uint64_t start,uint64_t end,uint64_t maxGap) const {
+        using S=GyroHistoryStatus;
+        const auto range=rangeStatus(epoch,start,end,maxGap);
+        if(range!=S::ok)return {range,0};
+        unsigned n=0;
+        auto count=[&](uint64_t,uint64_t,const float (&)[3]){++n;return true;};
+        const auto pre=walk(start,end,maxGap,count);
+        return {pre.status,pre.status==S::ok?n:0u};
+    }
     // Callback must not mutate history; false means its interval was NOT committed.
     // Preflight rejects all coverage errors before invoking callback; an apply
     // failure can leave a committed prefix, reported via reached. No rollback.
     template<class Apply>
     GyroHistoryResult advance(uint64_t epoch,uint64_t start,uint64_t end,uint64_t maxGap,Apply apply) const {
         using S=GyroHistoryStatus;
-        if(!epoch_||epoch!=epoch_)return {S::epoch,start};
-        if(!start||end<start||!maxGap||maxGap>20000)return {S::time,start};
-        if(count_<2)return {S::count,start};
-        if(start<at(0).t)return {S::stale,start};
-        if(end>at(count_-1).t)return {S::wait,start};
+        const auto range=rangeStatus(epoch,start,end,maxGap);
+        if(range!=S::ok)return {range,start};
         auto noop=[](uint64_t,uint64_t,const float (&)[3]){return true;};
         const auto pre=walk(start,end,maxGap,noop);
         if(pre.status!=S::ok)return {pre.status,start};
