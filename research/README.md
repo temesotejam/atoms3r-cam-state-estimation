@@ -536,3 +536,7 @@
 - [234 旧block終端bridgeによる境界再積分削減](234_gyro_prefix_bridge.md): V8格納FP32合成32901正常query（境界22062）、134403 checks PASS、境界最大15→2個別指数（共通bias補正除外、raw再計算対照）、52B payload追加、gap/tag/上書き負例。純FP32/C++/CI/実機未検証。
 
 次回: #234 純FP32 C++・実history preflight・D再利用/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [235 FP32右Jacobianの小角係数安定化](235_gyro_jr_fp32.md): x86_64 g++通常/ASan+UBSan各200025評価PASS、級数閾値0.001→0.2radで係数起因Jr最大Frobenius誤差4.127e-5→2.086e-7、永続RAM/画像追加0B理論。全bridge/実history/CI/target/実機未検証。
+
+次回: #235級数候補を純FP32 C++ bridge全体へ、実history preflight・D再利用/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
