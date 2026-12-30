@@ -56,7 +56,7 @@ function experiment(){
    if(!active()||now>=end)continue;
    let pending=0, batchGeneration=generation();
    for(let j=0;j<4;j++){
-    if(j>0)advance(now+gap);
+    if(j>0){if(!room(end,cap,gap+O))break;advance(now+gap);}
     if(!active()||!room(end,cap,O))break;
     if(held<0){f=acquire(id);if(!f)break;}
     const before=generation();
