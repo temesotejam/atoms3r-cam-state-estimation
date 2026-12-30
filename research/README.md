@@ -528,3 +528,7 @@
 - [232 SO(3) prefixとbias Jacobianによる名目再伝播](232_gyro_prefix_bias.md): V8合成1800範囲・7200 bias比較PASS、固定bias最大1.46e-14deg、200Hz/±20rad/s/db0.5でRMSE1.114→0.001082deg、prefix832B理論。query指数最大15→3だが別構築では総指数150→230/s、D再利用・J費用・FP32/共分散/実機未検証。
 
 次回: #232 FP32長時間prefix差分・ring wrap/rebase、D再利用とtarget cycle、共分散・owner確定・backlogと最低観測頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [233 FP32 prefix長時間差分・ring wrapと再基準化](233_gyro_prefix_fp32.md): V8格納FP32モデル432万静止tick・30843 3D比較PASS、200Hz/1h/15区間/db0.5数値誤差0.05036deg、B256の60s J最大誤差1.956e-5→5.401e-7s (200Hz)、境界fallback3.39/3.07%、純FP32/C++/CI/実機未検証。
+
+次回: #233 旧block終端bridgeで境界fallback削減、部分端点/epoch/ring wrap、D再利用/純FP32/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
