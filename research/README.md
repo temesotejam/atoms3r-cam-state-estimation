@@ -480,3 +480,7 @@
 - [220 共通owner C++11と同一frame結果の一回消費](220_pose_visual_group_cpp.md): g++通常/ASan+UBSan各2880条件・49採用・200停止先行2worker試行PASS、旧ticket/世代/重複拒否、PC248B/group・Pair104B、実pool未接続、CI/target/実機未検証。
 
 次回: #220 実LockedCameraPool RAII接続・別thread producer/2reader、exact missと部分失敗/窓ID、消費と姿勢owner、#216予約/#217carry/#207 telemetry、CI/実機。基本方針は変更しない。
+
+- [221 実LockedCameraPoolと共通視覚結果の並行回帰](221_pose_visual_group_pool.md): 実3header blob一致、g++通常/ASan+UBSan各240 fixture・8160 publish（保持中7680）・同frame40採用/異frame40拒否/stop等160棄却 PASS、exact missと旧pair残存反例。PC248B/group、追加画像0B。CI/RTOS/実機未検証。
+
+次回: #221 窓ID/要求frame束縛の消費、片側失敗/期限・再取得、CI登録、#216予約/#217carry/#207 telemetry、実機。基本方針は変更しない。
