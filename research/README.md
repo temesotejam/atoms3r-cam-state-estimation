@@ -488,3 +488,7 @@
 - [222 観測窓・要求frame束縛と有界再試行](222_pose_visual_window_request.md): V8合成24576条件・49152 oracle比較・16境界fixture PASS、旧窓/要求誤帰属998→0、同frame回復132/新frame回復128、64B増分理論。#220/#221および#222をCI登録（新CI未確認）。C++/実機未検証。
 
 次回: #222 C++11要求束縛と既存pool接続、片側失敗再試行・低FPS/旧未消費frameの別計上・世代/期限、CI結果、#216予約/#217carry/#207 telemetry統合、実機。基本方針は変更しない。
+
+- [223 観測窓要求 C++11・既存画像プールへの接続](223_pose_visual_window_request_cpp.md): g++通常/ASan+UBSan各4608条件・9216比較、実pool40 fixture/560 publish/20 exact miss/80停止・late棄却 PASS。owner240B、試行2/channel/窓、追加画像0B。CI登録、実機未検証。
+
+次回: #223 低FPS未消費frame再利用と新規観測計上の分離、#216予約/#217carry/#207 telemetry統合、CI・実機。基本方針は変更しない。
