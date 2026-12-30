@@ -520,3 +520,7 @@
 - [230 温度品質付きgyro履歴の1走査preflight](230_clone_thermal_gyro_preflight.md): g++通常/ASan+UBSan各14200320合成条件、独立oracle一致、88186許可/14112134拒否（strict温度44474）、overflow/gap/epoch/全区間品質維持、PC784B維持、最大60→45訪問（理論）。#228-230 CI登録、新CI/実owner/target/実機未検証。
 
 次回: #228の候補を新温度・非温度preflightへ移行して同条件比較、target cycle/WCET、owner確定・backlogと最低観測頻度、IMU事前積分、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [231 温度/非温度preflightの再伝播予算比較](231_pose_visual_replay_preflight.md): g++通常/ASan+UBSan各26880条件・80640 attempt、同一cost旧/新全一致、棄却live不変、半preCost仮定819→931採用は全てゼロ長、非ゼロ35→35、strict温度112棄却、CI登録。実owner/target/実機未検証。
+
+次回: 非ゼロ再伝播のtarget cycle/WCET・IMU事前積分（3D回転/バイアス/共分散）、owner確定・backlogと最低観測頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
