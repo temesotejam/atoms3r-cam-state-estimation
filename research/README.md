@@ -456,3 +456,7 @@
 - [214 停止管理RMW/loadの同条件codegenプローブ](214_pose_stop_codegen.md): 実4header blob一致、g++14.2 -Os/-O2/ASan+UBSan各13800 record・200窓PASS、x86通常RMW除去/stop SC storeはxchg、wrapperサイズ削減保証なし。既存target CIに24 symbolの独立object比較追加、Xtensa/新CI/実機未検証。
 
 次回: #214 target CIログ・s32c1i/memw/call、stop/ACK latencyと実機cycle測定手順。効果が小さければ#207 telemetry比較・最低視覚観測頻度/chunk lease、時計束縛・長時間epochを優先。基本方針は変更しない。
+
+- [215 Xtensa停止管理の実codegen確認と計測優先度](215_pose_stop_xtensa_result.md): #214 CI取得30jobs全成功、GCC8.4.0 Xtensa独立objectで通常CAS位置2→0、begin memw1→5、target sizeof56→64B、25仮定条件感度で新有利14/不利11。実時間未確定、計測手順と画像負荷優先を整理。実機/RTOS/精度未検証。
+
+次回: #207 telemetry-onlyオン/オフ・同条件比較、#202任意chunkと必須視覚観測の分離・最低頻度と劣化通知、chunk lease、時計束縛と長時間epoch。#215実機計測は実機利用時。基本方針は変更しない。
