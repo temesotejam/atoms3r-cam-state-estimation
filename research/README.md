@@ -636,3 +636,7 @@
 - [259 特異商座標のrank-aware NEES診断](259_gyro_gauge_rank_nees.md): V8合成45056標本・null反例6 PASS、zero-lag rank5/全零、FP32弱分散1e-8でrank未確定、負固有値棄却。診断のみ、閉ループ/純FP32/C++/CI/target/実機未検証。
 
 次回: #257閉ループへ#258/#259診断接続・構造rank/初期yawずれ/初期tilt・bias抽選/独立seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [260 閉ループ商座標NEESと構造rankの初回Monte Carlo](260_gyro_nested_closed_nees.md): V8合成96軌跡/38400伝播、固定時刻FP64/FP32評価、yaw誤差不変最大1.657e-12、採否不一致0。診断構造PASS、統計整合性の合否保留。C++/CI/target/実機未検証。
+
+次回: rank別独立標本拡大・ゲート無効対照・離散化誤差、1kHz/長時間/並進外乱、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
