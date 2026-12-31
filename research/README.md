@@ -584,3 +584,7 @@
 - [246 3D相対誤差座標と弱方向innovation](246_gyro_relative_covariance_3d.md): V8合成216条件/6912 step/1296 gate PASS、正分散非正対角 絶対91/相対0、S Cholesky失敗144/0、gate不一致196/0、相対S最大9.167e-7。3D相関・zero noise・単純差gauge反例。実Joseph/reset/C++/CI/target/実機未検証。
 
 次回: 12状態遅延clone・非零注入resetと弱分散/gauge輸送、参照切替・実Joseph、#242実atomic D/F取得・cache stage、#243/#244 C++、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [247 12状態相対誤差resetの差分ヤコビアン](247_gyro_relative_reset.md): V8合成1920条件/3840対 PASS、直接差の相対共分散誤差1%超799件→差分級数0件、C相対最大2.079e-7、非零注入輸送・零delta厳密保持。実Joseph/参照昇格/C++/CI/target/実機未検証。
+
+次回: 相対Josephと遅延clone/参照昇格・delta取得・gauge輸送、#242 atomic D/F取得・cache stage、#243/#244 C++、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
