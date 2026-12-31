@@ -632,3 +632,7 @@
 - [258 有限yaw gaugeを除いた8自由度NEES診断](258_gyro_gauge_quotient_nees.md): V8 FP64合成8条件/32768標本PASS、平均NEES 7.977 (期待8)、yaw sigma2radで単純log射影13.498/超過22.607%対商座標7.977/5.322%、共分散投影差最大3.479e-16。評価器単体、閉ループ/rank/FP32/C++/CI/target/実機未検証。
 
 次回: #257閉ループへ#258評価器接続・特異rank/初期yawずれ/初期tilt・bias抽選/独立seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [259 特異商座標のrank-aware NEES診断](259_gyro_gauge_rank_nees.md): V8合成45056標本・null反例6 PASS、zero-lag rank5/全零、FP32弱分散1e-8でrank未確定、負固有値棄却。診断のみ、閉ループ/純FP32/C++/CI/target/実機未検証。
+
+次回: #257閉ループへ#258/#259診断接続・構造rank/初期yawずれ/初期tilt・bias抽選/独立seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
