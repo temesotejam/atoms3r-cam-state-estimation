@@ -628,3 +628,7 @@
 - [257 独立共通yaw分散の分離とFP32閉ループA/B](257_gyro_nested_gauge_split.md): V8合成40列/2400視覚/48000step、FP64復元最大P差1.11196e-15、局所FP32 P差1.54340e-3→1.45364e-5、姿勢FP32差2.49839e-3→4.65525e-6deg、旧閾値分離側両PASS。採用保留、NEES/C++/CI/target/実機未検証。
 
 次回: 初期yawずれ・観測可能NEES・初期誤差抽選/複数seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [258 有限yaw gaugeを除いた8自由度NEES診断](258_gyro_gauge_quotient_nees.md): V8 FP64合成8条件/32768標本PASS、平均NEES 7.977 (期待8)、yaw sigma2radで単純log射影13.498/超過22.607%対商座標7.977/5.322%、共分散投影差最大3.479e-16。評価器単体、閉ループ/rank/FP32/C++/CI/target/実機未検証。
+
+次回: #257閉ループへ#258評価器接続・特異rank/初期yawずれ/初期tilt・bias抽選/独立seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
