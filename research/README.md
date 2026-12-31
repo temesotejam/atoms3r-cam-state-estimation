@@ -624,3 +624,7 @@
 - [256 rank-one gauge輸送制約の閉ループA/B](256_gyro_nested_gauge_transport.md): V8合成40列/2400視覚/48000step、seed0大分散重力あり姿勢2.874→0.319deg、seed1 6.603→0.327deg、FP64 reset gauge残差0.00730597→3.37661e-16、大分散旧FP32基準未達継続。採用保留、C++/CI/target/実機未検証。
 
 次回: 独立共通yaw分散分離・観測可能成分NEES・初期yawずれ/複数seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [257 独立共通yaw分散の分離とFP32閉ループA/B](257_gyro_nested_gauge_split.md): V8合成40列/2400視覚/48000step、FP64復元最大P差1.11196e-15、局所FP32 P差1.54340e-3→1.45364e-5、姿勢FP32差2.49839e-3→4.65525e-6deg、旧閾値分離側両PASS。採用保留、NEES/C++/CI/target/実機未検証。
+
+次回: 初期yawずれ・観測可能NEES・初期誤差抽選/複数seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
