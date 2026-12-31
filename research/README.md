@@ -620,3 +620,7 @@
 - [255 重力統合後yaw誤差・初期gauge分散・reset輸送診断](255_gyro_nested_yaw_diagnostics.md): V8合成20列/1200視覚/24000step、seed0大分散のyaw整列後1.578→2.344deg悪化、小分散で重力あり2.874→0.319deg、seed1 6.603→0.326deg。大分散旧FP32基準未達、小分散内、重力reset gauge残差最大3.387e-3。初期真値一致の感度試験、採用保留。C++/CI/target/実機未検証。
 
 次回: gauge固定と物理初期方位拘束の区別・reset gauge輸送制約候補・観測可能成分NEES・初期yawずれ/複数seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [256 rank-one gauge輸送制約の閉ループA/B](256_gyro_nested_gauge_transport.md): V8合成40列/2400視覚/48000step、seed0大分散重力あり姿勢2.874→0.319deg、seed1 6.603→0.327deg、FP64 reset gauge残差0.00730597→3.37661e-16、大分散旧FP32基準未達継続。採用保留、C++/CI/target/実機未検証。
+
+次回: 独立共通yaw分散分離・観測可能成分NEES・初期yawずれ/複数seed/1kHz/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
