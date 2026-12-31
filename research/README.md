@@ -568,3 +568,7 @@
 - [242 名目増分・既存FのA/B共用](242_gyro_shared_increment.md): V8合成44800 step/4800 block、shared最大q 4.136e-5deg/J 3.987e-8s、区間分割・bias不一致反例、hit率損益条件。C++/target/CI/実機未検証。
 
 次回: 実atomic D/F取り出し・cache staging・温度history/固定bias一致・hit率/target cycle、共分散時間block、owner確定/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [243 時間方向共分散事前積分・Q合成](243_gyro_temporal_covariance.md): #242 CI success、V8合成1800試験/16800 step PASS、block P相対最大3.862e-7、Q相対最大3.962e-7、単純Q加算・逆順・途中観測反例、K8維持費と再利用損益試算。C++/CI/target/実機未検証。
+
+次回: #242実atomic D/F取得・cache stage・温度history/固定bias hit率、#243特異clone/観測境界/C++、cycle/WCET、owner確定/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
