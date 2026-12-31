@@ -544,3 +544,7 @@
 - [236 純FP32 prefix/bridge核のC++標本端点検証](236_gyro_bridge_fp32.md): g++通常/ASan+UBSan各575370正常query（境界117750）、最大一次補正数値差5.163e-5deg、変更bias直接積分との差最大0.01381deg、PC ring1084B、維持費損益分岐。部分端点・実history/温度/epoch/CI/target/実機未検証。
 
 次回: 同一物理遅延の履歴容量・演算予算、D共有とJ維持費/target cycle、実history preflight・部分端点・gap/epoch/温度・共分散、owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [237 同一100ms遅延の固定block事前積分](237_gyro_block_lag.md): V8 FP64合成3483正常query・6797棄却検査PASS、200/1000Hzで25/125区間容量（dt±20%仮定）、K8/1kHz追加理論RAM 7560→1072B、部分端点・block wrap、変更bias一次近似差も評価。実C++/温度/epoch/covariance/CI/target/実機未検証。
+
+次回: #237 純FP32 C++固定容量blockと実history preflight、D共有・J維持費/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
