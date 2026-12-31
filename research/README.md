@@ -560,3 +560,7 @@
 - [240 同一入力binary-only対block品質管理](240_gyro_block_quality_ablation.md): V8合成25183 query、75549 block比較一致、uint64高位時刻・3軸FP32モデル、1kHz/K8/100ms binary-only 107.41→26.51訪問（cycle非実測）。公式V1B BMM150削除確認。C++/CI/target/実機未検証。
 
 次回: 実history binary-only C++11と同一入力比較、温度rebase/epoch、block維持費とD共有/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [241 実gyro履歴binary-only C++11 A/B](241_gyro_binary_history_cpp.md): g++通常/ASan+UBSan各962841 query、非温度/温度preflight・advance・652786 callback試行bit一致、rebase/高位時刻/overflow、PC400/784B維持。実16標本のみ、長履歴理論、CI/target/実機未検証。
+
+次回: 短長区間target cycle/WCET、長履歴容量・D共有/J維持費・共分散・owner確定/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
