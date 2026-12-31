@@ -552,3 +552,7 @@
 - [238 固定容量FP32 block事前積分・部分端点とgap](238_gyro_block_fp32.md): g++通常/ASan+UBSan各7086 query（5115正常/1971 gap棄却）、最大名目差4.775e-5deg、一次補正数値差4.383e-5deg、1kHz/K8 PC全体5584B（raw4500B、追加1084B）、最大8 step/20 compose。既存history契約との差・BMM150公式記載差も確認。実history/温度/共分散/CI/target/実機未検証。
 
 次回: #238 時刻→ID索引・gap/温度品質のblock要約と実history preflight契約、D共有とJ維持費/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機revision確認。基本方針は変更しない。
+
+- [239 時刻索引とblock品質要約のpreflight短縮](239_gyro_block_quality.md): V8合成62343 query+2境界assertでstatus/count/quality一致、1kHz/K8/100ms正常latest訪問124.90→26.57（cycle非実測）、品質追加288B理論、bad blockは順次fallback。C++/実history push契約/CI/target/実機未検証。
+
+次回: #239 同一入力binary-only/要約比較・固定容量C++11と実historyの温度/gap/epoch/uint64接続、D共有とJ維持費/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
