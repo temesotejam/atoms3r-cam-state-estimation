@@ -556,3 +556,7 @@
 - [239 時刻索引とblock品質要約のpreflight短縮](239_gyro_block_quality.md): V8合成62343 query+2境界assertでstatus/count/quality一致、1kHz/K8/100ms正常latest訪問124.90→26.57（cycle非実測）、品質追加288B理論、bad blockは順次fallback。C++/実history push契約/CI/target/実機未検証。
 
 次回: #239 同一入力binary-only/要約比較・固定容量C++11と実historyの温度/gap/epoch/uint64接続、D共有とJ維持費/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [240 同一入力binary-only対block品質管理](240_gyro_block_quality_ablation.md): V8合成25183 query、75549 block比較一致、uint64高位時刻・3軸FP32モデル、1kHz/K8/100ms binary-only 107.41→26.51訪問（cycle非実測）。公式V1B BMM150削除確認。C++/CI/target/実機未検証。
+
+次回: 実history binary-only C++11と同一入力比較、温度rebase/epoch、block維持費とD共有/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
