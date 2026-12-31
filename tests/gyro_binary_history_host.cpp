@@ -36,7 +36,8 @@ static void compare(const ase::CloneGyroHistory& a,const ase_binary::CloneGyroHi
     const auto r=a.advance(e,lo,hi,gap,Recorder{x,fail}); const auto s=b.advance(e,lo,hi,gap,Recorder{y,fail});
     assert(int(r.status)==int(s.status)&&r.reached==s.reached); equal(x,y); callbacks+=x.size();
     x.clear(); y.clear();
-    const auto v=c.advance(e,lo,hi,gap,age,strict,Recorder{x,fail}); const auto w=d.advance(e,lo,hi,gap,age,strict,Recorder{y,fail});
+    const auto v=c.advance(e,lo,hi,gap,age,strict,Recorder{x,fail});
+    const auto w=d.advance(e,lo,hi,gap,age,strict,Recorder{y,fail});
     assert(int(v.status)==int(w.status)&&v.reached==w.reached&&int(v.quality)==int(w.quality)); equal(x,y); callbacks+=x.size();
     ++queries; accepted+=p.status==ase::GyroHistoryStatus::ok; thermalAccepted+=t.status==ase::ThermalHistoryStatus::ok;
 }
