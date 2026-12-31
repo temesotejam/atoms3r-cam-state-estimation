@@ -596,3 +596,7 @@
 - [249 入れ子相対誤差の連続観測・棄却・絶対注入上限（単軸）](249_gyro_nested_sequence_scalar.md): V8合成96列/7680観測/460800step、採用6077/NIS棄却672/角度棄却259/invalid672、ゼロlag破損0、相対分散最大誤差3.727e-6、絶対注入上限の反例。3D/C++/CI/target/実機未検証。
 
 次回: 3D連続物理F/Q・NIS/絶対注入・reset/gauge輸送・旧参照復帰とbank契約、#242 atomic D/F・#243/#244 C++、cycle/WCET、owner/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [250 3D入れ子相対誤差の連続伝播・棄却輸送（零注入）](250_gyro_nested_sequence_3d_zero_innovation.md): V8合成24列/192観測/11520step、採用96/NIS棄却48/invalid48、局所6x6相対誤差2.575e-5、gauge差0、ゼロlag維持32/32、N=I棄却復帰反例3.055%。有限注入/C++/CI/target/実機未検証。
+
+次回: 3D有限注入・#247差分reset/絶対注入上限・gauge/重力観測・bank owner、#242 atomic D/F・#243/#244 C++、cycle/WCET、backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
