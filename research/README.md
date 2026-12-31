@@ -548,3 +548,7 @@
 - [237 同一100ms遅延の固定block事前積分](237_gyro_block_lag.md): V8 FP64合成3483正常query・6797棄却検査PASS、200/1000Hzで25/125区間容量（dt±20%仮定）、K8/1kHz追加理論RAM 7560→1072B、部分端点・block wrap、変更bias一次近似差も評価。実C++/温度/epoch/covariance/CI/target/実機未検証。
 
 次回: #237 純FP32 C++固定容量blockと実history preflight、D共有・J維持費/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [238 固定容量FP32 block事前積分・部分端点とgap](238_gyro_block_fp32.md): g++通常/ASan+UBSan各7086 query（5115正常/1971 gap棄却）、最大名目差4.775e-5deg、一次補正数値差4.383e-5deg、1kHz/K8 PC全体5584B（raw4500B、追加1084B）、最大8 step/20 compose。既存history契約との差・BMM150公式記載差も確認。実history/温度/共分散/CI/target/実機未検証。
+
+次回: #238 時刻→ID索引・gap/温度品質のblock要約と実history preflight契約、D共有とJ維持費/target cycle、共分散・owner確定・backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機revision確認。基本方針は変更しない。
