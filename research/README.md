@@ -580,3 +580,7 @@
 - [245 時間block後の弱い相対姿勢innovationと桁落ち](245_gyro_relative_innovation.md): V8単軸432条件/13824 step/1296観測、正分散消失 絶対逐次276/絶対block206/相対0、ゲート不一致272/140/0 (2592入力)、相対S最大1.342e-6。3D/実Joseph/C++/CI/target/実機未検証。
 
 次回: 3D相対誤差座標/gauge・観測/reset/clone境界、#242実atomic D/F取得・cache stage、#243/#244 C++、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [246 3D相対誤差座標と弱方向innovation](246_gyro_relative_covariance_3d.md): V8合成216条件/6912 step/1296 gate PASS、正分散非正対角 絶対91/相対0、S Cholesky失敗144/0、gate不一致196/0、相対S最大9.167e-7。3D相関・zero noise・単純差gauge反例。実Joseph/reset/C++/CI/target/実機未検証。
+
+次回: 12状態遅延clone・非零注入resetと弱分散/gauge輸送、参照切替・実Joseph、#242実atomic D/F取得・cache stage、#243/#244 C++、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
