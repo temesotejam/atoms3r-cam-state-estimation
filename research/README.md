@@ -604,3 +604,7 @@
 - [251 3D入れ子相対誤差の連続有限注入・絶対補正ゲート](251_gyro_nested_sequence_3d_finite.md): V8合成24列/288観測/17280step、採用96/NIS48/角度96/invalid48、局所6x6最大相対誤差3.640e-5、採否一致、zero lag32/32。合成残差・小角、閉ループ/gauge/C++/CI/target/実機未検証。
 
 次回: 真値残差・bias feedback・現実的補正上限・重力/gauge/NEES、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [252 真値相対回転残差とgyro bias feedback](252_gyro_nested_closed_loop.md): V8合成12列/720観測/43200step、姿勢RMSE IMU 9.3473→融合 2.9546deg、最終bias RMSE 0.005746rad/s、採否一致。合成/名目double、重力/NEES/C++/CI/target/実機未検証。
+
+次回: 重力観測・全体gauge/NEES、純FP32 C++・実画像/同期、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
