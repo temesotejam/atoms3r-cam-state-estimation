@@ -608,3 +608,7 @@
 - [252 真値相対回転残差とgyro bias feedback](252_gyro_nested_closed_loop.md): V8合成12列/720観測/43200step、姿勢RMSE IMU 9.3473→融合 2.9546deg、最終bias RMSE 0.005746rad/s、採否一致。合成/名目double、重力/NEES/C++/CI/target/実機未検証。
 
 次回: 重力観測・全体gauge/NEES、純FP32 C++・実画像/同期、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [253 相対誤差9状態の重力観測ヤコビアンとV1B仕様更新](253_gyro_relative_gravity_jacobian.md): V8線形合成72条件/18432標本PASS、tilt RMSE 5.205→0.324deg（参照項なし5.531）、NIS超過922対16039、yaw gauge Hn≈0、FP32模擬tilt P相対差1.935e-5。公式2026-12-29 V1B BMM150削除。閉ループ/reset/C++/CI/target/実機未検証。
+
+次回: #252へのrank2重力・reset・全体yaw gauge/NEES、40ms遅延の共通乱数比較、V1B磁気欠測監査、純FP32 C++・実画像/同期、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
