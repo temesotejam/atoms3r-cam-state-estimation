@@ -564,3 +564,7 @@
 - [241 実gyro履歴binary-only C++11 A/B](241_gyro_binary_history_cpp.md): g++通常/ASan+UBSan各962841 query、非温度/温度preflight・advance・652786 callback試行bit一致、rebase/高位時刻/overflow、PC400/784B維持。実16標本のみ、長履歴理論、CI/target/実機未検証。
 
 次回: 短長区間target cycle/WCET、長履歴容量・D共有/J維持費・共分散・owner確定/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [242 名目増分・既存FのA/B共用](242_gyro_shared_increment.md): V8合成44800 step/4800 block、shared最大q 4.136e-5deg/J 3.987e-8s、区間分割・bias不一致反例、hit率損益条件。C++/target/CI/実機未検証。
+
+次回: 実atomic D/F取り出し・cache staging・温度history/固定bias一致・hit率/target cycle、共分散時間block、owner確定/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
