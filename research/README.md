@@ -612,3 +612,7 @@
 - [253 相対誤差9状態の重力観測ヤコビアンとV1B仕様更新](253_gyro_relative_gravity_jacobian.md): V8線形合成72条件/18432標本PASS、tilt RMSE 5.205→0.324deg（参照項なし5.531）、NIS超過922対16039、yaw gauge Hn≈0、FP32模擬tilt P相対差1.935e-5。公式2026-12-29 V1B BMM150削除。閉ループ/reset/C++/CI/target/実機未検証。
 
 次回: #252へのrank2重力・reset・全体yaw gauge/NEES、40ms遅延の共通乱数比較、V1B磁気欠測監査、純FP32 C++・実画像/同期、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [254 閉ループ相対誤差へのrank2重力統合・数値基準未達](254_gyro_nested_gravity_loop.md): V8合成24列/1440視覚/86400step、重力688/720採用、tilt 1.351→0.115deg、全姿勢 1.771→3.126deg、旧FP32数値基準2項未達、採用保留。C++/CI/target/実機未検証。
+
+次回: yaw整列・gauge輸送/NEES・初期共通yaw分散と複数seed、FP32誤差原因、clone中重力/並進外乱、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
