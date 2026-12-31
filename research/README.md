@@ -588,3 +588,7 @@
 - [247 12状態相対誤差resetの差分ヤコビアン](247_gyro_relative_reset.md): V8合成1920条件/3840対 PASS、直接差の相対共分散誤差1%超799件→差分級数0件、C相対最大2.079e-7、非零注入輸送・零delta厳密保持。実Joseph/参照昇格/C++/CI/target/実機未検証。
 
 次回: 相対Josephと遅延clone/参照昇格・delta取得・gauge輸送、#242 atomic D/F取得・cache stage、#243/#244 C++、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [248 遅延cloneの入れ子相対誤差と参照昇格](248_gyro_nested_promotion.md): V8合成1296条件PASS、非零lag相対P誤差1%超 648→0、zero lag破損 216→0、rank1–3 Joseph/reset/9状態昇格、追加画像0B。実IMU連続/実Joseph C++/CI/target/実機未検証。
+
+次回: #248 連続clone→観測→昇格、NIS/絶対注入上限・gauge輸送・拒否不変性、#242 atomic D/F・#243/#244 C++、cycle/WCET、owner/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
