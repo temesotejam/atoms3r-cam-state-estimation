@@ -576,3 +576,7 @@
 - [244 時間block共分散の特異clone・弱分散](244_gyro_temporal_psd.md): V8合成4320試験/40320 step PASS、strict PD棄却3540、block正規化最小固有値-2.508e-7、相対P最大3.407e-7、ゼロ雑音・完全相関・弱分散。C++/CI/target/実機未検証。
 
 次回: #242実atomic D/F取得・cache stage、#243/#244 C++・弱方向innovation/観測境界、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [245 時間block後の弱い相対姿勢innovationと桁落ち](245_gyro_relative_innovation.md): V8単軸432条件/13824 step/1296観測、正分散消失 絶対逐次276/絶対block206/相対0、ゲート不一致272/140/0 (2592入力)、相対S最大1.342e-6。3D/実Joseph/C++/CI/target/実機未検証。
+
+次回: 3D相対誤差座標/gauge・観測/reset/clone境界、#242実atomic D/F取得・cache stage、#243/#244 C++、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
