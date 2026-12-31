@@ -572,3 +572,7 @@
 - [243 時間方向共分散事前積分・Q合成](243_gyro_temporal_covariance.md): #242 CI success、V8合成1800試験/16800 step PASS、block P相対最大3.862e-7、Q相対最大3.962e-7、単純Q加算・逆順・途中観測反例、K8維持費と再利用損益試算。C++/CI/target/実機未検証。
 
 次回: #242実atomic D/F取得・cache stage・温度history/固定bias hit率、#243特異clone/観測境界/C++、cycle/WCET、owner確定/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [244 時間block共分散の特異clone・弱分散](244_gyro_temporal_psd.md): V8合成4320試験/40320 step PASS、strict PD棄却3540、block正規化最小固有値-2.508e-7、相対P最大3.407e-7、ゼロ雑音・完全相関・弱分散。C++/CI/target/実機未検証。
+
+次回: #242実atomic D/F取得・cache stage、#243/#244 C++・弱方向innovation/観測境界、cycle/WCET、owner確定/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
