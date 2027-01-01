@@ -692,3 +692,7 @@
 - [273 静止初期化の両ストリーム実span・C++11接続](273_rest_window_dual_span.md): g++14.2 C++11 O2/ASan/UBSan合成235条件PASS、従来accel実span不足ready195→候補0、ready235→162、最大不足28ms/追加待ち30ms、AsyncTilt接続162成功、PC追加状態0B。既存feed/main動作維持、外部許可統合/CI/target/実機未検証。
 
 次回: #272許可契約とfeedCovered接続、適用時刻/取消競合/epoch/seq・出所と現在品質/初期P、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [274 外部静止許可とRestWindow/AsyncTiltのC++11接続](274_boot_permit_cpp_integration.md): g++14.2 C++11 O2/ASan/UBSan 1200条件PASS、適用178/拒否1022、旧key probe240条件、拒否時姿勢/出所変更0、PC BootPermit176B (RestWindow置換+88B)、適用一時AsyncTilt104B。単一owner合成時刻、採用保留、main動作維持、CI/target/実機未検証。
+
+次回: 公開時刻WCET余裕・owner queue/取消順・出所と現在品質のsnapshot・期限切れpending解放、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
