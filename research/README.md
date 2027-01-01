@@ -724,3 +724,7 @@
 - [281 固定長IMUイベントリングのC++11実装・実AsyncTilt再生](281_boot_event_ring_cpp.md): g++14.2 C++11 O2/ASan+UBSan各109152区間PASS、許可26352全q成分/時刻/補正回数一致、拒否82800状態保持、入口gap/未来時刻/overflow/20ms超gyro gap検査。PC ring32=1072B/ring64=2096B、候補104B。単一owner、採用保留、CI/target/実機未検証。
 
 次回: 候補と開始cursorの一体化、独立owner watermark・入口gap生成、BootPermit期限/取消/連続状態公開/同期snapshot・出所と現在品質、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [282 初期化seedとイベント境界の一体化・独立owner watermark](282_boot_seed_cut_owner.md): V8合成4320条件、観測可能oracle不一致0、時刻のみ60/128不一致、ring末尾代用128誤許可、seed未結合256誤許可、未報告入口欠測128許可。追加33Bフィールド概算、C++/CI/target/実機未検証。
+
+次回: owner限定seed/cursor一体型C++・batch境界/独立末尾/入口gap/期限・取消・連続状態公開/同期snapshot、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
