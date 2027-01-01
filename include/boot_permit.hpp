@@ -1,5 +1,6 @@
 #pragma once
 #include "rest_window.hpp"
+#include "boot_deadline.hpp"
 namespace ase {
 // Experimental single-owner adapter. All times are common host-read us.
 // A trusted issuer promises physical rest; this class cannot prove it.
@@ -36,6 +37,28 @@ public:
     if(s==RestWindow::Status::rejected){phase_=Phase::idle;return Event::rejected;}
     if(s==RestWindow::Status::ready){ready_=t;w_=w;phase_=Phase::pending;return Event::pending;}
     return Event::collecting;
+  }
+  // Owner-only. Delayed expiry events carry the original key, not a new one.
+  // now must be read at dispatch (not the timer's scheduled timestamp).
+  bool expire(BootKey k,uint64_t now) {
+    if(!matches(k)||!bootExpired(start_,end_,ready_,now,phase_==Phase::pending))return false;
+    phase_=Phase::idle;return true;
+  }
+  // Clock returns common-clock microseconds; no reentry, exceptions or concurrent
+  // access. Owner serializes cancellation/reset and all readers. tail is the
+  // caller's verified bound from the second clock sample through visibility.
+  // The helper cannot enforce this bound or global monotonicity by itself.
+  template<class Clock>
+  bool applyTimed(BootKey k,Clock& clock,uint64_t tail,AsyncTilt& live,BootKey& provenance) {
+    if(!matches(k)||phase_!=Phase::pending)return false;
+    phase_=Phase::idle;
+    const uint64_t entry=clock();
+    if(!bootDeadline(start_,end_,ready_,entry,tail))return false;
+    AsyncTilt candidate;
+    if(!candidate.reset(q_,bias_)||!candidate.gyro(ready_,w_))return false;
+    const uint64_t late=clock();
+    if(late<entry||!bootDeadline(start_,end_,ready_,late,tail))return false;
+    live=candidate;provenance=k;return true;
   }
   // Failed or mismatched completion must not modify live estimator or provenance.
   // Matching pending completion consumes the transaction even on failure.
