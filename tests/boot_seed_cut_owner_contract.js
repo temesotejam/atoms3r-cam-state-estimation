@@ -30,7 +30,8 @@ function experiment(){
     }
     const oldest=ringNext-stored.length;
     const candidate={...seed,key:token==="wrongKey"?12:11,next:token==="wrongCut"?103:102};
-    const strict=token==="correct"&&!sourceReported&&!poisoned&&owner===ringNext&&candidate.next>=oldest&&candidate.next<=owner;
+    const bound=candidate.epoch===seed.epoch&&candidate.key===seed.key&&candidate.next===seed.next;
+    const strict=bound&&!sourceReported&&!poisoned&&owner===ringNext&&candidate.next>=oldest&&candidate.next<=owner;
     // Strict oracle uses actually delivered source events; sourceSilent is unknowable.
     const observableOk=token==="correct"&&(fault==="none"||fault==="sourceSilent")&&n-(fault==="sourceSilent"?1:0)<=cap;
     counts.cases++;if(strict!==observableOk)counts.strictMismatch++;
