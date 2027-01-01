@@ -652,3 +652,7 @@
 - [263 視覚・重力NISゲートの個別A/B](263_gyro_nested_sensor_gate_ablation.md): V8合成512軌跡/204800伝播、各遅延64 seed/腕、重力ゲート解除で1s参照傾斜RMSE 0.7325→0.1581deg(0ms)、0.6906→0.1532deg(40ms)、ゲート前/採用NIS分離、構造PASS。採用保留、C++/CI/target/実機未検証。
 
 次回: 重力棄却連鎖・seed別誤差分位点/初期分布・並進外乱注入と再捕捉候補、1kHz/高速回転/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [264 重力NIS連続棄却と少数軌跡のRMSE感度](264_gyro_nested_gravity_streak_audit.md): V8合成256軌跡/102400伝播、#263同一seed。trial43全10棄却、1s参照tilt 5.691→0.055deg(0ms)、5.305→0.083deg(40ms)、上位3件の二乗誤差比94–95%。診断PASS、等ノルム並進外乱反例、採用保留。独立seed/C++/CI/target/実機未検証。
+
+次回: 独立seed・初期tilt分散スイープ、並進外乱（等ノルム含む）と限定再捕捉候補A/B、1kHz/高速回転/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
