@@ -700,3 +700,7 @@
 - [275 静止初期化の公開期限・WCET余裕と期限切れ解放](275_boot_permit_publish_budget.md): V8合成50040条件/146974 checks PASS、bounded entry違反2817→reserve/late 0、late誤拒否1043→395、tail超過ではlate違反720。期限切れ述語のみ、C++/CI/target/実機未検証。
 
 次回: prepare/commit C++候補・期限切れ解放/新seq・owner取消順/原子的snapshot・tail実機計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [276 公開期限・期限切れ判定のC++11独立カーネル](276_boot_deadline_cpp.md): g++14.2 C++11 O2/ASan/UBSan PASS、10936期限/816失効oracle比較、開始時のみ違反1104（tail超過含む）、late tail<=20us違反0、tail超過6、追加永続0B。独立ヘルパー、BootPermit接続/CI/target/実機未検証。
+
+次回: opt-in applyTimed/expire接続・新seq/取消順/時計逆行/原子的snapshot・tail実機計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
