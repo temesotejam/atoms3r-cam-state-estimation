@@ -688,3 +688,7 @@
 - [272 静止初期化の区間付き一回消費許可](272_gyro_boot_permit_contract.md): V8合成103680条件/311070 checks PASS、受信のみ代理の契約外許可21376→0、候補の物理的偽保証許可112（真の静止は保証不可）。40B概算、採用保留、C++/CI/target/実機未検証。
 
 次回: RestWindow/AsyncTiltとのC++11接続・両ストリーム時刻/取消競合・出所と現在品質/初期P、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [273 静止初期化の両ストリーム実span・C++11接続](273_rest_window_dual_span.md): g++14.2 C++11 O2/ASan/UBSan合成235条件PASS、従来accel実span不足ready195→候補0、ready235→162、最大不足28ms/追加待ち30ms、AsyncTilt接続162成功、PC追加状態0B。既存feed/main動作維持、外部許可統合/CI/target/実機未検証。
+
+次回: #272許可契約とfeedCovered接続、適用時刻/取消競合/epoch/seq・出所と現在品質/初期P、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
