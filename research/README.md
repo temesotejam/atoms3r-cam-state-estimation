@@ -708,3 +708,7 @@
 - [277 BootPermitの公開直前再判定とkey付き期限解放](277_boot_permit_timed_cpp.md): g++14.2 C++11 O2/ASan/UBSan PASS、810適用/6期限解放条件、成功197/拒否613（late115、うち逆行52）、仮定tail内成功全件fresh、旧key・seq再使用拒否、PC追加永続0B。旧apply/main維持、owner並行/旧回帰/CI/target/実機未検証。
 
 次回: owner取消・期限通知順序/原子的snapshot・初期化出所と現在品質/全イベント時計単調性・tail実機計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [278 BootPermitの公開時刻逆行と連続性watermark](278_boot_permit_publish_watermark.md): 実5ヘッダーblob一致、g++通常/ASan+UBSan各2412合成条件PASS、期限内2352成功中1797時刻逆行（最大19ms）、同一連続区間guardで逆行0/成功555、拒否時状態・出所保持。実owner/再伝播/CI/target/実機未検証。
+
+次回: 同一連続区間の公開・内部watermark/明示resetのowner API、遅延適用時の再伝播と期限・取消順序/同期snapshot、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
