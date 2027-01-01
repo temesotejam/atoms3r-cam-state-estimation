@@ -716,3 +716,7 @@
 - [279 BootPermit再伝播の非同期IMUイベント保存契約](279_boot_replay_event_contract.md): 実AsyncTilt/Tilt blob一致、g++通常/ASan+UBSan各5760条件PASS、false accel6952中4186時刻進行、全event再生不一致0、trueのみ時刻686/最大姿勢差1.730deg、gyroのみ1380/3.130deg。PC event24B、最大28件672B。BootPermit統合/CI/target/実機未検証。
 
 次回: 固定長ownerイベント履歴・候補準備/再伝播/期限再検査・欠落/overflow/epoch/取消/同期snapshot・出所と現在品質、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [280 BootPermit再伝播の固定長イベント境界・欠落検出](280_boot_event_ring_contract.md): V8合成109152区間/804365 checks PASS、許可26352/拒否82800、等時刻開始境界12669件、連番/独立owner末尾/epoch/overflow検査。32slot 800〜1056B概算＋cursor、C++/CI/target/実機未検証。
+
+次回: 固定長C++11・実AsyncTilt再生・入口gap/独立watermark・BootPermit期限/取消/同期snapshot・出所と現在品質、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
