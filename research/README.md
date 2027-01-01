@@ -668,3 +668,7 @@
 - [267 三値静止証拠と重力通常更新のTTL A/B](267_gyro_gravity_evidence_ttl.md): V8合成55296軌跡/55296000伝播、5579331 checks PASS。ideal/0ms持続外乱の通常含む汚染採用 rescue-only 1542→tri 72、500ms遅延/TTL300ms strict正常採用0、古い証拠と可用性のトレードオフ。採用保留、3D/C++/CI/target/実機未検証。
 
 次回: 3D回転と並進の証拠契約・露光時刻/順序逆転/epoch・既存特徴共用、1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [268 重力証拠の撮影区間・順序・epoch契約](268_gyro_gravity_evidence_window.md): V8合成9216走行/737280判定、1278868 checks PASS。pulse基礎100ms外乱中S arrival2044→end744→whole213/6144、正常S4361→2898→1489/14336。旧epoch・逆順受理0、300ms whole正常S0。合成証拠のみ、採用保留、C++/CI/target/実機未検証。
+
+次回: #267非同期接続・実姿勢誤差、独立Sなしfallback/信頼性、露光時計変換/実特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
