@@ -720,3 +720,7 @@
 - [280 BootPermit再伝播の固定長イベント境界・欠落検出](280_boot_event_ring_contract.md): V8合成109152区間/804365 checks PASS、許可26352/拒否82800、等時刻開始境界12669件、連番/独立owner末尾/epoch/overflow検査。32slot 800〜1056B概算＋cursor、C++/CI/target/実機未検証。
 
 次回: 固定長C++11・実AsyncTilt再生・入口gap/独立watermark・BootPermit期限/取消/同期snapshot・出所と現在品質、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [281 固定長IMUイベントリングのC++11実装・実AsyncTilt再生](281_boot_event_ring_cpp.md): g++14.2 C++11 O2/ASan+UBSan各109152区間PASS、許可26352全q成分/時刻/補正回数一致、拒否82800状態保持、入口gap/未来時刻/overflow/20ms超gyro gap検査。PC ring32=1072B/ring64=2096B、候補104B。単一owner、採用保留、CI/target/実機未検証。
+
+次回: 候補と開始cursorの一体化、独立owner watermark・入口gap生成、BootPermit期限/取消/連続状態公開/同期snapshot・出所と現在品質、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
