@@ -696,3 +696,7 @@
 - [274 外部静止許可とRestWindow/AsyncTiltのC++11接続](274_boot_permit_cpp_integration.md): g++14.2 C++11 O2/ASan/UBSan 1200条件PASS、適用178/拒否1022、旧key probe240条件、拒否時姿勢/出所変更0、PC BootPermit176B (RestWindow置換+88B)、適用一時AsyncTilt104B。単一owner合成時刻、採用保留、main動作維持、CI/target/実機未検証。
 
 次回: 公開時刻WCET余裕・owner queue/取消順・出所と現在品質のsnapshot・期限切れpending解放、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [275 静止初期化の公開期限・WCET余裕と期限切れ解放](275_boot_permit_publish_budget.md): V8合成50040条件/146974 checks PASS、bounded entry違反2817→reserve/late 0、late誤拒否1043→395、tail超過ではlate違反720。期限切れ述語のみ、C++/CI/target/実機未検証。
+
+次回: prepare/commit C++候補・期限切れ解放/新seq・owner取消順/原子的snapshot・tail実機計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
