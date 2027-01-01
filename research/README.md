@@ -664,3 +664,7 @@
 - [266 独立静止証拠の時間相関と重力再捕捉・鮮度フラグ](266_gyro_gravity_evidence_reacquisition.md): V8合成18432軌跡/18432000伝播/921600観測、930507 checks PASS。sd=.03等ノルム持続外乱でiid5/burst5救済誤採用3/21軌跡、oracle救済0でもsd=.06汚染通常採用610、鮮度flag単独は精度保証不可。採用保留、3D/C++/CI/target/実機未検証。
 
 次回: moving/unknown/stationary三値証拠で通常重力更新もA/B、TTL・遅延・相関誤判定/品質誤陰性、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [267 三値静止証拠と重力通常更新のTTL A/B](267_gyro_gravity_evidence_ttl.md): V8合成55296軌跡/55296000伝播、5579331 checks PASS。ideal/0ms持続外乱の通常含む汚染採用 rescue-only 1542→tri 72、500ms遅延/TTL300ms strict正常採用0、古い証拠と可用性のトレードオフ。採用保留、3D/C++/CI/target/実機未検証。
+
+次回: 3D回転と並進の証拠契約・露光時刻/順序逆転/epoch・既存特徴共用、1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
