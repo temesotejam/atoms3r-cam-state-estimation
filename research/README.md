@@ -640,3 +640,7 @@
 - [260 閉ループ商座標NEESと構造rankの初回Monte Carlo](260_gyro_nested_closed_nees.md): V8合成96軌跡/38400伝播、固定時刻FP64/FP32評価、yaw誤差不変最大1.657e-12、採否不一致0。診断構造PASS、統計整合性の合否保留。C++/CI/target/実機未検証。
 
 次回: rank別独立標本拡大・ゲート無効対照・離散化誤差、1kHz/長時間/並進外乱、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [261 NISゲートの有無と閉ループNEES標本拡大](261_gyro_nested_nees_gate_ablation.md): V8合成1024軌跡/409600伝播、各遅延256 seed、NEES比 on 1.121–1.210→off 1.051–1.094、診断全有効・採否不一致0、ゲート無効は対照のみ。C++/CI/target/実機未検証。
+
+次回: 離散生成器に一致したJ diag(q) J^T dtと対角QのA/B、別seed/ゲート個別比較、1kHz/長時間/並進外乱、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
