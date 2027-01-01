@@ -712,3 +712,7 @@
 - [278 BootPermitの公開時刻逆行と連続性watermark](278_boot_permit_publish_watermark.md): 実5ヘッダーblob一致、g++通常/ASan+UBSan各2412合成条件PASS、期限内2352成功中1797時刻逆行（最大19ms）、同一連続区間guardで逆行0/成功555、拒否時状態・出所保持。実owner/再伝播/CI/target/実機未検証。
 
 次回: 同一連続区間の公開・内部watermark/明示resetのowner API、遅延適用時の再伝播と期限・取消順序/同期snapshot、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [279 BootPermit再伝播の非同期IMUイベント保存契約](279_boot_replay_event_contract.md): 実AsyncTilt/Tilt blob一致、g++通常/ASan+UBSan各5760条件PASS、false accel6952中4186時刻進行、全event再生不一致0、trueのみ時刻686/最大姿勢差1.730deg、gyroのみ1380/3.130deg。PC event24B、最大28件672B。BootPermit統合/CI/target/実機未検証。
+
+次回: 固定長ownerイベント履歴・候補準備/再伝播/期限再検査・欠落/overflow/epoch/取消/同期snapshot・出所と現在品質、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
