@@ -660,3 +660,7 @@
 - [265 重力再捕捉の単軸A/Bと等ノルム外乱](265_gyro_gravity_reacquisition_scalar.md): V8合成9216軌跡/5529600伝播、clean sd=.06 RMSE 2.9762→0.0735deg、等ノルム5deg sd=.03 RMSE 0.8507→4.9936deg、限定救済の外乱誤採用を確認、構造PASS。単軸・採用保留、3D/C++/CI/target/実機未検証。
 
 次回: 独立静止条件付き再捕捉/劣化フラグ・外乱解除後の回復、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [266 独立静止証拠の時間相関と重力再捕捉・鮮度フラグ](266_gyro_gravity_evidence_reacquisition.md): V8合成18432軌跡/18432000伝播/921600観測、930507 checks PASS。sd=.03等ノルム持続外乱でiid5/burst5救済誤採用3/21軌跡、oracle救済0でもsd=.06汚染通常採用610、鮮度flag単独は精度保証不可。採用保留、3D/C++/CI/target/実機未検証。
+
+次回: moving/unknown/stationary三値証拠で通常重力更新もA/B、TTL・遅延・相関誤判定/品質誤陰性、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
