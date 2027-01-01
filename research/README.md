@@ -656,3 +656,7 @@
 - [264 重力NIS連続棄却と少数軌跡のRMSE感度](264_gyro_nested_gravity_streak_audit.md): V8合成256軌跡/102400伝播、#263同一seed。trial43全10棄却、1s参照tilt 5.691→0.055deg(0ms)、5.305→0.083deg(40ms)、上位3件の二乗誤差比94–95%。診断PASS、等ノルム並進外乱反例、採用保留。独立seed/C++/CI/target/実機未検証。
 
 次回: 独立seed・初期tilt分散スイープ、並進外乱（等ノルム含む）と限定再捕捉候補A/B、1kHz/高速回転/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [265 重力再捕捉の単軸A/Bと等ノルム外乱](265_gyro_gravity_reacquisition_scalar.md): V8合成9216軌跡/5529600伝播、clean sd=.06 RMSE 2.9762→0.0735deg、等ノルム5deg sd=.03 RMSE 0.8507→4.9936deg、限定救済の外乱誤採用を確認、構造PASS。単軸・採用保留、3D/C++/CI/target/実機未検証。
+
+次回: 独立静止条件付き再捕捉/劣化フラグ・外乱解除後の回復、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlog/最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
