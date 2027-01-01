@@ -676,3 +676,7 @@
 - [269 非同期重力証拠と単軸フィルタの接続・確認継続](269_gyro_gravity_async_fusion.md): V8合成41472軌跡/33177600伝播/1658880更新、3922677 checks PASS。clean sd=.06/100ms whole救済0/RMSE2.915→history45/0.852deg、persistent sd=.03/burst history誤救済3/peak p95 0.396→4.385deg。採用保留、単軸代理、3D/C++/CI/target/実機未検証。
 
 次回: 確認窓の時間カバレッジ/初期静止保証と運用中救済の分離・独立Sなし信頼性、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [270 重力再捕捉の確認窓カバレッジと鮮度](270_gyro_gravity_coverage.md): V8合成55296軌跡/44236800伝播、3539914 checks PASS。clean sd=.06/100ms、窓100 count RMSE1.056→contiguous3.207deg、窓200 contiguous2.376deg。persistent burst窓100 count汚染救済6→contiguous0、peak p95 5.145→0.385deg。連続窓と鮮度の必要条件 P+D<=TTL。採用保留、C++/CI/target/実機未検証。
+
+次回: 起動時静止保証と初期化/運用救済の分離・独立Sなし信頼性、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
