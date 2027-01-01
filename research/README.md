@@ -672,3 +672,7 @@
 - [268 重力証拠の撮影区間・順序・epoch契約](268_gyro_gravity_evidence_window.md): V8合成9216走行/737280判定、1278868 checks PASS。pulse基礎100ms外乱中S arrival2044→end744→whole213/6144、正常S4361→2898→1489/14336。旧epoch・逆順受理0、300ms whole正常S0。合成証拠のみ、採用保留、C++/CI/target/実機未検証。
 
 次回: #267非同期接続・実姿勢誤差、独立Sなしfallback/信頼性、露光時計変換/実特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [269 非同期重力証拠と単軸フィルタの接続・確認継続](269_gyro_gravity_async_fusion.md): V8合成41472軌跡/33177600伝播/1658880更新、3922677 checks PASS。clean sd=.06/100ms whole救済0/RMSE2.915→history45/0.852deg、persistent sd=.03/burst history誤救済3/peak p95 0.396→4.385deg。採用保留、単軸代理、3D/C++/CI/target/実機未検証。
+
+次回: 確認窓の時間カバレッジ/初期静止保証と運用中救済の分離・独立Sなし信頼性、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
