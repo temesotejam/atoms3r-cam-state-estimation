@@ -792,3 +792,7 @@
 - [298 実AsyncTiltのaccepted cursor同一commit候補](298_boot_cursor_atomic_cpp.md): g++14.2 C++11 O2/ASan+UBSan各2340条件PASS、初回拒否576でstate/cursor保持、時計再設定後逐次基準一致（実時間復旧率ではない）、末尾不一致/履歴消失/gap注入/時計逆行拒否。PC box248B(+8B)、戻り値56B。実owner/実並行/CI/target/実機未検証。
 
 次回: 単調時計下の期限再試行・追加観測、実ownerの独立ingress末尾/boot cut provenance/診断stamp範囲再照合・#281/#295/#296回帰、FIFO物理時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [299 単調時計下の期限拒否・追加観測再生と事前鮮度gate](299_boot_monotonic_retry_budget.md): V8合成31104条件/25275 checks PASS、期限拒否12636の同一観測1404復旧0、新観測11232中4817復旧、gateで再生59778→46782event（許否不変）。条件付きgyroのみ、C++/実owner/CI/target/実機未検証。
+
+次回: 単調時計実AsyncTilt C++・追加gyro/accel・tail可変・上書き/gap/revision・早期gate metadata契約、実owner/独立ingress末尾/boot cut provenance・#281/#295/#296回帰、FIFO物理時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
