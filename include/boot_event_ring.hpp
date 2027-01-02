@@ -34,6 +34,16 @@ public:
   }
   // Preflight the entire range before touching the candidate.
   bool replay(BootCursor start,BootCursor end,AsyncTilt& candidate,uint64_t now) const {
+    return replayImpl<false>(start,end,candidate,now);
+  }
+  // Opt-in: a sequenced but unusable gyro is a continuity failure. A finite
+  // accel may be consumed without a correction (first sample, norm or dt gate).
+  bool replayChecked(BootCursor start,BootCursor end,AsyncTilt& candidate,uint64_t now) const {
+    return replayImpl<true>(start,end,candidate,now);
+  }
+private:
+  template<bool Strict>
+  bool replayImpl(BootCursor start,BootCursor end,AsyncTilt& candidate,uint64_t now) const {
     if(bad_||start.epoch!=epoch_||end.epoch!=epoch_||end.next!=next_||
        start.next>end.next||start.next<next_-size_)return false;
     const size_t first=size_t(start.next-(next_-size_));
@@ -44,7 +54,17 @@ public:
     AsyncTilt work=candidate;
     for(size_t i=first;i<size_;++i) {
       const BootEvent& e=slots_[index(i)].event;
-      if(e.gyro)work.gyro(e.t,e.v);else work.accel(e.t,e.v);
+      if(!Strict){if(e.gyro)work.gyro(e.t,e.v);else work.accel(e.t,e.v);continue;}
+      if(!finite(e.v))return false;
+      if(e.gyro){if(!work.gyro(e.t,e.v))return false;}
+      else {
+        uint64_t prev=0;
+        if(work.lastAccelUs(prev)&&e.t<=prev)return false;
+        work.accel(e.t,e.v);
+        uint64_t consumed=0; AsyncPoseState at{};
+        if(!work.lastAccelUs(consumed)||consumed!=e.t||
+           !work.snapshot(e.t,at)||at.stateUs!=e.t)return false;
+      }
     }
     AsyncPoseState state;
     if(!work.snapshot(now,state))return false;
