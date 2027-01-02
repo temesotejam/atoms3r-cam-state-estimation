@@ -57,6 +57,8 @@ public:
     if(!fresh(now))return false;
     out={t_,g_,f_.q()};return true;
   }
+  // Diagnostic for strict replay; false means no accepted accel timestamp yet.
+  bool lastAccelUs(uint64_t& out) const {if(!have_a_)return false;out=a_;return true;}
   Quat q() const {return f_.q();}
   uint32_t corrections() const {return f_.corrections();}
 };
