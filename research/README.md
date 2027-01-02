@@ -740,3 +740,7 @@
 - [285 期限付きsnapshot mailboxのC++11候補と並行読取試験](285_boot_timed_mailbox_cpp.md): g++14.2 C++11 O2/ASan+UBSan/TSan PASS、6720合成条件受理384/拒否6336、oracle不一致0、1writer/2reader 200000読取試行/整合性違反0、PC mailbox104B（48B値+40B mutex+16B管理）。独立候補、実owner commit/target/CI/実機未検証。
 
 次回: BootReplayOwner prepare/commitとmailboxの原子性・permit消費/取消/等時刻順序/通常未来時刻・reset競合、lock tail計測/旧回帰、batch境界/FIFO欠測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [286 owner/mailbox commit境界・一回性契約](286_boot_owner_mailbox_transaction.md): V8合成10080条件、guarded oracle不一致0、reject時状態変更0、live先行拒否時変更902、mailbox単独誤許可1444、等時刻旧候補82。revision追加16B概算。C++/CI/target/実機未検証。
+
+次回: owner prepare/commit C++・revision/取消/通常未来時刻/reset/overflow・lock tail計測/旧回帰・高周期成功率、batch境界/FIFO欠測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
