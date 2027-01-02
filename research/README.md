@@ -752,3 +752,7 @@
 - [288 owner直列化の入力batch・queue drain・観測鮮度](288_boot_queue_drain.md): V8合成36000条件/344493検査PASS、無限容量FCFS oracle一致、容量と観測鮮度を分離、1.4kevent/sでC=50/150/300usは2core負荷3.5/10.5/21%仮定。C++/CI/target/実機未検証。
 
 次回: owner prepare/commit C++・独立gap/取消世代線形化・実FIFO ODR/遅延・WCET計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [289 満杯queueの独立gap/取消公開フェンス](289_boot_gap_cancel_fence.md): V8合成28800条件/28832 checks PASS、同一queue/独立precheck/commit再照合の誤公開7208/4560/0、末尾欠落代理450/180/0、ACK盲目clear24→0。C++/実並行/CI/target/実機未検証。
+
+次回: owner prepare/commit C++・独立gap/取消/ACK世代・旧epoch/上限/品質失効・実FIFO ODR/時刻・WCET計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
