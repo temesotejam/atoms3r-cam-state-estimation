@@ -8,7 +8,10 @@ namespace ase {
 // payloads to the same estimate, drains old ingress before ACK, and supplies
 // a bounded non-reentrant clock and a verified tail bound. No ISR use.
 struct BootStateStamp { uint64_t epoch, generation, revision, key; };
-template<class State,class Value,class Lock> class BootAtomicState {
+struct BootUncheckedCommit {
+  template<class S,class V> static bool accept(const S&,const V&,uint64_t,uint64_t){return true;}
+};
+template<class State,class Value,class Lock,class CommitPolicy=BootUncheckedCommit> class BootAtomicState {
   static_assert(std::is_trivially_copyable<State>::value &&
                 std::is_trivially_copyable<Value>::value,"fixed copy only");
   Lock lock_{};
@@ -51,14 +54,17 @@ public:
   bool checkout(State& out,BootStateStamp& token){Guard g(lock_);out=State{};token={};
     if(!clean()||!continuous_)return false;
     out=state_;token=stamp();return true;}
-  template<class Clock> bool normal(BootStateStamp t,const State& s,const Value& v,Clock& clock){
-    Guard g(lock_);if(t.key||!same(t)||!continuous_||!eligible(v,clock()))return false;
+  template<class Clock> bool normal(BootStateStamp t,const State& s,const Value& v,Clock& clock,uint64_t tail=0){
+    Guard g(lock_);if(t.key||!same(t)||!continuous_)return false;
+    const uint64_t now=clock();
+    if(!eligible(v,now)||!CommitPolicy::accept(s,v,now,tail))return false;
     store(s,v);return true;}
   template<class Clock> bool boot(uint64_t k,BootStateStamp t,const State& s,const Value& v,
       uint64_t start,uint64_t end,uint64_t ready,uint64_t entry,uint64_t tail,Clock& clock){
     Guard g(lock_);if(!active_||t.epoch!=epoch_||k!=key_||t.key!=k)return false;
     active_=false;const uint64_t now=clock();
-    if(!same(t)||now<entry||!eligible(v,now)||!bootDeadline(start,end,ready,now,tail))return false;
+    if(!same(t)||now<entry||!eligible(v,now)||!bootDeadline(start,end,ready,now,tail)||
+       !CommitPolicy::accept(s,v,now,tail))return false;
     store(s,v);return true;}
   // Point-in-time snapshot, not a lease: later gaps may invalidate a copy.
   template<class Clock> bool read(uint64_t e,uint64_t age,Clock& clock,Value& out){
