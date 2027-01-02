@@ -780,3 +780,7 @@
 - [295 連番正常でも消費できないIMUイベントの厳格再生](295_boot_checked_event_replay.md): g++14.2 C++11 O2/ASan+UBSan各1944条件PASS、正常648逐次一致、NaN/重複4種の旧成功1296→厳格0、拒否時seed保持、PC state104B/ring8=304B増分0。opt-in経路、旧回帰/実owner/CI/target/実機未検証。
 
 次回: accepted cursor/state同一commit・期限拒否と異常gapの型付き分類・#281/#294回帰・旧revision/epoch/ACK/permit・FIFO物理時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [296 厳格IMU再生の拒否理由と遅延観測復旧](296_boot_replay_status.md): g++14.2 C++11 O2/ASan+UBSan各14976条件PASS、7分類oracle/旧bool不一致0、正常248逐次一致、遅延観測でfinal_unavailableから復旧する反例、PC ring8=304B増分0。opt-in、実owner/旧全回帰/CI/target/実機未検証。
+
+次回: accepted cursor/state同一commit・現revision再照合付きgap/期限再試行・#281/#295回帰・旧epoch/ACK/permit・FIFO物理時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
