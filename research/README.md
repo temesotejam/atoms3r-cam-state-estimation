@@ -748,3 +748,7 @@
 - [287 高周期IMU入力によるrevision競合・owner直列化の待ち時間](287_boot_revision_phase_sweep.md): V8合成68000位相条件/136024検査PASS、1kHz+400Hz/500us optimistic40%、Q2容量100%・Q4/250us待ち条件73.6%、1ms optimistic0%。周期・空queue・独立位相仮定、C++/CI/target/実機未検証。
 
 次回: owner prepare/commit C++・取消の線形化・queue drain/jitter/batch/overflow・lock tail計測、FIFO欠測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [288 owner直列化の入力batch・queue drain・観測鮮度](288_boot_queue_drain.md): V8合成36000条件/344493検査PASS、無限容量FCFS oracle一致、容量と観測鮮度を分離、1.4kevent/sでC=50/150/300usは2core負荷3.5/10.5/21%仮定。C++/CI/target/実機未検証。
+
+次回: owner prepare/commit C++・独立gap/取消世代線形化・実FIFO ODR/遅延・WCET計測、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
