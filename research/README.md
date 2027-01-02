@@ -764,3 +764,7 @@
 - [291 単一lockの姿勢状態・公開値・欠測失効境界](291_boot_atomic_state_cpp.md): g++14.2 C++11 O2/ASan+UBSan各1344条件PASS、許可48/拒否1296、通常commit/gap実2thread競合各500後の有効残存0、旧key付替/ACK後旧候補/逆行拒否。PC box248B（模擬State104B/Value48B/mutex40B）、stamp32B。実owner/AsyncTilt接続・CI/target/実機未検証。
 
 次回: 実owner private prepareと単一lock commit・同一推定state/value・permit/key/期限結合・旧queue隔離/ACK・reader/飽和回帰・実FIFO ODR/時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [292 実AsyncTiltの原子的公開値・状態/gyro二重鮮度](292_boot_pose_dual_freshness.md): g++14.2 C++11 O2/ASan+UBSan各46494読取条件PASS、state時刻のみ誤許可8424→二重鮮度0（20ms gyro条件1753→0）、通常commit861中210が既にgyro失効。実AsyncTilt104B/Value40B/box240B、追加clock/lockなし。read候補のみ、commit修正/実owner/並行/CI/target/実機未検証。
+
+次回: 通常commitのlock内gyro鮮度/期限余裕、実owner private prepare・同一state/value/permit、旧queue隔離/ACK、reader/飽和回帰・実FIFO ODR/時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
