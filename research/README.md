@@ -772,3 +772,7 @@
 - [293 実AsyncTiltのcommit時二重鮮度・期限余裕・state/value整合性](293_boot_pose_commit_policy.md): g++14.2 C++11 O2/ASan+UBSan各9471条件でnormal/boot oracle一致、normal許可3746/瞬時鮮度拒否5115/tailのみ拒否610、boot許可1535、旧#292 46494条件O2再現。PC box240B増分0、追加clock/lockなし。opt-in候補、実owner/実並行/CI/target/実機未検証。
 
 次回: 実owner private prepare/commit・permit/epoch/cursor/state/value一体化・通常拒否後イベント欠落gap/回復・旧read隔離・FIFO物理時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
+
+- [294 通常commit拒否後のIMUイベント連続性・有界再生](294_boot_normal_reject_replay.md): V8単軸合成8640条件、oracle一致、再生1356件全角度一致、skip非zero誤差2240/2520（最大3.500deg）、物理欠落4320件拒否。ring8 PC外挿304B。C++/CI/target/実機未検証。
+
+次回: 実owner normal拒否とaccepted cursor一体commit・全event再生/旧revision/epoch/gap/ACK/permit・FIFO物理時刻/WCET、初期P/系統誤差、露光時計/特徴共有・レバーアーム、3D/1kHz/長時間、純FP32 C++、V1B磁気欠測監査、#242 atomic D/F・#243/#244 C++、bank owner/cycle/WCET/backlogと最低視覚頻度、#225/#223/#216/#217/#207統合、実機。基本方針は変更しない。
